@@ -79,7 +79,8 @@ export default function OnboardingEmployeesPage() {
     setEmployees((prev) => prev.filter((_, i) => i !== index));
 
   const validate = (): string | null => {
-    for (const [i, emp] of employees.entries()) {
+    for (let i = 0; i < employees.length; i++) {
+      const emp = employees[i];
       if (!emp.first_name || !emp.last_name)
         return `Employee ${i + 1}: name is required.`;
       if (!emp.email || !emp.email.includes("@"))
