@@ -61,8 +61,7 @@ export default function SignupPage() {
         return;
       }
 
-      router.push("/onboarding/company");
-      router.refresh();
+      window.location.href = "/onboarding/company";
     } catch {
       setError("Network error. Please try again.");
     } finally {

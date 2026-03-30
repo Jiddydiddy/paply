@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { useSearchParams } from "next/navigation";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
-export default function LoginPage() {
-  const router = useRouter();
+function LoginForm() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") ?? "/dashboard";
 
@@ -23,20 +21,28 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: form.email,
-      password: form.password,
-    });
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email, password: form.password, redirect }),
+      });
 
-    if (authError) {
-      setError(authError.message);
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error ?? "Sign in failed.");
+        setLoading(false);
+        return;
+      }
+
+      // Session cookie is now set — hard navigate so server sees it
+      const dest = res.headers.get("X-Redirect") ?? redirect;
+      window.location.href = dest;
+    } catch {
+      setError("Network error. Please try again.");
       setLoading(false);
-      return;
     }
-
-    router.push(redirect);
-    router.refresh();
   };
 
   const handleMagicLink = async () => {
@@ -77,10 +83,7 @@ export default function LoginPage() {
           We sent a magic link to <strong className="text-cream">{form.email}</strong>.
           Click it to sign in instantly.
         </p>
-        <button
-          onClick={() => setMagicSent(false)}
-          className="text-sm text-coral hover:underline"
-        >
+        <button onClick={() => setMagicSent(false)} className="text-sm text-coral hover:underline">
           Use a different email
         </button>
       </div>
@@ -150,5 +153,13 @@ export default function LoginPage() {
         Send magic link
       </Button>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="text-cream-muted text-sm">Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
