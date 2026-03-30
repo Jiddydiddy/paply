@@ -1,0 +1,4 @@
+first_name,last_name,email,ni_number,employment_type,gross_salary,department,start_date
+Jane,Smith,jane.smith@company.com,AB123456C,full_time,55000,Engineering,2023-01-15
+John,Doe,john.doe@company.com,CD234567D,full_time,45000,Marketing,2022-06-01
+Sarah,Jones,sarah.jones@company.com,EF345678E,part_time,28000,Operations,2023-09-10

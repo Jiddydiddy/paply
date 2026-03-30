@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --background: #080B0F;
+  --surface: #111418;
+  --cream: #F4F3EF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--cream);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3040;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4050;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid #FF4D3D;
+  outline-offset: 2px;
+}
+
+/* Recharts tooltip dark theme */
+.recharts-default-tooltip {
+  background-color: #111418 !important;
+  border: 1px solid #1E2530 !important;
+  border-radius: 8px !important;
+}
+.recharts-tooltip-label {
+  color: #9A9891 !important;
+}
