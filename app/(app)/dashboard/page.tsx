@@ -166,9 +166,9 @@ export default async function DashboardPage() {
           </div>
         </Link>
 
+        <Link href="/employees">
         <div
           className="bg-surface-hover border border-surface-border rounded-xl p-5 hover:bg-surface-border transition-colors cursor-pointer group"
-          onClick={() => {}} // Opens add employee modal — handled client-side
         >
           <div className="w-10 h-10 bg-surface-border rounded-lg flex items-center justify-center mb-3 group-hover:bg-surface-hover transition-colors">
             <svg viewBox="0 0 20 20" fill="#9A9891" className="w-5 h-5">
@@ -178,6 +178,7 @@ export default async function DashboardPage() {
           <p className="text-sm font-semibold text-cream">Add employee</p>
           <p className="text-xs text-cream-muted mt-1">Onboard a new team member</p>
         </div>
+        </Link>
 
         <Link href="/reports">
           <div className="bg-surface-hover border border-surface-border rounded-xl p-5 hover:bg-surface-border transition-colors cursor-pointer group">
