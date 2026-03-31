@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
+import { createServerClient, type CookieMethods } from "@supabase/ssr";
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
           getAll() {
             return request.cookies.getAll();
           },
-          setAll(cookiesToSet: Parameters<CookieMethodsServer["setAll"]>[0]) {
+          setAll(cookiesToSet: Parameters<CookieMethods["setAll"]>[0]) {
             // Write session cookies onto the response
             cookiesToSet.forEach(({ name, value, options }) => {
               response.cookies.set(name, value, options);
