@@ -10,13 +10,12 @@ const ONBOARDING_STEPS = [
 ];
 
 export async function POST(request: NextRequest) {
-  let email: string | undefined;
   let userId: string | undefined;
 
   try {
     const body = await request.json();
-    email = body.email?.trim();
-    const password = body.password;
+    const email: string = body.email?.trim();
+    const password: string = body.password;
 
     if (!email || !password) {
       return NextResponse.json(
@@ -27,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     const admin = createAdminClient();
 
-    // 1. Create auth user
+    // 1. Create auth user (email pre-confirmed so they can sign in immediately)
     const { data: authData, error: authError } = await admin.auth.admin.createUser({
       email,
       password,
@@ -36,7 +35,7 @@ export async function POST(request: NextRequest) {
 
     if (authError || !authData.user) {
       return NextResponse.json(
-        { error: authError?.message ?? "Failed to create auth user." },
+        { error: authError?.message ?? "Failed to create user." },
         { status: 400 }
       );
     }
@@ -68,7 +67,6 @@ export async function POST(request: NextRequest) {
 
     if (updateError) {
       console.error("Failed to set org claim:", updateError);
-      // Non-fatal — user can still proceed
     }
 
     // 4. Create onboarding steps
@@ -95,10 +93,9 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, redirectTo: "/onboarding/company" });
   } catch (err) {
     console.error("[signup] Unhandled error:", err);
-    // Clean up auth user if org creation never happened
     if (userId) {
       try {
         const admin = createAdminClient();

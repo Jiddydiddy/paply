@@ -23,23 +23,20 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: form.email, password: form.password, redirect }),
+      const supabase = createClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: form.email,
+        password: form.password,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error ?? "Sign in failed.");
+      if (authError) {
+        setError(authError.message);
         setLoading(false);
         return;
       }
 
-      // Session cookie is now set — hard navigate so server sees it
-      const dest = res.headers.get("X-Redirect") ?? redirect;
-      window.location.href = dest;
+      // Hard navigate so server middleware picks up the new session cookie
+      window.location.href = redirect;
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
