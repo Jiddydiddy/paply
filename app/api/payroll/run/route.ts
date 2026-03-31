@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
           pay_date,
           employees: lines.map((l: {
             payrun_employee_id: string | null;
+            employee_id: string | null;
             gross_pay: number;
             additions: { description: string; amount: number }[];
             deductions: { description: string; amount: number }[];

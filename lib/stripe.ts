@@ -39,7 +39,9 @@ export async function createStripeSubscription(
   customerId: string,
   priceId: string
 ) {
-  return getStripe().subscriptions.create({
+  const s = getStripe();
+  if (!s) throw new Error("Stripe not configured");
+  return s.subscriptions.create({
     customer: customerId,
     items: [{ price: priceId }],
     payment_behavior: "default_incomplete",

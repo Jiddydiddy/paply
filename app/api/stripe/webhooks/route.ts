@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       if (org) {
         // Get owner email from auth
         const { data: users } = await service.auth.admin.listUsers();
-        const orgUsers = users.users.filter(
+        const orgUsers = (users?.users ?? []).filter(
           (u) => u.app_metadata?.organisation_id === org.id
         );
 
