@@ -33,10 +33,10 @@ export default function EmployeeHomePage() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="px-4 pt-6"
+      className="pt-4"
     >
-      {/* Top bar */}
-      <div className="flex items-center justify-between mb-6">
+      {/* Top bar — mobile only (desktop has sidebar) */}
+      <div className="flex items-center justify-between mb-6 md:hidden">
         <span className="font-display font-bold text-xl text-cream">paply</span>
         <div className="relative">
           <Bell size={22} strokeWidth={1.75} className="text-cream-muted" />
@@ -48,7 +48,7 @@ export default function EmployeeHomePage() {
 
       {/* Greeting */}
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold text-cream leading-tight">
+        <h1 className="font-display text-3xl md:text-4xl font-bold text-cream leading-tight">
           {greeting},{" "}
           <span className="text-coral">{name}</span> 👋
         </h1>
@@ -57,8 +57,11 @@ export default function EmployeeHomePage() {
         </p>
       </div>
 
+      {/* Financial Hub + metrics — desktop: side by side */}
+      <div className="md:grid md:grid-cols-3 md:gap-4 mb-4">
+
       {/* Financial Hub card */}
-      <div className="relative bg-[#13171D] rounded-2xl border border-white/8 p-5 mb-4">
+      <div className="relative bg-[#13171D] rounded-2xl border border-white/8 p-5 mb-4 md:mb-0 md:col-span-2">
         <span className="absolute top-4 right-4 bg-coral-dim text-coral text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
           PENDING
         </span>
@@ -84,7 +87,7 @@ export default function EmployeeHomePage() {
       </div>
 
       {/* Two metric cards */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-1 gap-3 mb-4 md:mb-0">
         {/* Monthly Reward */}
         <div className="bg-surface rounded-2xl border border-white/5 p-4">
           <div className="w-9 h-9 rounded-full bg-green/10 flex items-center justify-center mb-3">
@@ -105,6 +108,9 @@ export default function EmployeeHomePage() {
             <span className="text-sm text-cream-muted font-normal"> days left</span>
           </p>
         </div>
+      </div>
+
+      {/* close desktop grid */}
       </div>
 
       {/* Recognition points bar */}
@@ -152,7 +158,7 @@ export default function EmployeeHomePage() {
           </Link>
         </div>
 
-        <div className="space-y-2">
+        <div className="grid md:grid-cols-3 gap-2">
           {/* Weekly Check-in */}
           <Link
             href="/employee/surveys"
