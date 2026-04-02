@@ -34,6 +34,16 @@ const icons = {
       <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
     </svg>
   ),
+  happiness: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-.464 5.535a1 1 0 10-1.415-1.414 3 3 0 01-4.242 0 1 1 0 00-1.415 1.414 5 5 0 007.072 0z" clipRule="evenodd" />
+    </svg>
+  ),
+  ewa: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+    </svg>
+  ),
   candidates: (
     <svg viewBox="0 0 20 20" fill="currentColor">
       <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
@@ -153,6 +163,20 @@ export default function Sidebar({ activeModules, orgName }: SidebarProps) {
       icon: icons.ai,
       active: hasModule("AI Assistant"),
       locked: !hasModule("AI Assistant"),
+    },
+    {
+      label: "Happiness",
+      href: "/happiness",
+      icon: icons.happiness,
+      active: hasModule("Employee Happiness"),
+      locked: !hasModule("Employee Happiness"),
+    },
+    {
+      label: "Earned Wages",
+      href: "/ewa",
+      icon: icons.ewa,
+      active: hasModule("Earned Wage Access"),
+      locked: !hasModule("Earned Wage Access"),
     },
     {
       label: "Benchmarking",
