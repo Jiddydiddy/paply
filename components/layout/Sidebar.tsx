@@ -23,6 +23,32 @@ const icons = {
       <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
     </svg>
   ),
+  time: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+    </svg>
+  ),
+  ai: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
+      <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
+    </svg>
+  ),
+  candidates: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+    </svg>
+  ),
+  discounts: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+    </svg>
+  ),
+  rewards: (
+    <svg viewBox="0 0 20 20" fill="currentColor">
+      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+    </svg>
+  ),
   payroll: (
     <svg viewBox="0 0 20 20" fill="currentColor">
       <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
@@ -92,6 +118,41 @@ export default function Sidebar({ activeModules, orgName }: SidebarProps) {
       icon: icons.benefits,
       active: hasModule("Benefits Marketplace"),
       locked: !hasModule("Benefits Marketplace"),
+    },
+    {
+      label: "Time",
+      href: "/time",
+      icon: icons.time,
+      active: hasModule("Time Management"),
+      locked: !hasModule("Time Management"),
+    },
+    {
+      label: "Discounts",
+      href: "/discounts",
+      icon: icons.discounts,
+      active: hasModule("Discounts"),
+      locked: !hasModule("Discounts"),
+    },
+    {
+      label: "Rewards",
+      href: "/rewards",
+      icon: icons.rewards,
+      active: hasModule("Rewards & Recognition"),
+      locked: !hasModule("Rewards & Recognition"),
+    },
+    {
+      label: "Candidates",
+      href: "/candidates",
+      icon: icons.candidates,
+      active: hasModule("Candidate Management"),
+      locked: !hasModule("Candidate Management"),
+    },
+    {
+      label: "AI Assistant",
+      href: "/ai",
+      icon: icons.ai,
+      active: hasModule("AI Assistant"),
+      locked: !hasModule("AI Assistant"),
     },
     {
       label: "Benchmarking",
