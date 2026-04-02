@@ -1,274 +1,388 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard,
+  Users,
+  CreditCard,
+  UserPlus,
+  Clock,
+  Heart,
+  Smile,
+  Wallet,
+  Tag,
+  Star,
+  BarChart2,
+  FileText,
+  Bot,
+  Settings,
+  LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Lock,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/Badge";
 
 interface NavItem {
   label: string;
   href: string;
-  icon: React.ReactNode;
-  active: boolean;
-  locked?: boolean;
+  icon: React.ElementType;
+  moduleKey?: string;
 }
 
-function NavIcon({ children }: { children: React.ReactNode }) {
-  return <span className="w-5 h-5 flex-shrink-0">{children}</span>;
+interface NavGroup {
+  label?: string;
+  items: NavItem[];
 }
-
-const icons = {
-  dashboard: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-    </svg>
-  ),
-  time: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-    </svg>
-  ),
-  ai: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z" />
-      <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z" />
-    </svg>
-  ),
-  happiness: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-.464 5.535a1 1 0 10-1.415-1.414 3 3 0 01-4.242 0 1 1 0 00-1.415 1.414 5 5 0 007.072 0z" clipRule="evenodd" />
-    </svg>
-  ),
-  ewa: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-    </svg>
-  ),
-  candidates: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-    </svg>
-  ),
-  discounts: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-    </svg>
-  ),
-  rewards: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-    </svg>
-  ),
-  payroll: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-      <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
-    </svg>
-  ),
-  employees: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-    </svg>
-  ),
-  benefits: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
-    </svg>
-  ),
-  benchmarking: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-    </svg>
-  ),
-  reports: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm2 10a1 1 0 10-2 0v3a1 1 0 102 0v-3zm2-3a1 1 0 011 1v5a1 1 0 11-2 0v-5a1 1 0 011-1zm4-1a1 1 0 10-2 0v6a1 1 0 102 0V8z" clipRule="evenodd" />
-    </svg>
-  ),
-  settings: (
-    <svg viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
-    </svg>
-  ),
-};
 
 interface SidebarProps {
   activeModules: string[];
   orgName: string;
+  userName?: string;
+  userEmail?: string;
 }
 
-export default function Sidebar({ activeModules, orgName }: SidebarProps) {
+const STORAGE_KEY = "paply_sidebar_collapsed";
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "People",
+    items: [
+      { label: "Employees", href: "/employees", icon: Users },
+      { label: "Payroll", href: "/payroll", icon: CreditCard, moduleKey: "Payroll" },
+      { label: "Candidates", href: "/candidates", icon: UserPlus, moduleKey: "Candidate Management" },
+      { label: "Time", href: "/time", icon: Clock, moduleKey: "Time Management" },
+    ],
+  },
+  {
+    label: "Wellbeing",
+    items: [
+      { label: "Benefits", href: "/benefits", icon: Heart, moduleKey: "Benefits Marketplace" },
+      { label: "Happiness", href: "/happiness", icon: Smile, moduleKey: "Employee Happiness" },
+      { label: "Earned Wages", href: "/ewa", icon: Wallet, moduleKey: "Earned Wage Access" },
+      { label: "Discounts", href: "/discounts", icon: Tag, moduleKey: "Discounts" },
+      { label: "Rewards", href: "/rewards", icon: Star, moduleKey: "Rewards & Recognition" },
+    ],
+  },
+  {
+    label: "Insights",
+    items: [
+      { label: "Benchmarking", href: "/benchmarking", icon: BarChart2, moduleKey: "Benchmarking" },
+      { label: "Reports", href: "/reports", icon: FileText, moduleKey: "Advanced Reporting" },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { label: "AI Assistant", href: "/ai", icon: Bot, moduleKey: "AI Assistant" },
+      { label: "Settings", href: "/settings", icon: Settings },
+    ],
+  },
+];
+
+const MOBILE_TABS: NavItem[] = [
+  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Employees", href: "/employees", icon: Users },
+  { label: "Payroll", href: "/payroll", icon: CreditCard },
+  { label: "Benefits", href: "/benefits", icon: Heart },
+  { label: "Settings", href: "/settings", icon: Settings },
+];
+
+export default function Sidebar({ activeModules, orgName, userName, userEmail }: SidebarProps) {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const hasModule = (name: string) => activeModules.includes(name);
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored !== null) setCollapsed(stored === "true");
+    setMounted(true);
+  }, []);
 
-  const navItems: NavItem[] = [
-    {
-      label: "Dashboard",
-      href: "/dashboard",
-      icon: icons.dashboard,
-      active: true,
-    },
-    {
-      label: "Payroll",
-      href: "/payroll",
-      icon: icons.payroll,
-      active: hasModule("Payroll"),
-      locked: !hasModule("Payroll"),
-    },
-    {
-      label: "Employees",
-      href: "/employees",
-      icon: icons.employees,
-      active: true,
-    },
-    {
-      label: "Benefits",
-      href: "/benefits",
-      icon: icons.benefits,
-      active: hasModule("Benefits Marketplace"),
-      locked: !hasModule("Benefits Marketplace"),
-    },
-    {
-      label: "Time",
-      href: "/time",
-      icon: icons.time,
-      active: hasModule("Time Management"),
-      locked: !hasModule("Time Management"),
-    },
-    {
-      label: "Discounts",
-      href: "/discounts",
-      icon: icons.discounts,
-      active: hasModule("Discounts"),
-      locked: !hasModule("Discounts"),
-    },
-    {
-      label: "Rewards",
-      href: "/rewards",
-      icon: icons.rewards,
-      active: hasModule("Rewards & Recognition"),
-      locked: !hasModule("Rewards & Recognition"),
-    },
-    {
-      label: "Candidates",
-      href: "/candidates",
-      icon: icons.candidates,
-      active: hasModule("Candidate Management"),
-      locked: !hasModule("Candidate Management"),
-    },
-    {
-      label: "AI Assistant",
-      href: "/ai",
-      icon: icons.ai,
-      active: hasModule("AI Assistant"),
-      locked: !hasModule("AI Assistant"),
-    },
-    {
-      label: "Happiness",
-      href: "/happiness",
-      icon: icons.happiness,
-      active: hasModule("Employee Happiness"),
-      locked: !hasModule("Employee Happiness"),
-    },
-    {
-      label: "Earned Wages",
-      href: "/ewa",
-      icon: icons.ewa,
-      active: hasModule("Earned Wage Access"),
-      locked: !hasModule("Earned Wage Access"),
-    },
-    {
-      label: "Benchmarking",
-      href: "/benchmarking",
-      icon: icons.benchmarking,
-      active: hasModule("Benchmarking"),
-      locked: !hasModule("Benchmarking"),
-    },
-    {
-      label: "Reports",
-      href: "/reports",
-      icon: icons.reports,
-      active: hasModule("Advanced Reporting"),
-      locked: !hasModule("Advanced Reporting"),
-    },
-    {
-      label: "Settings",
-      href: "/settings",
-      icon: icons.settings,
-      active: true,
-    },
-  ];
+  const toggle = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem(STORAGE_KEY, String(next));
+      return next;
+    });
+  };
+
+  const hasModule = (key: string) => activeModules.includes(key);
+
+  const initials = userName
+    ? userName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
+    : (userEmail?.[0]?.toUpperCase() ?? "U");
+  const displayName = userName ?? userEmail?.split("@")[0] ?? "User";
+
+  // Avoid layout shift before localStorage hydrates
+  const sidebarWidth = !mounted ? 240 : collapsed ? 72 : 240;
 
   return (
-    <aside className="fixed inset-y-0 left-0 w-60 flex flex-col bg-surface border-r border-surface-border z-30">
-      {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 h-16 border-b border-surface-border flex-shrink-0">
-        <div className="w-7 h-7 bg-coral rounded-lg flex items-center justify-center flex-shrink-0">
-          <svg viewBox="0 0 20 20" fill="white" className="w-4 h-4">
-            <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
-          </svg>
-        </div>
-        <span className="text-base font-bold tracking-tight text-cream">Paply</span>
-      </div>
+    <>
+      {/* ── Desktop sidebar ────────────────────────────────── */}
+      <motion.aside
+        animate={{ width: sidebarWidth }}
+        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+        className="hidden md:flex flex-col bg-surface border-r border-surface-border flex-shrink-0 sticky top-0 h-screen overflow-hidden z-30"
+      >
+        {/* Header */}
+        <div className="relative flex items-center h-16 border-b border-surface-border px-4 flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <LogoMark />
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.span
+                  key="wordmark"
+                  initial={{ opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -4 }}
+                  transition={{ duration: 0.18 }}
+                  className="font-display text-base font-bold tracking-tight text-cream whitespace-nowrap"
+                >
+                  Paply
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
 
-      {/* Org name */}
-      <div className="px-5 py-3 border-b border-surface-border flex-shrink-0">
-        <p className="text-xs text-cream-muted truncate">{orgName}</p>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
-        <ul className="space-y-0.5">
-          {navItems.map((item) => {
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <li key={item.href}>
-                {item.locked ? (
-                  <div
-                    className="flex items-center gap-3 px-3 py-2 rounded-lg opacity-40 cursor-not-allowed"
-                    title={`Upgrade to unlock ${item.label}`}
-                  >
-                    <NavIcon>{item.icon}</NavIcon>
-                    <span className="text-sm text-cream flex-1">{item.label}</span>
-                    <Badge variant="muted" className="text-[10px] px-1.5 py-0">
-                      Upgrade
-                    </Badge>
-                  </div>
-                ) : (
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sm",
-                      isActive
-                        ? "bg-coral-dim text-coral font-medium"
-                        : "text-cream-muted hover:text-cream hover:bg-surface-hover"
-                    )}
-                  >
-                    <NavIcon>{item.icon}</NavIcon>
-                    <span>{item.label}</span>
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* Footer */}
-      <div className="px-3 py-4 border-t border-surface-border flex-shrink-0">
-        <form action="/api/auth/signout" method="POST">
+          {/* Toggle button */}
           <button
-            type="submit"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-cream-muted hover:text-cream hover:bg-surface-hover transition-colors"
+            onClick={toggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "absolute top-1/2 -translate-y-1/2 w-6 h-6 rounded-md bg-surface-hover border border-surface-border flex items-center justify-center text-cream-muted hover:text-cream transition-colors",
+              collapsed ? "right-1/2 translate-x-1/2" : "right-3"
+            )}
           >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 flex-shrink-0">
-              <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
-            </svg>
-            Sign out
+            {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
           </button>
-        </form>
+        </div>
+
+        {/* Org name */}
+        <AnimatePresence initial={false}>
+          {!collapsed && (
+            <motion.div
+              key="orgname"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.18 }}
+              className="flex-shrink-0 border-b border-surface-border overflow-hidden"
+            >
+              <p className="text-xs text-cream-muted truncate px-4 py-2.5">{orgName}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Nav */}
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-4">
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={gi}>
+              <AnimatePresence initial={false}>
+                {!collapsed && group.label && (
+                  <motion.p
+                    key={`label-${gi}`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="text-[10px] font-semibold uppercase tracking-widest text-cream-muted px-3 mb-1.5"
+                  >
+                    {group.label}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = pathname.startsWith(item.href);
+                  const isLocked = item.moduleKey ? !hasModule(item.moduleKey) : false;
+                  return (
+                    <li key={item.href}>
+                      <NavLink
+                        item={item}
+                        isActive={isActive}
+                        isLocked={isLocked}
+                        collapsed={collapsed}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        {/* Footer: user + sign out */}
+        <div className="border-t border-surface-border flex-shrink-0 p-2 space-y-0.5">
+          {/* Avatar row */}
+          <div
+            className={cn(
+              "flex items-center gap-2.5 px-2 py-2 rounded-lg",
+              collapsed && "justify-center"
+            )}
+          >
+            <div className="w-7 h-7 rounded-full bg-coral-dim border border-coral/30 flex items-center justify-center flex-shrink-0">
+              <span className="text-xs font-bold text-coral leading-none">{initials}</span>
+            </div>
+            <AnimatePresence initial={false}>
+              {!collapsed && (
+                <motion.div
+                  key="userinfo"
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: "auto" }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="min-w-0 overflow-hidden"
+                >
+                  <p className="text-xs font-medium text-cream truncate">{displayName}</p>
+                  {userEmail && (
+                    <p className="text-[10px] text-cream-muted truncate">{userEmail}</p>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Sign out */}
+          <form action="/api/auth/signout" method="POST">
+            <button
+              type="submit"
+              title={collapsed ? "Sign out" : undefined}
+              className={cn(
+                "w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-sm text-cream-muted hover:text-cream hover:bg-surface-hover transition-colors",
+                collapsed && "justify-center"
+              )}
+            >
+              <LogOut className="w-4 h-4 flex-shrink-0" />
+              <AnimatePresence initial={false}>
+                {!collapsed && (
+                  <motion.span
+                    key="signout-label"
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="whitespace-nowrap overflow-hidden"
+                  >
+                    Sign out
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+          </form>
+        </div>
+      </motion.aside>
+
+      {/* ── Mobile bottom tab bar ──────────────────────────── */}
+      <nav className="fixed bottom-0 left-0 right-0 md:hidden bg-surface border-t border-surface-border z-40 flex items-center justify-around h-16">
+        {MOBILE_TABS.map((tab) => {
+          const isActive = pathname.startsWith(tab.href);
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={cn(
+                "flex flex-col items-center gap-1 py-2 px-4 rounded-lg transition-colors",
+                isActive ? "text-coral" : "text-cream-muted active:text-cream"
+              )}
+            >
+              <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 1.75} />
+              <span className="text-[9px] font-medium">{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+// ── Sub-components ─────────────────────────────────────────
+
+function LogoMark() {
+  return (
+    <div className="w-8 h-8 bg-coral rounded-lg flex items-center justify-center flex-shrink-0">
+      <svg viewBox="0 0 20 20" fill="white" className="w-4 h-4">
+        <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
+      </svg>
+    </div>
+  );
+}
+
+function NavLink({
+  item,
+  isActive,
+  isLocked,
+  collapsed,
+}: {
+  item: NavItem;
+  isActive: boolean;
+  isLocked: boolean;
+  collapsed: boolean;
+}) {
+  const Icon = item.icon;
+
+  const inner = (
+    <>
+      <Icon
+        className="flex-shrink-0"
+        style={{ width: 18, height: 18 }}
+        strokeWidth={isActive ? 2.5 : 1.75}
+      />
+      <AnimatePresence initial={false}>
+        {!collapsed && (
+          <motion.span
+            key="label"
+            initial={{ opacity: 0, width: 0 }}
+            animate={{ opacity: 1, width: "auto" }}
+            exit={{ opacity: 0, width: 0 }}
+            transition={{ duration: 0.18 }}
+            className="flex-1 text-sm whitespace-nowrap overflow-hidden"
+          >
+            {item.label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {!collapsed && isLocked && (
+        <Lock className="w-3 h-3 flex-shrink-0 opacity-50" />
+      )}
+      {/* Collapsed tooltip */}
+      {collapsed && (
+        <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-surface-hover border border-surface-border rounded-lg text-xs text-cream whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+          {item.label}
+          {isLocked && <span className="ml-1 text-cream-muted">(Upgrade)</span>}
+        </div>
+      )}
+    </>
+  );
+
+  const cls = cn(
+    "relative group w-full flex items-center gap-3 rounded-lg transition-all duration-150",
+    collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2",
+    isLocked
+      ? "opacity-35 cursor-not-allowed"
+      : isActive
+      ? "bg-coral-dim text-coral font-medium"
+      : "text-cream-muted hover:text-cream hover:bg-surface-hover"
+  );
+
+  if (isLocked) {
+    return (
+      <div className={cls} title={`Upgrade to unlock ${item.label}`}>
+        {inner}
       </div>
-    </aside>
+    );
+  }
+
+  return (
+    <Link href={item.href} className={cls}>
+      {inner}
+    </Link>
   );
 }

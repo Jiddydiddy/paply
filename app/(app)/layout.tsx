@@ -17,7 +17,6 @@ export default async function AppLayout({
     redirect("/login");
   }
 
-  // Get organisation data
   const orgId: string | undefined =
     user.app_metadata?.organisation_id ?? user.user_metadata?.organisation_id;
 
@@ -31,21 +30,27 @@ export default async function AppLayout({
     .eq("id", orgId)
     .single();
 
-  // Redirect to onboarding if not live
   if (org && org.onboarding_status !== "live") {
     redirect(`/onboarding/${stepFromStatus(org.onboarding_status)}`);
   }
 
   const activeModules = await getActiveModules(orgId);
 
+  const userName = user.user_metadata?.full_name as string | undefined;
+  const userEmail = user.email;
+
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar
         activeModules={activeModules}
         orgName={org?.name ?? "Your organisation"}
+        userName={userName}
+        userEmail={userEmail}
       />
-      <main className="flex-1 ml-60 min-h-screen">
-        <div className="max-w-7xl mx-auto px-8 py-8">{children}</div>
+      <main className="flex-1 min-h-screen overflow-x-hidden">
+        <div className="max-w-7xl mx-auto px-8 py-8 pb-24 md:pb-8">
+          {children}
+        </div>
       </main>
     </div>
   );

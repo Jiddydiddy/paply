@@ -22,7 +22,8 @@ const config: Config = {
         "green-dim": "rgba(0,226,122,0.12)",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "system-ui", "sans-serif"],
+        display: ["Syne", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
     },
