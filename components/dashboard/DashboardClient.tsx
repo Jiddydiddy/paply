@@ -5,7 +5,10 @@ import Link from "next/link";
 import MetricCard from "@/components/dashboard/MetricCard";
 import CostTrendChart from "@/components/dashboard/CostTrendChart";
 import SalaryBenchmarking from "@/components/dashboard/SalaryBenchmarking";
+import SendUpdateModal from "@/components/dashboard/SendUpdateModal";
+import SetupGuideBanner from "@/components/dashboard/SetupGuideBanner";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { Megaphone } from "lucide-react";
 import type { CostSnapshot } from "@/types";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -40,9 +43,12 @@ export interface DashboardClientProps {
   nextPayrollDate: string;
   activeModuleCount: number;
   orgName: string;
+  orgId: string;
   isPayrunConfigured: boolean;
   snapshots: CostSnapshot[];
   departments: DeptData[];
+  hasCompanyDetails: boolean;
+  hasSentUpdate: boolean;
 }
 
 // ── Constants ────────────────────────────────────────────────────────────────
@@ -89,9 +95,12 @@ export default function DashboardClient({
   nextPayrollDate,
   activeModuleCount,
   orgName,
+  orgId,
   isPayrunConfigured,
   snapshots,
   departments,
+  hasCompanyDetails,
+  hasSentUpdate,
 }: DashboardClientProps) {
   const [layout, setLayout] = useState<LayoutState>(DEFAULT_LAYOUT);
   const [editMode, setEditMode] = useState(false);
@@ -99,6 +108,7 @@ export default function DashboardClient({
   const [dragging, setDragging] = useState<MetricWidgetId | null>(null);
   const [dragOver, setDragOver] = useState<MetricWidgetId | null>(null);
   const [saved, setSaved] = useState(false);
+  const [showSendUpdate, setShowSendUpdate] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -249,6 +259,22 @@ export default function DashboardClient({
 
   return (
     <div className="space-y-8">
+      {showSendUpdate && (
+        <SendUpdateModal
+          orgId={orgId}
+          onClose={() => setShowSendUpdate(false)}
+          onSent={() => setShowSendUpdate(false)}
+        />
+      )}
+
+      <SetupGuideBanner
+        hasCompanyDetails={hasCompanyDetails}
+        hasEmployees={headcount > 0}
+        hasPayroll={isPayrunConfigured}
+        hasSentUpdate={hasSentUpdate}
+        orgId={orgId}
+      />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -286,6 +312,13 @@ export default function DashboardClient({
                   <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                 </svg>
                 Edit dashboard
+              </button>
+              <button
+                onClick={() => setShowSendUpdate(true)}
+                className="text-sm bg-surface-hover border border-surface-border text-cream-muted hover:text-cream px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+              >
+                <Megaphone className="w-4 h-4" />
+                Send update
               </button>
               <Link href="/payroll/new">
                 <button className="text-sm bg-coral text-white px-4 py-2 rounded-lg font-medium hover:opacity-90 transition-opacity">

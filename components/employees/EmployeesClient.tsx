@@ -1,0 +1,217 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Users, Download } from "lucide-react";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import AddEmployeeModal from "./AddEmployeeModal";
+import ManageTeamsPanel from "./ManageTeamsPanel";
+import {
+  formatCurrency,
+  formatDate,
+  calculateTotalPeopleCost,
+} from "@/lib/utils";
+
+interface EmployeeRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  department: string | null;
+  employment_type: string;
+  gross_salary: number;
+  start_date: string;
+  pension_eligible: boolean;
+  salary_sacrifice_eligible: boolean;
+  job_title?: string | null;
+}
+
+interface Props {
+  employees: EmployeeRow[];
+  orgId: string;
+  totalAnnualCost: number;
+}
+
+function formatEmploymentType(type: string): string {
+  return type.replace(/_/g, " ");
+}
+
+export default function EmployeesClient({
+  employees,
+  orgId,
+  totalAnnualCost,
+}: Props) {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showTeamsPanel, setShowTeamsPanel] = useState(false);
+  const [localEmployees] = useState<EmployeeRow[]>(employees);
+
+  const handleAdded = () => {
+    setShowAddModal(false);
+    window.location.reload();
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header row */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-cream">Employees</h1>
+          <p className="text-sm text-cream-muted mt-1">
+            {localEmployees.length} people &middot;{" "}
+            {formatCurrency(totalAnnualCost)} annual cost
+          </p>
+        </div>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <button
+            onClick={() => setShowTeamsPanel(true)}
+            className="bg-surface-hover border border-surface-border text-cream-muted hover:text-cream px-4 py-2 rounded-lg text-sm flex items-center gap-2 transition-colors"
+          >
+            <Users className="w-4 h-4" />
+            Manage teams
+          </button>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="bg-coral text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity"
+          >
+            <Plus className="w-4 h-4" />
+            Add employee
+          </button>
+        </div>
+      </div>
+
+      {/* Table card */}
+      <Card noPadding>
+        {localEmployees.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+            <Users className="w-12 h-12 text-cream-muted/30 mb-4" />
+            <p className="text-cream-muted text-sm mb-4">
+              No employees yet. Add your first employee to get started.
+            </p>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="text-coral text-sm font-medium flex items-center gap-1.5 hover:underline"
+            >
+              <Plus className="w-4 h-4" />
+              Add employee
+            </button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-surface-border">
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Name
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Job Title
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Department
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Type
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Salary
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Annual Cost
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Start Date
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {localEmployees.map((emp) => (
+                  <tr
+                    key={emp.id}
+                    className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors"
+                  >
+                    {/* Name */}
+                    <td className="px-5 py-4">
+                      <p className="text-sm font-medium text-cream">
+                        {emp.first_name} {emp.last_name}
+                      </p>
+                      <p className="text-xs text-cream-muted mt-0.5">
+                        {emp.email}
+                      </p>
+                    </td>
+                    {/* Job Title */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm text-cream-muted">
+                        {emp.job_title ?? "—"}
+                      </span>
+                    </td>
+                    {/* Department */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm text-cream-muted">
+                        {emp.department ?? "—"}
+                      </span>
+                    </td>
+                    {/* Type */}
+                    <td className="px-5 py-4">
+                      <Badge variant="default">
+                        {formatEmploymentType(emp.employment_type)}
+                      </Badge>
+                    </td>
+                    {/* Salary */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm font-mono text-cream">
+                        {formatCurrency(emp.gross_salary)}
+                      </span>
+                    </td>
+                    {/* Annual Cost */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm font-mono text-cream-muted">
+                        {formatCurrency(
+                          calculateTotalPeopleCost(emp.gross_salary)
+                        )}
+                      </span>
+                    </td>
+                    {/* Start Date */}
+                    <td className="px-5 py-4">
+                      <span className="text-sm text-cream-muted">
+                        {formatDate(emp.start_date)}
+                      </span>
+                    </td>
+                    {/* Status */}
+                    <td className="px-5 py-4">
+                      <Badge variant="green">Active</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {/* Modals / Panels */}
+      {showAddModal && (
+        <AddEmployeeModal
+          orgId={orgId}
+          onClose={() => setShowAddModal(false)}
+          onAdded={handleAdded}
+        />
+      )}
+
+      {showTeamsPanel && (
+        <ManageTeamsPanel
+          orgId={orgId}
+          employees={localEmployees.map((e) => ({
+            id: e.id,
+            first_name: e.first_name,
+            last_name: e.last_name,
+            department: e.department,
+          }))}
+          onClose={() => setShowTeamsPanel(false)}
+        />
+      )}
+    </div>
+  );
+}

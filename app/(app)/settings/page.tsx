@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import type { Organisation } from "@/types";
@@ -110,6 +111,21 @@ export default async function SettingsPage() {
               billing@paply.co.uk
             </a>
           </p>
+        </div>
+      </Card>
+
+      {/* Branding */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Branding</CardTitle>
+        </CardHeader>
+        <div className="space-y-3 text-sm">
+          <p className="text-cream-muted">Customise how Paply looks for your employees — logo, colours, and display name.</p>
+          <Link href="/settings/branding">
+            <button className="px-4 py-2 bg-coral text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+              Manage branding →
+            </button>
+          </Link>
         </div>
       </Card>
 
