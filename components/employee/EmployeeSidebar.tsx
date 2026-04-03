@@ -8,6 +8,7 @@ import {
   Home,
   Newspaper,
   Leaf,
+  Stethoscope,
   ClipboardList,
   CreditCard,
   Shield,
@@ -47,6 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Wellbeing",
     items: [
       { label: "Olive", href: "/employee/wellbeing", icon: Leaf, accent: "green" },
+      { label: "Virtual GP", href: "/employee/wellbeing/gp", icon: Stethoscope },
       { label: "Surveys", href: "/employee/surveys", icon: ClipboardList },
     ],
   },
