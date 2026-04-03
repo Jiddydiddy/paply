@@ -82,18 +82,55 @@ export default function EmployeesClient({
       {/* Table card */}
       <Card noPadding>
         {localEmployees.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
-            <Users className="w-12 h-12 text-cream-muted/30 mb-4" />
-            <p className="text-cream-muted text-sm mb-4">
-              No employees yet. Add your first employee to get started.
-            </p>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="text-coral text-sm font-medium flex items-center gap-1.5 hover:underline"
-            >
-              <Plus className="w-4 h-4" />
-              Add employee
-            </button>
+          <div className="relative overflow-hidden">
+            {/* Ghost preview rows */}
+            <div className="overflow-x-auto blur-sm opacity-30 pointer-events-none select-none" aria-hidden="true">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-surface-border">
+                    {["Name", "Job Title", "Department", "Type", "Salary", "Annual Cost", "Start Date", "Status"].map((h) => (
+                      <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { name: "Alex Johnson", title: "Software Engineer", dept: "Engineering", salary: "£52,000" },
+                    { name: "Sam Williams", title: "Account Executive", dept: "Sales", salary: "£38,000" },
+                    { name: "Jordan Lee", title: "Operations Manager", dept: "Operations", salary: "£45,000" },
+                  ].map((row, i) => (
+                    <tr key={i} className="border-b border-surface-border">
+                      <td className="px-5 py-4">
+                        <p className="text-sm font-medium text-cream">{row.name}</p>
+                        <p className="text-xs text-cream-muted">••••@company.com</p>
+                      </td>
+                      <td className="px-5 py-4 text-sm text-cream-muted">{row.title}</td>
+                      <td className="px-5 py-4 text-sm text-cream-muted">{row.dept}</td>
+                      <td className="px-5 py-4"><span className="text-xs bg-surface-hover border border-surface-border rounded px-2 py-0.5 text-cream-muted">Full time</span></td>
+                      <td className="px-5 py-4 text-sm font-mono text-cream">{row.salary}</td>
+                      <td className="px-5 py-4 text-sm font-mono text-cream-muted">••••</td>
+                      <td className="px-5 py-4 text-sm text-cream-muted">1 Jan 2024</td>
+                      <td className="px-5 py-4"><span className="text-xs bg-green-dim border border-green/20 rounded px-2 py-0.5 text-green">Active</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {/* Empty state overlay */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-surface/40 via-surface/80 to-surface">
+              <Users className="w-12 h-12 text-cream-muted/30 mb-4" />
+              <p className="text-cream font-semibold text-base mb-1">Add your first employee</p>
+              <p className="text-cream-muted text-sm mb-5 max-w-xs text-center">
+                Employees unlock payroll costing, wellbeing insights, and your people dashboard.
+              </p>
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity"
+              >
+                <Plus className="w-4 h-4" />
+                Add employee
+              </button>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">

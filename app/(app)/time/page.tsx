@@ -54,8 +54,24 @@ export default async function TimePage() {
           </Card>
         ))}
       </div>
-      <div className="bg-surface-hover border border-surface-border rounded-xl p-6 text-center">
-        <p className="text-cream-muted text-sm">Full time management tools coming soon. Your data will sync automatically when live.</p>
+      <div className="bg-surface border border-surface-border rounded-xl p-8 flex flex-col items-center text-center space-y-4">
+        <div className="w-14 h-14 bg-surface-hover border border-surface-border rounded-2xl flex items-center justify-center">
+          <svg viewBox="0 0 20 20" fill="#9A9891" className="w-7 h-7">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-cream font-semibold text-base">Full time tools coming soon</p>
+          <p className="text-cream-muted text-sm mt-1 max-w-sm">
+            Clock-in, timesheets, holiday requests, and absence tracking — launching later this year. Your team data will sync automatically.
+          </p>
+        </div>
+        <a
+          href="mailto:hello@paply.co.uk?subject=Time%20Management%20Early%20Access"
+          className="inline-flex items-center gap-2 bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+        >
+          Request early access
+        </a>
       </div>
     </div>
   );

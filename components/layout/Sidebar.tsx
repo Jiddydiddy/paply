@@ -94,14 +94,18 @@ const MOBILE_TABS: NavItem[] = [
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
+const AI_NEW_KEY = "paply_ai_new_seen";
+
 export default function Sidebar({ activeModules, orgName, userName, userEmail }: SidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [aiNewSeen, setAiNewSeen] = useState(true);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored !== null) setCollapsed(stored === "true");
+    setAiNewSeen(localStorage.getItem(AI_NEW_KEY) === "true");
     setMounted(true);
   }, []);
 
@@ -209,6 +213,13 @@ export default function Sidebar({ activeModules, orgName, userName, userEmail }:
                         isActive={isActive}
                         isLocked={isLocked}
                         collapsed={collapsed}
+                        showNewDot={item.href === "/ai" && !aiNewSeen}
+                        onNavigate={() => {
+                          if (item.href === "/ai" && !aiNewSeen) {
+                            localStorage.setItem(AI_NEW_KEY, "true");
+                            setAiNewSeen(true);
+                          }
+                        }}
                       />
                     </li>
                   );
@@ -320,21 +331,29 @@ function NavLink({
   isActive,
   isLocked,
   collapsed,
+  showNewDot,
+  onNavigate,
 }: {
   item: NavItem;
   isActive: boolean;
   isLocked: boolean;
   collapsed: boolean;
+  showNewDot?: boolean;
+  onNavigate?: () => void;
 }) {
   const Icon = item.icon;
 
   const inner = (
     <>
-      <Icon
-        className="flex-shrink-0"
-        style={{ width: 18, height: 18 }}
-        strokeWidth={isActive ? 2.5 : 1.75}
-      />
+      <div className="relative flex-shrink-0">
+        <Icon
+          style={{ width: 18, height: 18 }}
+          strokeWidth={isActive ? 2.5 : 1.75}
+        />
+        {showNewDot && (
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green border border-surface" />
+        )}
+      </div>
       <AnimatePresence initial={false}>
         {!collapsed && (
           <motion.span
@@ -352,13 +371,14 @@ function NavLink({
       {!collapsed && isLocked && (
         <Lock className="w-3 h-3 flex-shrink-0 opacity-50" />
       )}
-      {/* Collapsed tooltip */}
-      {collapsed && (
-        <div className="absolute left-full ml-3 px-2.5 py-1.5 bg-surface-hover border border-surface-border rounded-lg text-xs text-cream whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
-          {item.label}
-          {isLocked && <span className="ml-1 text-cream-muted">(Upgrade)</span>}
-        </div>
-      )}
+      {/* Tooltip — always shown on hover when collapsed, locked items show upgrade hint */}
+      <div className={cn(
+        "absolute left-full ml-3 px-2.5 py-1.5 bg-surface-hover border border-surface-border rounded-lg text-xs text-cream whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl",
+        collapsed ? "block" : isLocked ? "block" : "hidden"
+      )}>
+        {item.label}
+        {isLocked && <span className="ml-1 text-cream-muted">(Upgrade)</span>}
+      </div>
     </>
   );
 
@@ -374,14 +394,14 @@ function NavLink({
 
   if (isLocked) {
     return (
-      <div className={cls} title={`Upgrade to unlock ${item.label}`}>
+      <div className={cls}>
         {inner}
       </div>
     );
   }
 
   return (
-    <Link href={item.href} className={cls}>
+    <Link href={item.href} className={cls} onClick={onNavigate}>
       {inner}
     </Link>
   );

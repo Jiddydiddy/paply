@@ -4,6 +4,7 @@ import { checkModuleAccess } from "@/lib/middleware/checkModuleAccess";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 
 export default async function CandidatesPage() {
   const supabase = createClient();
@@ -30,6 +31,12 @@ export default async function CandidatesPage() {
       </div>
     );
   }
+
+  const rolesAtRisk = [
+    { department: "Engineering", currentAvg: 52000, marketMedian: 58000, suggested: 58000 },
+    { department: "Sales", currentAvg: 35000, marketMedian: 42000, suggested: 42000 },
+    { department: "Customer Success", currentAvg: 28000, marketMedian: 30000, suggested: 30000 },
+  ];
 
   const stages = [
     { label: "Applied", count: 0, color: "bg-cream-muted/20" },
@@ -67,6 +74,49 @@ export default async function CandidatesPage() {
             <p className="text-xs text-cream-muted">candidates</p>
           </div>
         ))}
+      </div>
+
+      {/* Roles at risk */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <AlertTriangle size={16} className="text-coral" />
+          <h2 className="text-base font-semibold text-cream">Roles at risk</h2>
+          <Badge variant="coral">3 departments below market</Badge>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-surface-border">
+                {["Department", "Your avg. salary", "Market median", "Gap", "Action"].map((h) => (
+                  <th key={h} className="px-5 py-3 text-left text-xs font-medium text-cream-muted/70 uppercase tracking-wider">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rolesAtRisk.map((r) => {
+                const gapPct = ((r.currentAvg - r.marketMedian) / r.marketMedian) * 100;
+                return (
+                  <tr key={r.department} className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors">
+                    <td className="px-5 py-3.5 font-medium text-cream">{r.department}</td>
+                    <td className="px-5 py-3.5 font-mono text-cream-muted">£{r.currentAvg.toLocaleString("en-GB")}</td>
+                    <td className="px-5 py-3.5 font-mono text-cream-muted">£{r.marketMedian.toLocaleString("en-GB")}</td>
+                    <td className="px-5 py-3.5">
+                      <span className="text-coral font-medium">{gapPct.toFixed(1)}%</span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Link
+                        href={`/candidates?role=${encodeURIComponent(r.department)}&salary=${r.suggested}`}
+                        className="text-xs bg-coral/10 border border-coral/20 text-coral px-2.5 py-1 rounded-lg hover:bg-coral/20 transition-colors"
+                      >
+                        Post a role · £{r.suggested.toLocaleString("en-GB")}
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="bg-surface-hover border border-surface-border rounded-xl p-8 text-center space-y-3">

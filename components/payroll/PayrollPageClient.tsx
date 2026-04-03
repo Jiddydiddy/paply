@@ -534,11 +534,11 @@ export default function PayrollPageClient({ employees, snapshots, orgName }: Pro
               <tr className="border-b border-surface-border">
                 {[
                   "Name",
-                  "Department",
-                  "Employment Type",
-                  "Annual Salary",
-                  "Monthly Salary",
-                  "Employer NI (mo.)",
+                  "Gross (mo.)",
+                  "Income Tax",
+                  "Employee NI",
+                  "Employer NI",
+                  "Net Pay",
                 ].map((h) => (
                   <th
                     key={h}
@@ -550,45 +550,52 @@ export default function PayrollPageClient({ employees, snapshots, orgName }: Pro
               </tr>
             </thead>
             <tbody>
-              {employees.map((e) => (
-                <tr
-                  key={e.id}
-                  className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors"
-                >
-                  <td className="px-5 py-3.5 text-cream font-medium">
-                    {e.first_name} {e.last_name}
-                  </td>
-                  <td className="px-5 py-3.5 text-cream-muted">
-                    {e.department ?? "—"}
-                  </td>
-                  <td className="px-5 py-3.5 text-cream-muted capitalize">
-                    {e.employment_type}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-cream">
-                    {formatCurrency(e.gross_salary)}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-cream">
-                    {formatCurrency(e.gross_salary / 12)}
-                  </td>
-                  <td className="px-5 py-3.5 font-mono text-cream-muted">
-                    {formatCurrency(calculateEmployerNI(e.gross_salary) / 12)}
-                  </td>
-                </tr>
-              ))}
+              {employees.map((e) => {
+                const grossMo = e.gross_salary / 12;
+                const tax = calcMonthlyTax(e.gross_salary);
+                const empNI = calcMonthlyEmployeeNI(e.gross_salary);
+                const erNI = calculateEmployerNI(e.gross_salary) / 12;
+                const pension = Math.max(0, (Math.min(grossMo, 4189) - 520)) * 0.03;
+                const netPay = grossMo - tax - empNI - pension;
+                return (
+                  <tr
+                    key={e.id}
+                    className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors"
+                  >
+                    <td className="px-5 py-3.5">
+                      <p className="text-cream font-medium">{e.first_name} {e.last_name}</p>
+                      <p className="text-xs text-cream-muted">{e.department ?? "—"}</p>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-cream">{formatCurrency(grossMo)}</td>
+                    <td className="px-5 py-3.5 font-mono text-cream-muted">{formatCurrency(tax)}</td>
+                    <td className="px-5 py-3.5 font-mono text-cream-muted">{formatCurrency(empNI)}</td>
+                    <td className="px-5 py-3.5 font-mono text-cream-muted">{formatCurrency(erNI)}</td>
+                    <td className="px-5 py-3.5 font-mono text-green">{formatCurrency(netPay)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
             <tfoot>
               <tr className="bg-surface-hover border-t border-surface-border">
-                <td className="px-5 py-3.5 font-semibold text-cream text-sm" colSpan={3}>
-                  Total
-                </td>
-                <td className="px-5 py-3.5 font-mono font-semibold text-cream">
-                  {formatCurrency(totalAnnualGross)}
-                </td>
+                <td className="px-5 py-3.5 font-semibold text-cream text-sm">Total</td>
                 <td className="px-5 py-3.5 font-mono font-semibold text-cream">
                   {formatCurrency(totalMonthlyGross)}
                 </td>
-                <td className="px-5 py-3.5 font-mono font-semibold text-cream">
+                <td className="px-5 py-3.5 font-mono font-semibold text-cream-muted">
+                  {formatCurrency(employees.reduce((s, e) => s + calcMonthlyTax(e.gross_salary), 0))}
+                </td>
+                <td className="px-5 py-3.5 font-mono font-semibold text-cream-muted">
+                  {formatCurrency(employees.reduce((s, e) => s + calcMonthlyEmployeeNI(e.gross_salary), 0))}
+                </td>
+                <td className="px-5 py-3.5 font-mono font-semibold text-cream-muted">
                   {formatCurrency(totalMonthlyEmployerNI)}
+                </td>
+                <td className="px-5 py-3.5 font-mono font-semibold text-green">
+                  {formatCurrency(employees.reduce((s, e) => {
+                    const grossMo = e.gross_salary / 12;
+                    const pension = Math.max(0, (Math.min(grossMo, 4189) - 520)) * 0.03;
+                    return s + grossMo - calcMonthlyTax(e.gross_salary) - calcMonthlyEmployeeNI(e.gross_salary) - pension;
+                  }, 0))}
                 </td>
               </tr>
             </tfoot>
