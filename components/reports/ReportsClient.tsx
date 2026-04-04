@@ -13,6 +13,8 @@ import {
 } from "recharts";
 import { formatCurrency } from "@/lib/utils";
 import { calculateEmployerNI } from "@/lib/utils";
+import { calcPeopleCost, fmtGBP } from "@/lib/peopleCostCalc";
+import { useRef } from "react";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,12 +31,17 @@ interface SnapshotData {
   total_payroll_cost: number;
   total_people_cost: number;
   headcount: number;
+  ni_saving_estimate?: number | null;
+  turnover_cost_estimate?: number | null;
+  happiness_score?: number | null;
 }
 
 interface Props {
   employees: EmployeeData[];
   snapshots: SnapshotData[];
   orgName: string;
+  orgIndustry?: string;
+  orgRegion?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -97,8 +104,50 @@ const tooltipStyle = {
 // Main component
 // ---------------------------------------------------------------------------
 
-export default function ReportsClient({ employees, snapshots, orgName }: Props) {
-  // Computed values
+export default function ReportsClient({ employees, snapshots, orgName, orgIndustry = "professional", orgRegion = "london" }: Props) {
+  const reportCardRef = useRef<HTMLDivElement>(null);
+  // People cost calculations
+  const headcount = employees.length;
+  const avgSalary = headcount > 0
+    ? employees.reduce((s, e) => s + e.gross_salary, 0) / headcount
+    : 35000;
+
+  const roiCalc = calcPeopleCost({ industry: orgIndustry, region: orgRegion, headcount, avgSalary });
+
+  // ROI metrics from snapshot history
+  const totalNIIdentified = snapshots.reduce((s, snap) => s + (snap.ni_saving_estimate ?? 0), 0);
+  const payRunsCompleted = snapshots.length;
+  const timeSavedHours = (headcount * 20 * payRunsCompleted) / 60;
+  const estimatedSubCost = headcount * 5 * payRunsCompleted; // £5/emp/month placeholder
+  const platformROI = estimatedSubCost > 0
+    ? Math.max(1, Math.round((roiCalc.niSavingOpportunity + roiCalc.turnoverCost * 0.1) / estimatedSubCost))
+    : null;
+
+  // Trend data (6-month rolling)
+  const trendData = snapshots.slice(-6).map((s) => ({
+    month: new Date(s.snapshot_date).toLocaleDateString("en-GB", { month: "short", year: "2-digit" }),
+    people_cost: s.total_people_cost ?? 0,
+    turnover: s.turnover_cost_estimate ?? 0,
+    ni_saving: s.ni_saving_estimate ?? 0,
+  }));
+
+  // Recommendation logic
+  let recommendation = "";
+  if (roiCalc.turnoverRate > 30) {
+    recommendation = `Consider a salary review — your ${orgIndustry} turnover rate is ${roiCalc.turnoverRate}%, costing you ~${fmtGBP(roiCalc.turnoverCost)}/yr in churn.`;
+  } else if (roiCalc.niSavingOpportunity > 1000) {
+    recommendation = `Only an estimated 30% of your team use salary sacrifice — increasing to 50% saves an additional ${fmtGBP(roiCalc.niSavingOpportunity * 0.4)}.`;
+  } else {
+    recommendation = `Send a pulse survey this week to measure team sentiment and identify retention risks early.`;
+  }
+
+  // Current month label
+  const currentMonth = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const prevMonthCost = snapshots.length >= 2 ? snapshots[snapshots.length - 2].total_people_cost ?? 0 : 0;
+  const thisMonthCost = snapshots.length >= 1 ? snapshots[snapshots.length - 1].total_people_cost ?? roiCalc.totalPeopleCost : roiCalc.totalPeopleCost;
+  const costDelta = prevMonthCost > 0 ? ((thisMonthCost - prevMonthCost) / prevMonthCost) * 100 : 0;
+
+  // Computed values (existing)
   const totalMonthlyPayroll = employees.reduce(
     (s, e) => s + e.gross_salary / 12,
     0
@@ -171,6 +220,16 @@ export default function ReportsClient({ employees, snapshots, orgName }: Props) 
     { benefit: "EAP", uptake: 15 },
   ];
 
+  const printReport = () => {
+    if (!reportCardRef.current) return;
+    const content = reportCardRef.current.innerHTML;
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(`<html><head><title>Paply Monthly Report — ${currentMonth}</title><style>body{font-family:sans-serif;padding:32px;color:#111;background:#fff}h2{margin-bottom:4px}p{margin:2px 0;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card{border:1px solid #eee;border-radius:8px;padding:12px}.label{font-size:10px;color:#777;text-transform:uppercase}.value{font-size:20px;font-weight:700;margin:4px 0}.rec{background:#fff8f8;border:1px solid #fce;border-radius:8px;padding:12px;margin-top:12px;font-size:13px}</style></head><body>${content}</body></html>`);
+    w.document.close();
+    w.print();
+  };
+
   return (
     <div className="space-y-10">
       <div>
@@ -179,6 +238,99 @@ export default function ReportsClient({ employees, snapshots, orgName }: Props) 
           Analytics and insights for {orgName}
         </p>
       </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* Section 0 — People Cost ROI                                          */}
+      {/* ------------------------------------------------------------------ */}
+      <section>
+        <SectionHeader
+          title="People Cost ROI"
+          sub="The value Paply has surfaced since you joined"
+        />
+
+        {/* Headline metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <StatCard
+            label="Total value identified"
+            value={fmtGBP(totalNIIdentified || roiCalc.niSavingOpportunity)}
+            sub="NI savings opportunity"
+            accent="green"
+          />
+          <StatCard
+            label="Turnover cost modelled"
+            value={fmtGBP(roiCalc.turnoverCost)}
+            sub="annual risk identified"
+            accent="coral"
+          />
+          <StatCard
+            label="Time saved on admin"
+            value={`${timeSavedHours > 0 ? timeSavedHours.toFixed(0) : "—"} hrs`}
+            sub={`${payRunsCompleted} pay runs × ${headcount} employees`}
+          />
+          <StatCard
+            label="Platform ROI"
+            value={platformROI ? `${platformROI}x` : "—"}
+            sub="value vs subscription cost"
+            accent="green"
+          />
+        </div>
+
+        {/* 6-month trend chart */}
+        {trendData.length >= 2 && (
+          <div className="bg-surface border border-surface-border rounded-xl p-5 mb-6">
+            <p className="text-sm font-semibold text-cream mb-4">6-month cost trend</p>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E2530" />
+                <XAxis dataKey="month" tick={{ fill: "#9A9891", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(v: number) => `£${(v / 1000).toFixed(0)}k`} tick={{ fill: "#9A9891", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => formatCurrency(v)} />
+                <Line type="monotone" dataKey="people_cost" name="People cost" stroke="#FF4D3D" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="ni_saving" name="NI saving" stroke="#00E27A" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="turnover" name="Turnover est." stroke="#F59E0B" strokeWidth={2} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+        {/* Monthly report card */}
+        <div className="bg-surface border border-surface-border rounded-xl p-5">
+          <div className="flex items-center justify-between mb-5">
+            <p className="text-sm font-semibold text-cream">Monthly report card</p>
+            <button
+              onClick={printReport}
+              className="flex items-center gap-1.5 text-xs text-cream-muted hover:text-cream border border-surface-border rounded-lg px-3 py-1.5 transition-colors"
+            >
+              Download monthly report
+            </button>
+          </div>
+          <div ref={reportCardRef}>
+            <h2 className="text-lg font-bold text-cream font-display">{orgName}</h2>
+            <p className="text-xs text-cream-muted mb-4">{currentMonth}</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+              {[
+                { label: "Total people cost", value: fmtGBP(thisMonthCost), color: "text-coral" },
+                {
+                  label: "vs last month",
+                  value: prevMonthCost > 0 ? `${costDelta >= 0 ? "+" : ""}${costDelta.toFixed(1)}%` : "—",
+                  color: costDelta > 0 ? "text-coral" : "text-green",
+                },
+                { label: "NI saving identified", value: fmtGBP(roiCalc.niSavingOpportunity), color: "text-green" },
+                { label: "Turnover risk", value: fmtGBP(roiCalc.turnoverCost), color: "text-amber-400" },
+              ].map((card) => (
+                <div key={card.label} className="bg-background rounded-lg border border-surface-border p-3">
+                  <p className="text-[10px] text-cream-muted uppercase tracking-wider">{card.label}</p>
+                  <p className={`text-lg font-bold font-display mt-1 ${card.color}`}>{card.value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="bg-coral/[0.06] border border-coral/[0.15] rounded-lg p-3">
+              <p className="text-xs font-semibold text-coral uppercase tracking-wider mb-1">Key recommendation</p>
+              <p className="text-sm text-cream/80">{recommendation}</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ------------------------------------------------------------------ */}
       {/* Section 1 — Platform usage                                           */}

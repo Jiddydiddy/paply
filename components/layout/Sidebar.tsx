@@ -16,6 +16,7 @@ import {
   Tag,
   Star,
   BarChart2,
+  Brain,
   FileText,
   Bot,
   Settings,
@@ -74,6 +75,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Insights",
     items: [
       { label: "Benchmarking", href: "/benchmarking", icon: BarChart2, moduleKey: "Benchmarking" },
+      { label: "Intelligence", href: "/workforce", icon: Brain },
       { label: "Reports", href: "/reports", icon: FileText, moduleKey: "Advanced Reporting" },
     ],
   },

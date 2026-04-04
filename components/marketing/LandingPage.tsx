@@ -27,8 +27,26 @@ import {
   Palette,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  calcPeopleCost,
+  fmtGBP,
+  INDUSTRIES,
+  REGIONS,
+  type CalcResult,
+  type CalcInputs,
+} from "@/lib/peopleCostCalc";
+import { useMemo } from "react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+
+interface CalcPrefill {
+  industryLabel?: string;
+  industryValue?: string;
+  region?: string;
+  headcountNum?: number;
+  avgSalary?: number;
+  calcResult?: CalcResult;
+}
 
 interface LeadForm {
   email: string;
@@ -137,15 +155,27 @@ const BLANK_FORM: LeadForm = { email: "", phone: "", companyName: "", headcount:
 const INPUT_CLS = "w-full bg-background border border-white/[0.10] rounded-xl px-4 py-3 text-sm text-cream placeholder-cream/25 focus:outline-none focus:border-coral/50 focus:ring-1 focus:ring-coral/30 transition-colors";
 const SELECT_CLS = "w-full bg-background border border-white/[0.10] rounded-xl px-4 py-3 text-sm text-cream focus:outline-none focus:border-coral/50 focus:ring-1 focus:ring-coral/30 transition-colors appearance-none cursor-pointer";
 
-function EarlyAccessModal({ open, onClose, onSuccess }: { open: boolean; onClose: () => void; onSuccess: (msg: string) => void }) {
-  const [step, setStep] = useState<1 | 2>(1);
+function EarlyAccessModal({
+  open, onClose, onSuccess, prefill,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSuccess: (msg: string) => void;
+  prefill?: CalcPrefill;
+}) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [form, setForm] = useState<LeadForm>(BLANK_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  // Reset on open
+  // Reset on open — pre-fill industry from calculator if provided
   useEffect(() => {
-    if (open) { setStep(1); setForm(BLANK_FORM); setErrors({}); }
+    if (open) {
+      setStep(1);
+      setForm({ ...BLANK_FORM, industry: prefill?.industryLabel ?? "" });
+      setErrors({});
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // Lock body scroll
@@ -180,6 +210,13 @@ function EarlyAccessModal({ open, onClose, onSuccess }: { open: boolean; onClose
         role: form.role,
         industry: form.industry,
         source: "landing_page",
+        calc_headcount: prefill?.headcountNum ?? null,
+        calc_avg_salary: prefill?.avgSalary ?? null,
+        calc_industry: prefill?.industryValue ?? null,
+        calc_region: prefill?.region ?? null,
+        calc_total_cost: prefill?.calcResult?.totalPeopleCost ?? null,
+        calc_turnover_cost: prefill?.calcResult?.turnoverCost ?? null,
+        calc_ni_saving: prefill?.calcResult?.niSavingOpportunity ?? null,
       });
     } catch {
       // Continue to step 2 even if insert fails
@@ -189,7 +226,11 @@ function EarlyAccessModal({ open, onClose, onSuccess }: { open: boolean; onClose
   }
 
   function handleDone() {
-    onSuccess("You're on the list. See you soon. 🎉");
+    if (prefill?.calcResult) {
+      setStep(3);
+    } else {
+      onSuccess("You're on the list. See you soon. 🎉");
+    }
   }
 
   function set(field: keyof LeadForm) {
@@ -346,6 +387,40 @@ function EarlyAccessModal({ open, onClose, onSuccess }: { open: boolean; onClose
                     className="mt-4 w-full border border-white/[0.10] text-cream/70 font-medium py-3 rounded-xl text-sm hover:border-white/20 hover:text-cream transition-all"
                   >
                     Done — I&apos;ve booked my demo
+                  </button>
+                </>
+              )}
+
+              {step === 3 && prefill?.calcResult && (
+                <>
+                  <h2 className="font-display font-bold text-cream text-2xl mb-1">You&apos;re all set 🎉</h2>
+                  <p className="text-sm text-cream/45 mb-6">While you wait for your demo — here&apos;s your cost snapshot:</p>
+
+                  <div className="grid grid-cols-1 gap-3 mb-6">
+                    {[
+                      { label: "Total people cost", value: fmtGBP(prefill.calcResult.totalPeopleCost), sub: "salary + NI + pension" },
+                      { label: "Annual turnover risk", value: fmtGBP(prefill.calcResult.turnoverCost), sub: "estimated replacement cost" },
+                      { label: "NI savings opportunity", value: fmtGBP(prefill.calcResult.niSavingOpportunity), sub: "via salary sacrifice", green: true },
+                    ].map((card) => (
+                      <div key={card.label} className="flex items-center justify-between rounded-xl border border-white/[0.07] px-4 py-3" style={{ backgroundColor: "rgba(255,255,255,0.02)" }}>
+                        <div>
+                          <p className="text-xs text-cream/40 uppercase tracking-wider">{card.label}</p>
+                          <p className="text-xs text-cream/40 mt-0.5">{card.sub}</p>
+                        </div>
+                        <p className={`text-xl font-bold font-display ${card.green ? "text-green" : "text-coral"}`}>{card.value}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="text-sm text-cream/50 text-center mb-5 leading-relaxed">
+                    Paply will show you how to act on all of this.
+                  </p>
+
+                  <button
+                    onClick={() => onSuccess("Demo booked. We'll see you soon! 🎉")}
+                    className="w-full bg-coral text-white font-semibold py-3.5 rounded-xl text-sm hover:opacity-90 transition-opacity"
+                  >
+                    Close
                   </button>
                 </>
               )}
@@ -1361,13 +1436,126 @@ function FooterSection() {
   );
 }
 
+// ─── INLINE CALCULATOR SECTION ────────────────────────────────────────────────
+
+const CALC_INPUT_CLS = "w-full bg-background border border-white/[0.10] rounded-xl px-4 py-3 text-sm text-cream placeholder-cream/25 focus:outline-none focus:border-coral/50 focus:ring-1 focus:ring-coral/30 transition-colors appearance-none";
+
+function CalcSection({ onCtaClick }: { onCtaClick: (prefill: CalcPrefill) => void }) {
+  const [industry, setIndustry] = useState("professional");
+  const [headcount, setHeadcount] = useState(20);
+  const [avgSalary, setAvgSalary] = useState(35000);
+  const [region, setRegion] = useState("london");
+
+  const calc = useMemo<CalcResult>(
+    () => calcPeopleCost({ industry, region, headcount, avgSalary } as CalcInputs),
+    [industry, region, headcount, avgSalary]
+  );
+
+  const industryLabel = INDUSTRIES.find((i) => i.value === industry)?.label ?? "";
+
+  const cards = [
+    { label: "Total people cost", value: fmtGBP(calc.totalPeopleCost), sub: "salary + NI + pension", coral: true },
+    { label: "Annual turnover cost", value: fmtGBP(calc.turnoverCost), sub: `${calc.leavers.toFixed(1)} leavers/yr at industry rate`, coral: true },
+    { label: "NI savings opportunity", value: fmtGBP(calc.niSavingOpportunity), sub: "Via salary sacrifice (30% participation)", green: true },
+    { label: "Cost to replace one", value: fmtGBP(calc.costToReplaceOne), sub: "If they left tomorrow", amber: true },
+  ];
+
+  return (
+    <FadeSection>
+      <section id="calculator" className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div className="text-center mb-10">
+          <h2 className="font-display font-bold text-3xl sm:text-4xl text-cream mb-3">
+            See what your people actually cost.
+          </h2>
+          <p className="text-cream/55 text-base max-w-xl mx-auto">
+            Put in your numbers. See your real cost picture — free, instant, no login required.
+          </p>
+        </div>
+
+        {/* Glowing wrapper */}
+        <div className="relative rounded-2xl p-px" style={{ background: "linear-gradient(135deg, rgba(255,77,61,0.3) 0%, rgba(255,77,61,0.05) 50%, rgba(255,77,61,0.15) 100%)" }}>
+          <div className="rounded-2xl p-6 sm:p-8 space-y-6" style={{ backgroundColor: "#111418" }}>
+            {/* Subtle glow */}
+            <div className="absolute inset-0 rounded-2xl pointer-events-none" style={{ boxShadow: "0 0 80px rgba(255,77,61,0.08)" }} />
+
+            {/* Inputs */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-xs text-cream/40 mb-1.5 font-medium">Industry</label>
+                <div className="relative">
+                  <select value={industry} onChange={(e) => setIndustry(e.target.value)} className={CALC_INPUT_CLS}>
+                    {INDUSTRIES.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
+                  </select>
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cream/30">
+                    <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-cream/40 mb-1.5 font-medium">Headcount</label>
+                <input type="number" min={1} value={headcount} onChange={(e) => setHeadcount(parseInt(e.target.value) || 1)} className={CALC_INPUT_CLS} />
+              </div>
+              <div>
+                <label className="block text-xs text-cream/40 mb-1.5 font-medium">Avg salary £</label>
+                <input type="number" step={1000} value={avgSalary} onChange={(e) => setAvgSalary(parseFloat(e.target.value) || 0)} className={CALC_INPUT_CLS} />
+              </div>
+              <div>
+                <label className="block text-xs text-cream/40 mb-1.5 font-medium">Region</label>
+                <div className="relative">
+                  <select value={region} onChange={(e) => setRegion(e.target.value)} className={CALC_INPUT_CLS}>
+                    {REGIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                  </select>
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-cream/30">
+                    <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Result cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {cards.map((card) => (
+                <div key={card.label} className="rounded-xl border border-white/[0.06] p-4" style={{ backgroundColor: "#080B0F" }}>
+                  <p className="text-[10px] text-cream/40 uppercase tracking-wider mb-2">{card.label}</p>
+                  <p className={`text-xl font-bold font-display ${card.coral ? "text-coral" : card.green ? "text-green" : "text-amber-400"}`}>
+                    {card.value}
+                  </p>
+                  <p className="text-[11px] text-cream/30 mt-1 leading-tight">{card.sub}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* CTA */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+              <button
+                onClick={() => onCtaClick({ industryLabel: industryLabel, industryValue: industry, region, headcountNum: headcount, avgSalary, calcResult: calc })}
+                className="w-full sm:w-auto bg-coral text-white font-semibold px-7 py-3.5 rounded-xl text-sm hover:opacity-90 transition-opacity"
+                style={{ boxShadow: "0 6px 24px rgba(255,77,61,0.28)" }}
+              >
+                Get your full people cost report — free
+              </button>
+              <Link href="/login" className="text-sm text-cream/35 hover:text-cream/60 transition-colors text-center">
+                Already a Paply customer? Sign in to track your improvement over time →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </FadeSection>
+  );
+}
+
 // ─── PAGE ─────────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalPrefill, setModalPrefill] = useState<CalcPrefill | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const openModal = useCallback(() => setModalOpen(true), []);
+  const openModal = useCallback((prefill?: CalcPrefill) => {
+    setModalPrefill(prefill ?? null);
+    setModalOpen(true);
+  }, []);
   const closeModal = useCallback(() => setModalOpen(false), []);
   const handleSuccess = useCallback((msg: string) => {
     setModalOpen(false);
@@ -1377,20 +1565,21 @@ export default function LandingPage() {
 
   return (
     <div className="font-sans" style={{ backgroundColor: "#080B0F" }}>
-      <NavBar onCtaClick={openModal} />
-      <HeroSection onCtaClick={openModal} />
+      <NavBar onCtaClick={() => openModal()} />
+      <HeroSection onCtaClick={() => openModal()} />
       <SocialProofBar />
       <ProblemSection />
-      <FeaturesSection onCtaClick={openModal} />
-      <AdaSection onCtaClick={openModal} />
+      <FeaturesSection onCtaClick={() => openModal()} />
+      <AdaSection onCtaClick={() => openModal()} />
       <OliveSection />
-      <TheNumberSection onCtaClick={openModal} />
-      <PricingSection onCtaClick={openModal} />
-      <AccountantsSection onCtaClick={openModal} />
-      <FinalCTASection onCtaClick={openModal} />
+      <CalcSection onCtaClick={openModal} />
+      <TheNumberSection onCtaClick={() => openModal()} />
+      <PricingSection onCtaClick={() => openModal()} />
+      <AccountantsSection onCtaClick={() => openModal()} />
+      <FinalCTASection onCtaClick={() => openModal()} />
       <FooterSection />
 
-      <EarlyAccessModal open={modalOpen} onClose={closeModal} onSuccess={handleSuccess} />
+      <EarlyAccessModal open={modalOpen} onClose={closeModal} onSuccess={handleSuccess} prefill={modalPrefill ?? undefined} />
 
       <AnimatePresence>
         {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
