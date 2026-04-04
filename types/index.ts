@@ -30,6 +30,10 @@ export interface Organisation {
   went_live_at: string | null;
 }
 
+export type EmployeeStatus = 'active' | 'inactive' | 'on_leave' | 'probation';
+
+export type DepartureReason = 'resigned' | 'dismissed' | 'redundancy' | 'end_of_contract' | 'retired' | 'other';
+
 export interface Employee {
   id: string;
   organisation_id: string;
@@ -45,6 +49,11 @@ export interface Employee {
   salary_sacrifice_eligible: boolean;
   payrun_employee_id: string | null;
   created_at: string;
+  // Lifecycle fields (added via migration 20260404)
+  status?: EmployeeStatus;
+  end_date?: string | null;
+  departure_reason?: DepartureReason | null;
+  job_title?: string | null;
 }
 
 export interface Module {

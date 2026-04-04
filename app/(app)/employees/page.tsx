@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { calculateTotalPeopleCost } from "@/lib/utils";
 import EmployeesClient from "@/components/employees/EmployeesClient";
-import type { Employee } from "@/types";
 
 export default async function EmployeesPage() {
   const supabase = createClient();
@@ -15,23 +14,48 @@ export default async function EmployeesPage() {
   const orgId: string | undefined = user.app_metadata?.organisation_id;
   if (!orgId) redirect("/signup");
 
-  const { data: employees } = await supabase
-    .from("employees")
-    .select("*")
-    .eq("organisation_id", orgId)
-    .order("last_name");
+  const [employeesRes, orgRes] = await Promise.all([
+    supabase
+      .from("employees")
+      .select(
+        "id, first_name, last_name, email, department, employment_type, gross_salary, start_date, pension_eligible, salary_sacrifice_eligible, job_title, status, end_date, departure_reason"
+      )
+      .eq("organisation_id", orgId)
+      .order("last_name"),
+    supabase
+      .from("organisations")
+      .select("industry, region")
+      .eq("id", orgId)
+      .single(),
+  ]);
 
-  const emp = (employees ?? []) as Employee[];
+  const employees = employeesRes.data ?? [];
+  const org = orgRes.data;
 
-  const totalAnnualCost = emp.reduce(
-    (s, e) => s + calculateTotalPeopleCost(e.gross_salary),
+  const totalAnnualCost = employees.reduce(
+    (s, e) => s + calculateTotalPeopleCost(e.gross_salary ?? 0),
     0
   );
 
   return (
     <EmployeesClient
-      employees={emp}
+      employees={employees.map((e) => ({
+        id: e.id as string,
+        first_name: e.first_name as string,
+        last_name: e.last_name as string,
+        email: e.email as string,
+        department: e.department as string | null,
+        employment_type: e.employment_type as string,
+        gross_salary: e.gross_salary as number,
+        start_date: e.start_date as string,
+        pension_eligible: e.pension_eligible as boolean,
+        salary_sacrifice_eligible: e.salary_sacrifice_eligible as boolean,
+        job_title: e.job_title as string | null | undefined,
+        status: e.status as string | null | undefined,
+      }))}
       orgId={orgId}
+      orgIndustry={(org as { industry?: string } | null)?.industry ?? "professional"}
+      orgRegion={(org as { region?: string } | null)?.region ?? "london"}
       totalAnnualCost={totalAnnualCost}
     />
   );

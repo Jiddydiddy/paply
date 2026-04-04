@@ -4,6 +4,7 @@ import { checkModuleAccess } from "@/lib/middleware/checkModuleAccess";
 import SalaryBenchmarking from "@/components/dashboard/SalaryBenchmarking";
 import Link from "next/link";
 import type { Employee } from "@/types";
+import { getHeadcountBand, getNetworkSalaryMedian, type BenchmarkContribution } from "@/lib/benchmarkUtils";
 
 export default async function BenchmarkingPage() {
   const supabase = createClient();
@@ -40,15 +41,32 @@ export default async function BenchmarkingPage() {
     );
   }
 
-  const { data: employees } = await supabase
-    .from("employees")
-    .select("department, gross_salary")
-    .eq("organisation_id", orgId);
+  const [employeesRes, orgRes, benchmarkRes] = await Promise.all([
+    supabase
+      .from("employees")
+      .select("department, gross_salary, status")
+      .eq("organisation_id", orgId),
+    supabase
+      .from("organisations")
+      .select("industry, region")
+      .eq("id", orgId)
+      .single(),
+    supabase
+      .from("benchmark_contributions")
+      .select("industry, region, headcount_band, avg_salary, turnover_rate, avg_tenure_months, voluntary_turnover_rate, happiness_score, ni_saving_per_employee, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
 
-  const emp = (employees ?? []) as Pick<Employee, "department" | "gross_salary">[];
+  const emp = (employeesRes.data ?? []) as Pick<Employee, "department" | "gross_salary">[];
+  const org = orgRes.data;
+  const benchmarkRaw = benchmarkRes.data ?? [];
+
+  // Only count active employees for dept averages
+  const activeEmp = emp.filter((e) => !(e as { status?: string }).status || (e as { status?: string }).status === "active");
 
   const deptMap = new Map<string, { total: number; count: number }>();
-  for (const e of emp) {
+  for (const e of activeEmp) {
     const dept = e.department ?? "Uncategorised";
     const existing = deptMap.get(dept) ?? { total: 0, count: 0 };
     deptMap.set(dept, { total: existing.total + e.gross_salary, count: existing.count + 1 });
@@ -60,6 +78,24 @@ export default async function BenchmarkingPage() {
     headcount: data.count,
   }));
 
+  const industry = (org as { industry?: string })?.industry ?? "professional";
+  const headcountBand = getHeadcountBand(activeEmp.length);
+
+  const contributions: BenchmarkContribution[] = benchmarkRaw.map((c) => ({
+    industry: c.industry as string,
+    region: c.region as string,
+    headcount_band: c.headcount_band as BenchmarkContribution["headcount_band"],
+    avg_salary: c.avg_salary as number | null,
+    turnover_rate: c.turnover_rate as number | null,
+    avg_tenure_months: c.avg_tenure_months as number | null,
+    voluntary_turnover_rate: c.voluntary_turnover_rate as number | null,
+    happiness_score: c.happiness_score as number | null,
+    ni_saving_per_employee: c.ni_saving_per_employee as number | null,
+    created_at: c.created_at as string,
+  }));
+
+  const networkBenchmark = getNetworkSalaryMedian(contributions, industry, headcountBand);
+
   return (
     <div className="space-y-6">
       <div>
@@ -69,7 +105,7 @@ export default async function BenchmarkingPage() {
         </p>
       </div>
 
-      <SalaryBenchmarking departments={departments} />
+      <SalaryBenchmarking departments={departments} networkBenchmark={networkBenchmark} />
     </div>
   );
 }

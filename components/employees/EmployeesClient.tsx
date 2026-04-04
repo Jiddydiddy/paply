@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Users, Download } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import AddEmployeeModal from "./AddEmployeeModal";
 import ManageTeamsPanel from "./ManageTeamsPanel";
+import DeactivateEmployeeModal from "./DeactivateEmployeeModal";
 import {
   formatCurrency,
   formatDate,
@@ -24,11 +25,14 @@ interface EmployeeRow {
   pension_eligible: boolean;
   salary_sacrifice_eligible: boolean;
   job_title?: string | null;
+  status?: string | null;
 }
 
 interface Props {
   employees: EmployeeRow[];
   orgId: string;
+  orgIndustry?: string;
+  orgRegion?: string;
   totalAnnualCost: number;
 }
 
@@ -36,19 +40,38 @@ function formatEmploymentType(type: string): string {
   return type.replace(/_/g, " ");
 }
 
+function StatusBadge({ status }: { status?: string | null }) {
+  if (!status || status === "active") return <Badge variant="green">Active</Badge>;
+  if (status === "inactive") return <Badge variant="default">Inactive</Badge>;
+  if (status === "on_leave") return <Badge variant="yellow">On leave</Badge>;
+  if (status === "probation") return <Badge variant="blue">Probation</Badge>;
+  return <Badge variant="green">Active</Badge>;
+}
+
 export default function EmployeesClient({
   employees,
   orgId,
+  orgIndustry,
+  orgRegion,
   totalAnnualCost,
 }: Props) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showTeamsPanel, setShowTeamsPanel] = useState(false);
+  const [deactivatingEmployee, setDeactivatingEmployee] = useState<EmployeeRow | null>(null);
+
   const [localEmployees] = useState<EmployeeRow[]>(employees);
 
   const handleAdded = () => {
     setShowAddModal(false);
     window.location.reload();
   };
+
+  const handleDeactivated = () => {
+    setDeactivatingEmployee(null);
+    window.location.reload();
+  };
+
+  const activeCount = localEmployees.filter((e) => !e.status || e.status === "active").length;
 
   return (
     <div className="space-y-6">
@@ -57,7 +80,7 @@ export default function EmployeesClient({
         <div>
           <h1 className="text-2xl font-bold text-cream">Employees</h1>
           <p className="text-sm text-cream-muted mt-1">
-            {localEmployees.length} people &middot;{" "}
+            {activeCount} active &middot;{" "}
             {formatCurrency(totalAnnualCost)} annual cost
           </p>
         </div>
@@ -88,7 +111,7 @@ export default function EmployeesClient({
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-surface-border">
-                    {["Name", "Job Title", "Department", "Type", "Salary", "Annual Cost", "Start Date", "Status"].map((h) => (
+                    {["Name", "Job Title", "Department", "Type", "Salary", "Annual Cost", "Start Date", "Status", ""].map((h) => (
                       <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">{h}</th>
                     ))}
                   </tr>
@@ -111,6 +134,7 @@ export default function EmployeesClient({
                       <td className="px-5 py-4 text-sm font-mono text-cream-muted">••••</td>
                       <td className="px-5 py-4 text-sm text-cream-muted">1 Jan 2024</td>
                       <td className="px-5 py-4"><span className="text-xs bg-green-dim border border-green/20 rounded px-2 py-0.5 text-green">Active</span></td>
+                      <td className="px-5 py-4" />
                     </tr>
                   ))}
                 </tbody>
@@ -137,91 +161,67 @@ export default function EmployeesClient({
             <table className="w-full">
               <thead>
                 <tr className="border-b border-surface-border">
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Name
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Job Title
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Department
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Type
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Salary
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Annual Cost
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Start Date
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">
-                    Status
-                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Name</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Job Title</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Department</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Type</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Salary</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Annual Cost</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Start Date</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Status</th>
+                  <th className="px-5 py-3" />
                 </tr>
               </thead>
               <tbody>
-                {localEmployees.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors"
-                  >
-                    {/* Name */}
-                    <td className="px-5 py-4">
-                      <p className="text-sm font-medium text-cream">
-                        {emp.first_name} {emp.last_name}
-                      </p>
-                      <p className="text-xs text-cream-muted mt-0.5">
-                        {emp.email}
-                      </p>
-                    </td>
-                    {/* Job Title */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-cream-muted">
-                        {emp.job_title ?? "—"}
-                      </span>
-                    </td>
-                    {/* Department */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-cream-muted">
-                        {emp.department ?? "—"}
-                      </span>
-                    </td>
-                    {/* Type */}
-                    <td className="px-5 py-4">
-                      <Badge variant="default">
-                        {formatEmploymentType(emp.employment_type)}
-                      </Badge>
-                    </td>
-                    {/* Salary */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm font-mono text-cream">
-                        {formatCurrency(emp.gross_salary)}
-                      </span>
-                    </td>
-                    {/* Annual Cost */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm font-mono text-cream-muted">
-                        {formatCurrency(
-                          calculateTotalPeopleCost(emp.gross_salary)
+                {localEmployees.map((emp) => {
+                  const isActive = !emp.status || emp.status === "active";
+                  return (
+                    <tr
+                      key={emp.id}
+                      className="border-b border-surface-border last:border-0 hover:bg-surface-hover transition-colors"
+                    >
+                      <td className="px-5 py-4">
+                        <p className="text-sm font-medium text-cream">
+                          {emp.first_name} {emp.last_name}
+                        </p>
+                        <p className="text-xs text-cream-muted mt-0.5">{emp.email}</p>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm text-cream-muted">{emp.job_title ?? "—"}</span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm text-cream-muted">{emp.department ?? "—"}</span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Badge variant="default">{formatEmploymentType(emp.employment_type)}</Badge>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm font-mono text-cream">{formatCurrency(emp.gross_salary)}</span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm font-mono text-cream-muted">
+                          {formatCurrency(calculateTotalPeopleCost(emp.gross_salary))}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="text-sm text-cream-muted">{formatDate(emp.start_date)}</span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusBadge status={emp.status} />
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        {isActive && (
+                          <button
+                            onClick={() => setDeactivatingEmployee(emp)}
+                            className="text-xs text-cream-muted hover:text-coral transition-colors"
+                          >
+                            Deactivate
+                          </button>
                         )}
-                      </span>
-                    </td>
-                    {/* Start Date */}
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-cream-muted">
-                        {formatDate(emp.start_date)}
-                      </span>
-                    </td>
-                    {/* Status */}
-                    <td className="px-5 py-4">
-                      <Badge variant="green">Active</Badge>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -247,6 +247,16 @@ export default function EmployeesClient({
             department: e.department,
           }))}
           onClose={() => setShowTeamsPanel(false)}
+        />
+      )}
+
+      {deactivatingEmployee && (
+        <DeactivateEmployeeModal
+          employee={deactivatingEmployee}
+          orgIndustry={orgIndustry}
+          orgRegion={orgRegion}
+          onClose={() => setDeactivatingEmployee(null)}
+          onDeactivated={handleDeactivated}
         />
       )}
     </div>
