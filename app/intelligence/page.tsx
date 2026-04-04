@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -796,7 +797,80 @@ export default function IntelligencePage() {
   const [inputs, setInputs] = useState<Inputs>(DEFAULT_INPUTS);
   const [activeTab, setActiveTab] = useState(0);
 
+  // ── Lead wall state ───────────────────────────────────────────────────────
+  const [unlocked, setUnlocked]         = useState(false);
+  const [showBar, setShowBar]           = useState(false);
+  const [showModal, setShowModal]       = useState(false);
+  const [pendingTab, setPendingTab]     = useState<number | null>(null);
+  const [leadEmail, setLeadEmail]       = useState('');
+  const [leadName, setLeadName]         = useState('');
+  const [leadLoading, setLeadLoading]   = useState(false);
+  const [leadDone, setLeadDone]         = useState(false);
+  const [leadError, setLeadError]       = useState('');
+
+  // Check localStorage on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && localStorage.getItem('intel_unlocked') === '1') {
+      setUnlocked(true);
+    }
+  }, []);
+
+  // Show bar after 60 seconds (once per session, only if not unlocked)
+  useEffect(() => {
+    if (unlocked) return;
+    if (typeof window !== 'undefined' && sessionStorage.getItem('intel_bar_shown')) return;
+    const t = setTimeout(() => {
+      setShowBar(true);
+      if (typeof window !== 'undefined') sessionStorage.setItem('intel_bar_shown', '1');
+    }, 60000);
+    return () => clearTimeout(t);
+  }, [unlocked]);
+
+  // Gate tab clicks — tabs 1-4 require lead capture
+  const handleTabClick = useCallback((i: number) => {
+    if (i === 0 || unlocked) {
+      setActiveTab(i);
+      return;
+    }
+    setPendingTab(i);
+    setShowModal(true);
+    setShowBar(false);
+  }, [unlocked]);
+
+  // Save lead + unlock
+  const submitLead = useCallback(async () => {
+    if (!leadEmail.trim()) { setLeadError('Please enter your email.'); return; }
+    setLeadError('');
+    setLeadLoading(true);
+    try {
+      const supabase = createClient();
+      await supabase.from('leads').insert({
+        email: leadEmail.trim().toLowerCase(),
+        company_name: inputs.companyName || null,
+        industry: INDUSTRIES.find((ind) => ind.value === inputs.industry)?.label ?? inputs.industry,
+        source: 'intelligence_tool',
+        calc_headcount: inputs.headcount,
+        calc_avg_salary: inputs.avgSalary,
+        calc_industry: inputs.industry,
+        calc_region: inputs.region,
+        calc_total_cost: Math.round(calculate(inputs).totalPeopleCost),
+        calc_turnover_cost: Math.round(calculate(inputs).turnoverCost),
+        calc_ni_saving: Math.round(calculate(inputs).sacrificeSaving),
+      });
+    } catch { /* silent — unlock regardless */ }
+    if (typeof window !== 'undefined') localStorage.setItem('intel_unlocked', '1');
+    setUnlocked(true);
+    setLeadDone(true);
+    setLeadLoading(false);
+    setTimeout(() => {
+      setShowModal(false);
+      setShowBar(false);
+      if (pendingTab !== null) { setActiveTab(pendingTab); setPendingTab(null); }
+    }, 1200);
+  }, [leadEmail, inputs, pendingTab]);
+
   const calc = useMemo(() => calculate(inputs), [inputs]);
+  const industryLabel = INDUSTRIES.find((i) => i.value === inputs.industry)?.label ?? '';
 
   const update = (field: keyof Inputs, value: string | number) =>
     setInputs((p) => ({ ...p, [field]: value }));
@@ -997,27 +1071,36 @@ export default function IntelligencePage() {
               marginBottom: '28px',
               gap: '4px',
             }}>
-              {TABS.map((tab, i) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(i)}
-                  style={{
-                    padding: '12px 18px',
-                    fontSize: '14px',
-                    fontWeight: activeTab === i ? 600 : 400,
-                    color: activeTab === i ? '#FF4D3D' : 'rgba(244,243,239,0.55)',
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    borderBottom: activeTab === i ? '2px solid #FF4D3D' : '2px solid transparent',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    transition: 'color 0.15s',
-                    marginBottom: '-1px',
-                  }}
-                >
-                  {tab}
-                </button>
-              ))}
+              {TABS.map((tab, i) => {
+                const locked = i > 0 && !unlocked;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => handleTabClick(i)}
+                    style={{
+                      padding: '12px 18px',
+                      fontSize: '14px',
+                      fontWeight: activeTab === i ? 600 : 400,
+                      color: activeTab === i ? '#FF4D3D' : locked ? 'rgba(244,243,239,0.3)' : 'rgba(244,243,239,0.55)',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      borderBottom: activeTab === i ? '2px solid #FF4D3D' : '2px solid transparent',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'color 0.15s',
+                      marginBottom: '-1px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    {tab}
+                    {locked && (
+                      <span style={{ fontSize: '11px', opacity: 0.5 }}>🔒</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Tab content */}
@@ -1066,6 +1149,203 @@ export default function IntelligencePage() {
           </section>
         </main>
       </div>
+
+      {/* ── 60-second nudge bar ── */}
+      {showBar && !unlocked && (
+        <div style={{
+          position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100,
+          backgroundColor: '#111418',
+          borderTop: '1px solid rgba(255,77,61,0.25)',
+          padding: '14px 24px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: '12px', flexWrap: 'wrap',
+          animation: 'slideUp 0.35s cubic-bezier(0.16,1,0.3,1)',
+        }}>
+          <p style={{ fontSize: '14px', color: '#F4F3EF', lineHeight: 1.4, margin: 0 }}>
+            <span style={{ color: '#FF4D3D', fontWeight: 600 }}>Get your personalised people cost report</span>
+            {' '}emailed to you — free
+          </p>
+          <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+            <button
+              onClick={() => { setPendingTab(null); setShowModal(true); setShowBar(false); }}
+              style={{
+                backgroundColor: '#FF4D3D', color: 'white', border: 'none',
+                borderRadius: '8px', padding: '9px 18px',
+                fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+              }}
+            >
+              Get my report →
+            </button>
+            <button
+              onClick={() => setShowBar(false)}
+              style={{
+                backgroundColor: 'transparent', color: 'rgba(244,243,239,0.45)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                borderRadius: '8px', padding: '9px 12px',
+                fontSize: '13px', cursor: 'pointer', lineHeight: 1,
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Lead capture modal ── */}
+      {showModal && !unlocked && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 200,
+            backgroundColor: 'rgba(0,0,0,0.75)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '24px',
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setShowModal(false); }}
+        >
+          <div style={{
+            backgroundColor: '#111418',
+            border: '1px solid rgba(255,255,255,0.08)',
+            borderRadius: '20px',
+            padding: '40px',
+            maxWidth: '480px',
+            width: '100%',
+            position: 'relative',
+            animation: 'fadeUp 0.3s cubic-bezier(0.16,1,0.3,1)',
+          }}>
+            {/* Close */}
+            <button
+              onClick={() => setShowModal(false)}
+              style={{
+                position: 'absolute', top: '16px', right: '16px',
+                backgroundColor: 'transparent', border: 'none',
+                color: 'rgba(244,243,239,0.35)', fontSize: '20px',
+                cursor: 'pointer', lineHeight: 1, padding: '4px',
+              }}
+            >
+              ✕
+            </button>
+
+            {leadDone ? (
+              <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                <div style={{ fontSize: '40px', marginBottom: '16px' }}>✓</div>
+                <p style={{
+                  fontSize: '20px', fontWeight: 700,
+                  fontFamily: "'Syne', system-ui, sans-serif",
+                  color: '#00E27A', marginBottom: '8px',
+                }}>
+                  Unlocked!
+                </p>
+                <p style={{ fontSize: '14px', color: 'rgba(244,243,239,0.6)' }}>
+                  Your full breakdown is now available.
+                </p>
+              </div>
+            ) : (
+              <>
+                <p style={{
+                  fontSize: '11px', fontFamily: "'DM Mono', monospace",
+                  color: '#FF4D3D', fontWeight: 500,
+                  textTransform: 'uppercase', letterSpacing: '0.07em',
+                  marginBottom: '16px',
+                }}>
+                  Free · No card required
+                </p>
+                <h2 style={{
+                  fontSize: '24px', fontWeight: 800,
+                  fontFamily: "'Syne', system-ui, sans-serif",
+                  color: '#F4F3EF', lineHeight: 1.25, marginBottom: '12px',
+                }}>
+                  Unlock your full cost breakdown
+                </h2>
+                <p style={{ fontSize: '14px', color: 'rgba(244,243,239,0.6)', lineHeight: 1.55, marginBottom: '24px' }}>
+                  Your {industryLabel} business has an estimated{' '}
+                  <span style={{ color: '#FF4D3D', fontWeight: 600 }}>{fmt(calc.totalPeopleCost)}</span>{' '}
+                  in annual people costs. Enter your email to see the full retention, hiring, and NI breakdown — plus a copy sent to your inbox.
+                </p>
+
+                {/* Personalised preview numbers */}
+                <div style={{
+                  display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px',
+                  marginBottom: '24px',
+                }}>
+                  {[
+                    { label: 'Turnover risk', value: fmt(calc.turnoverCost), coral: true },
+                    { label: 'NI savings opp.', value: fmt(calc.sacrificeSaving), green: true },
+                  ].map((m) => (
+                    <div key={m.label} style={{
+                      backgroundColor: 'rgba(255,255,255,0.03)',
+                      border: '1px solid rgba(255,255,255,0.06)',
+                      borderRadius: '10px', padding: '14px',
+                    }}>
+                      <p style={{ fontSize: '11px', color: 'rgba(244,243,239,0.45)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' }}>
+                        {m.label}
+                      </p>
+                      <p style={{ fontSize: '20px', fontWeight: 700, fontFamily: "'Syne', system-ui, sans-serif", color: m.coral ? '#FF4D3D' : '#00E27A' }}>
+                        {m.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Form */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <input
+                    type="text"
+                    placeholder="First name"
+                    value={leadName}
+                    onChange={(e) => setLeadName(e.target.value)}
+                    style={{ ...inputBase, padding: '12px 14px' }}
+                  />
+                  <input
+                    type="email"
+                    placeholder="Work email *"
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && submitLead()}
+                    style={{
+                      ...inputBase,
+                      padding: '12px 14px',
+                      border: leadError ? '1px solid #FF4D3D' : inputBase.border,
+                    }}
+                  />
+                  {leadError && (
+                    <p style={{ fontSize: '12px', color: '#FF4D3D', margin: '-4px 0 0' }}>{leadError}</p>
+                  )}
+                  <button
+                    onClick={submitLead}
+                    disabled={leadLoading}
+                    style={{
+                      backgroundColor: leadLoading ? 'rgba(255,77,61,0.5)' : '#FF4D3D',
+                      color: 'white', border: 'none',
+                      borderRadius: '10px', padding: '14px',
+                      fontSize: '15px', fontWeight: 600,
+                      cursor: leadLoading ? 'not-allowed' : 'pointer',
+                      marginTop: '4px',
+                    }}
+                  >
+                    {leadLoading ? 'Unlocking…' : 'Unlock — it\'s free →'}
+                  </button>
+                </div>
+
+                <p style={{ fontSize: '11px', color: 'rgba(244,243,239,0.3)', marginTop: '14px', textAlign: 'center', lineHeight: 1.5 }}>
+                  No spam. We&apos;ll email a copy of your personalised report. Unsubscribe any time.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes slideUp {
+          from { transform: translateY(100%); opacity: 0; }
+          to   { transform: translateY(0);    opacity: 1; }
+        }
+        @keyframes fadeUp {
+          from { transform: translateY(16px); opacity: 0; }
+          to   { transform: translateY(0);    opacity: 1; }
+        }
+      `}</style>
     </>
   );
 }

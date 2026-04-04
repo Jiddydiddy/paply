@@ -10,6 +10,8 @@ export async function middleware(request: NextRequest) {
     pathname === "/" ||
     pathname === "/signup" ||
     pathname === "/login" ||
+    pathname.startsWith("/intelligence") ||
+    pathname.startsWith("/accountants") ||
     pathname.startsWith("/api/auth/") ||
     pathname.startsWith("/api/stripe/webhooks");
 

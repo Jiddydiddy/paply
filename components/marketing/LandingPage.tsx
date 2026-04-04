@@ -1326,10 +1326,10 @@ function AccountantsSection({ onCtaClick }: { onCtaClick: () => void }) {
                 <p className="text-base text-cream/50 leading-relaxed mb-8">
                   Paply has a dedicated accountant partner portal. Refer your clients, earn 15% lifetime revenue share, and give them a platform that answers the questions they keep calling you about.
                 </p>
-                <button onClick={onCtaClick}
+                <Link href="/accountants"
                   className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-opacity">
                   Become a partner →
-                </button>
+                </Link>
               </div>
               <div className="space-y-4">
                 {[
@@ -1389,7 +1389,7 @@ function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
 function FooterSection() {
   const columns = [
     { label: "Product",  links: ["Dashboard", "Payroll", "Benefits", "Benchmarking", "Ada", "Olive"],        hrefs: ["#", "#", "#", "#", "#", "#"] },
-    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["#", "#pricing", "#accountants", "#", "#"] },
+    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["#", "#pricing", "/accountants", "#", "#"] },
     { label: "Legal",    links: ["Privacy", "Terms", "GDPR", "Security"],                                     hrefs: ["#", "#", "#", "#"] },
   ];
   return (
