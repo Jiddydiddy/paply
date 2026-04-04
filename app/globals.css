@@ -45,6 +45,19 @@ body {
   outline-offset: 2px;
 }
 
+/* Marquee animation */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
 /* Recharts tooltip dark theme */
 .recharts-default-tooltip {
   background-color: #111418 !important;
