@@ -398,7 +398,7 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
   const links: { label: string; href: string }[] = [
     { label: "Product", href: "#features" },
     { label: "Pricing", href: "#pricing" },
-    { label: "Calculator", href: "https://jackdewhurst-del.github.io/UK-WORKFORCE-ECONOMICS-2/index.html" },
+    { label: "Calculator", href: "/intelligence" },
     { label: "About", href: "#" },
   ];
 
@@ -841,8 +841,7 @@ function FeaturesSection({ onCtaClick }: { onCtaClick: () => void }) {
               {line}
             </div>
           ))}
-          <a href="https://jackdewhurst-del.github.io/UK-WORKFORCE-ECONOMICS-2/index.html"
-            target="_blank" rel="noopener noreferrer"
+          <a href="/intelligence"
             className="inline-flex items-center gap-1 text-[11px] text-coral hover:underline mt-1">
             Open the calculator →
           </a>
@@ -1134,8 +1133,7 @@ function TheNumberSection({ onCtaClick }: { onCtaClick: () => void }) {
               style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.22)" }}>
               Get early access →
             </button>
-            <a href="https://jackdewhurst-del.github.io/UK-WORKFORCE-ECONOMICS-2/index.html"
-              target="_blank" rel="noopener noreferrer"
+            <a href="/intelligence"
               className="text-sm text-coral/80 hover:text-coral transition-colors underline underline-offset-4">
               Explore the full People Cost Calculator →
             </a>
