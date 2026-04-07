@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Users } from "lucide-react";
+import { Plus, Users, Mail, RefreshCw } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import AddEmployeeModal from "./AddEmployeeModal";
@@ -12,6 +12,7 @@ import {
   formatDate,
   calculateTotalPeopleCost,
 } from "@/lib/utils";
+import type { PlanTier } from "@/types";
 
 interface EmployeeRow {
   id: string;
@@ -26,6 +27,7 @@ interface EmployeeRow {
   salary_sacrifice_eligible: boolean;
   job_title?: string | null;
   status?: string | null;
+  invite_status?: "not_invited" | "invited" | "active";
 }
 
 interface Props {
@@ -34,6 +36,8 @@ interface Props {
   orgIndustry?: string;
   orgRegion?: string;
   totalAnnualCost: number;
+  planTier: PlanTier;
+  seatLimit: number;
 }
 
 function formatEmploymentType(type: string): string {
@@ -48,18 +52,39 @@ function StatusBadge({ status }: { status?: string | null }) {
   return <Badge variant="green">Active</Badge>;
 }
 
+function InviteBadge({ status }: { status?: "not_invited" | "invited" | "active" }) {
+  if (status === "active") return (
+    <span className="inline-flex items-center gap-1 text-xs bg-green-dim border border-green/20 rounded-full px-2.5 py-0.5 text-green font-medium">
+      Portal active
+    </span>
+  );
+  if (status === "invited") return (
+    <span className="inline-flex items-center gap-1 text-xs bg-yellow-500/10 border border-yellow-500/20 rounded-full px-2.5 py-0.5 text-yellow-400 font-medium">
+      Invited
+    </span>
+  );
+  return (
+    <span className="inline-flex items-center gap-1 text-xs bg-surface-hover border border-surface-border rounded-full px-2.5 py-0.5 text-cream-muted">
+      Not invited
+    </span>
+  );
+}
+
 export default function EmployeesClient({
   employees,
   orgId,
   orgIndustry,
   orgRegion,
   totalAnnualCost,
+  planTier,
+  seatLimit,
 }: Props) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showTeamsPanel, setShowTeamsPanel] = useState(false);
   const [deactivatingEmployee, setDeactivatingEmployee] = useState<EmployeeRow | null>(null);
-
-  const [localEmployees] = useState<EmployeeRow[]>(employees);
+  const [localEmployees, setLocalEmployees] = useState<EmployeeRow[]>(employees);
+  const [invitingId, setInvitingId] = useState<string | null>(null);
+  const [inviteMessage, setInviteMessage] = useState<{ id: string; ok: boolean; text: string } | null>(null);
 
   const handleAdded = () => {
     setShowAddModal(false);
@@ -71,7 +96,35 @@ export default function EmployeesClient({
     window.location.reload();
   };
 
+  const sendInvite = async (emp: EmployeeRow) => {
+    setInvitingId(emp.id);
+    setInviteMessage(null);
+    try {
+      const res = await fetch("/api/employees/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employeeId: emp.id }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setLocalEmployees((prev) =>
+          prev.map((e) => e.id === emp.id ? { ...e, invite_status: "invited" } : e)
+        );
+        setInviteMessage({ id: emp.id, ok: true, text: `Invite sent to ${emp.email}` });
+      } else {
+        setInviteMessage({ id: emp.id, ok: false, text: data.error ?? "Failed to send invite." });
+      }
+    } catch {
+      setInviteMessage({ id: emp.id, ok: false, text: "Network error." });
+    } finally {
+      setInvitingId(null);
+    }
+  };
+
   const activeCount = localEmployees.filter((e) => !e.status || e.status === "active").length;
+  const atLimit = activeCount >= seatLimit;
+  const seatPct = Math.min((activeCount / seatLimit) * 100, 100);
+  const seatWarning = seatPct >= 80;
 
   return (
     <div className="space-y-6">
@@ -94,7 +147,9 @@ export default function EmployeesClient({
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-coral text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity"
+            disabled={atLimit}
+            title={atLimit ? `Seat limit reached (${seatLimit})` : undefined}
+            className="bg-coral text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Plus className="w-4 h-4" />
             Add employee
@@ -102,50 +157,80 @@ export default function EmployeesClient({
         </div>
       </div>
 
+      {/* Seat usage bar */}
+      <div className="bg-surface border border-surface-border rounded-xl px-5 py-4">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-cream-muted uppercase tracking-wider">
+            Seats used
+          </p>
+          <span className={`text-xs font-medium ${seatWarning ? "text-yellow-400" : "text-cream-muted"}`}>
+            {activeCount} / {seatLimit === 99999 ? "∞" : seatLimit}
+            {" "}<span className="text-cream-muted/50 font-normal capitalize">({planTier} plan)</span>
+          </span>
+        </div>
+        <div className="w-full bg-background rounded-full h-1.5">
+          <div
+            className={`h-1.5 rounded-full transition-all ${atLimit ? "bg-coral" : seatWarning ? "bg-yellow-400" : "bg-green"}`}
+            style={{ width: `${seatPct}%` }}
+          />
+        </div>
+        {atLimit && (
+          <p className="text-xs text-coral mt-2">
+            Seat limit reached. <a href="/settings/billing" className="underline hover:opacity-80">Upgrade your plan</a> to add more employees.
+          </p>
+        )}
+      </div>
+
+      {/* Invite feedback toast */}
+      {inviteMessage && (
+        <div className={`flex items-center gap-2 text-sm rounded-xl px-4 py-3 border ${
+          inviteMessage.ok
+            ? "text-green bg-green-dim border-green/20"
+            : "text-red-400 bg-red-500/10 border-red-500/20"
+        }`}>
+          {inviteMessage.text}
+        </div>
+      )}
+
       {/* Table card */}
       <Card noPadding>
         {localEmployees.length === 0 ? (
           <div className="relative overflow-hidden">
-            {/* Ghost preview rows */}
             <div className="overflow-x-auto blur-sm opacity-30 pointer-events-none select-none" aria-hidden="true">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-surface-border">
-                    {["Name", "Job Title", "Department", "Type", "Salary", "Annual Cost", "Start Date", "Status", ""].map((h) => (
+                    {["Name", "Department", "Salary", "Status", "Portal access", ""].map((h) => (
                       <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    { name: "Alex Johnson", title: "Software Engineer", dept: "Engineering", salary: "£52,000" },
-                    { name: "Sam Williams", title: "Account Executive", dept: "Sales", salary: "£38,000" },
-                    { name: "Jordan Lee", title: "Operations Manager", dept: "Operations", salary: "£45,000" },
+                    { name: "Alex Johnson", dept: "Engineering", salary: "£52,000" },
+                    { name: "Sam Williams", dept: "Sales", salary: "£38,000" },
+                    { name: "Jordan Lee", dept: "Operations", salary: "£45,000" },
                   ].map((row, i) => (
                     <tr key={i} className="border-b border-surface-border">
                       <td className="px-5 py-4">
                         <p className="text-sm font-medium text-cream">{row.name}</p>
                         <p className="text-xs text-cream-muted">••••@company.com</p>
                       </td>
-                      <td className="px-5 py-4 text-sm text-cream-muted">{row.title}</td>
                       <td className="px-5 py-4 text-sm text-cream-muted">{row.dept}</td>
-                      <td className="px-5 py-4"><span className="text-xs bg-surface-hover border border-surface-border rounded px-2 py-0.5 text-cream-muted">Full time</span></td>
                       <td className="px-5 py-4 text-sm font-mono text-cream">{row.salary}</td>
-                      <td className="px-5 py-4 text-sm font-mono text-cream-muted">••••</td>
-                      <td className="px-5 py-4 text-sm text-cream-muted">1 Jan 2024</td>
                       <td className="px-5 py-4"><span className="text-xs bg-green-dim border border-green/20 rounded px-2 py-0.5 text-green">Active</span></td>
+                      <td className="px-5 py-4"><span className="text-xs bg-surface-hover rounded px-2 py-0.5 text-cream-muted">Not invited</span></td>
                       <td className="px-5 py-4" />
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {/* Empty state overlay */}
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-surface/40 via-surface/80 to-surface">
               <Users className="w-12 h-12 text-cream-muted/30 mb-4" />
               <p className="text-cream font-semibold text-base mb-1">Add your first employee</p>
               <p className="text-cream-muted text-sm mb-5 max-w-xs text-center">
-                Employees unlock payroll costing, wellbeing insights, and your people dashboard.
+                Once added, you can send them an invite so they can access their own portal.
               </p>
               <button
                 onClick={() => setShowAddModal(true)}
@@ -164,17 +249,18 @@ export default function EmployeesClient({
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Name</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Job Title</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Department</th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Type</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Salary</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Annual Cost</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Start Date</th>
                   <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Status</th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold text-cream-muted uppercase tracking-wider">Portal access</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
               <tbody>
                 {localEmployees.map((emp) => {
                   const isActive = !emp.status || emp.status === "active";
+                  const isSending = invitingId === emp.id;
                   return (
                     <tr
                       key={emp.id}
@@ -193,9 +279,6 @@ export default function EmployeesClient({
                         <span className="text-sm text-cream-muted">{emp.department ?? "—"}</span>
                       </td>
                       <td className="px-5 py-4">
-                        <Badge variant="default">{formatEmploymentType(emp.employment_type)}</Badge>
-                      </td>
-                      <td className="px-5 py-4">
                         <span className="text-sm font-mono text-cream">{formatCurrency(emp.gross_salary)}</span>
                       </td>
                       <td className="px-5 py-4">
@@ -209,15 +292,37 @@ export default function EmployeesClient({
                       <td className="px-5 py-4">
                         <StatusBadge status={emp.status} />
                       </td>
+                      <td className="px-5 py-4">
+                        <InviteBadge status={emp.invite_status} />
+                      </td>
                       <td className="px-5 py-4 text-right">
-                        {isActive && (
-                          <button
-                            onClick={() => setDeactivatingEmployee(emp)}
-                            className="text-xs text-cream-muted hover:text-coral transition-colors"
-                          >
-                            Deactivate
-                          </button>
-                        )}
+                        <div className="flex items-center justify-end gap-2">
+                          {/* Invite / Resend button */}
+                          {isActive && emp.invite_status !== "active" && (
+                            <button
+                              onClick={() => sendInvite(emp)}
+                              disabled={isSending}
+                              title={emp.invite_status === "invited" ? "Resend invite" : "Send portal invite"}
+                              className="inline-flex items-center gap-1 text-xs text-cream-muted hover:text-coral transition-colors disabled:opacity-40"
+                            >
+                              {isSending ? (
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Mail className="w-3.5 h-3.5" />
+                              )}
+                              {emp.invite_status === "invited" ? "Resend" : "Invite"}
+                            </button>
+                          )}
+                          {/* Deactivate */}
+                          {isActive && (
+                            <button
+                              onClick={() => setDeactivatingEmployee(emp)}
+                              className="text-xs text-cream-muted hover:text-coral transition-colors"
+                            >
+                              Deactivate
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -232,6 +337,8 @@ export default function EmployeesClient({
       {showAddModal && (
         <AddEmployeeModal
           orgId={orgId}
+          seatLimit={seatLimit}
+          currentCount={activeCount}
           onClose={() => setShowAddModal(false)}
           onAdded={handleAdded}
         />

@@ -904,7 +904,7 @@ export default function IntelligencePage() {
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
             <div style={{
               width: '28px', height: '28px', backgroundColor: '#FF4D3D',
               borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -914,7 +914,7 @@ export default function IntelligencePage() {
             <span style={{ fontSize: '17px', fontWeight: 700, fontFamily: "'Syne', system-ui, sans-serif", color: '#F4F3EF' }}>
               Paply
             </span>
-          </div>
+          </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <span style={{
@@ -1147,6 +1147,50 @@ export default function IntelligencePage() {
               </Link>
             </div>
           </section>
+
+          {/* ── Book a call ── */}
+          <section style={{
+            padding: '72px 24px',
+            maxWidth: '760px',
+            margin: '0 auto',
+            textAlign: 'center',
+          }}>
+            <p style={{
+              fontSize: '11px', fontFamily: "'DM Mono', monospace",
+              color: '#FF4D3D', fontWeight: 500,
+              textTransform: 'uppercase', letterSpacing: '0.07em',
+              marginBottom: '14px',
+            }}>
+              Book a call
+            </p>
+            <h2 style={{
+              fontSize: 'clamp(22px, 3.5vw, 32px)',
+              fontWeight: 800,
+              fontFamily: "'Syne', system-ui, sans-serif",
+              color: '#F4F3EF',
+              lineHeight: 1.25,
+              marginBottom: '12px',
+            }}>
+              Want to walk through this together?
+            </h2>
+            <p style={{ fontSize: '15px', color: 'rgba(244,243,239,0.55)', lineHeight: 1.6, marginBottom: '32px' }}>
+              Pick a time below and we&apos;ll show you exactly how Paply tracks your people costs in real time.
+            </p>
+            <div style={{
+              borderRadius: '16px',
+              overflow: 'hidden',
+              border: '1px solid rgba(255,255,255,0.07)',
+            }}>
+              <iframe
+                src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1sgsfzjO66fs72BbfeGpaJc1lb1AbG4lkugyAUY-wYAtNq86RR8s4WlqW2IrCZKwYpruHUknu3?gv=true"
+                style={{ border: 0, display: 'block' }}
+                width="100%"
+                height="600"
+                frameBorder="0"
+              />
+            </div>
+          </section>
+
         </main>
       </div>
 

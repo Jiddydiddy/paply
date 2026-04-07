@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { calculateTotalPeopleCost, isSalarySacrificeEligible } from "@/lib/utils";
+import { PLAN_SEAT_LIMITS } from "@/types";
+import type { PlanTier } from "@/types";
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,6 +27,18 @@ export async function POST(request: NextRequest) {
     }
 
     const service = createServiceClient();
+
+    // Seat limit check
+    const orgRes = await service.from("organisations").select("plan_tier").eq("id", orgId).single();
+    const planTier = (orgRes.data?.plan_tier ?? "starter") as PlanTier;
+    const limit = PLAN_SEAT_LIMITS[planTier];
+    if (employees.length > limit) {
+      return NextResponse.json({
+        error: `Your ${planTier} plan allows up to ${limit} employees. Please reduce your import to ${limit} or fewer, or upgrade your plan.`,
+        limitReached: true,
+        limit,
+      }, { status: 422 });
+    }
 
     const records = employees.map((emp: {
       first_name: string;

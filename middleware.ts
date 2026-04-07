@@ -12,7 +12,10 @@ export async function middleware(request: NextRequest) {
     pathname === "/login" ||
     pathname.startsWith("/intelligence") ||
     pathname.startsWith("/accountants") ||
+    pathname.startsWith("/privacy") ||
+    pathname.startsWith("/invite/") ||
     pathname.startsWith("/api/auth/") ||
+    pathname.startsWith("/api/invite/") ||
     pathname.startsWith("/api/stripe/webhooks");
 
   // If Supabase env vars are missing, skip auth check rather than crashing
@@ -55,7 +58,14 @@ export async function middleware(request: NextRequest) {
     }
 
     if (user && (pathname === "/login" || pathname === "/signup")) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      const role = user.app_metadata?.role;
+      const dest = role === "employee" ? "/portal" : "/dashboard";
+      return NextResponse.redirect(new URL(dest, request.url));
+    }
+
+    // Employees can only access /portal, not the admin app
+    if (user && user.app_metadata?.role === "employee" && !pathname.startsWith("/portal") && !pathname.startsWith("/api/")) {
+      return NextResponse.redirect(new URL("/portal", request.url));
     }
 
     return supabaseResponse;

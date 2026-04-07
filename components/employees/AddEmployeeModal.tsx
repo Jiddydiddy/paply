@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Papa from "papaparse";
-import { createClient } from "@/lib/supabase/client";
 import { X, Upload, UserPlus, AlertCircle, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface Props {
   orgId: string;
+  seatLimit: number;
+  currentCount: number;
   onClose: () => void;
   onAdded: () => void;
 }
@@ -19,7 +20,7 @@ function isValidNI(ni: string): boolean {
   return NI_REGEX.test(ni.replace(/\s/g, ""));
 }
 
-export default function AddEmployeeModal({ orgId, onClose, onAdded }: Props) {
+export default function AddEmployeeModal({ orgId, seatLimit, currentCount, onClose, onAdded }: Props) {
   const [activeTab, setActiveTab] = useState<"single" | "csv">("single");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -52,23 +53,26 @@ export default function AddEmployeeModal({ orgId, onClose, onAdded }: Props) {
     }
     setSending(true);
     setError("");
-    const supabase = createClient();
-    const { error: supabaseError } = await supabase.from("employees").insert({
-      organisation_id: orgId,
-      first_name: firstName,
-      last_name: lastName,
-      email,
-      job_title: jobTitle || null,
-      department: department || null,
-      start_date: startDate,
-      gross_salary: Number(grossSalary),
-      employment_type: employmentType,
-      ni_number: niNumber || null,
-      pension_eligible: true,
-      salary_sacrifice_eligible: true,
+
+    const res = await fetch("/api/employees", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        job_title: jobTitle || null,
+        department: department || null,
+        start_date: startDate,
+        gross_salary: grossSalary,
+        employment_type: employmentType,
+        ni_number: niNumber || null,
+      }),
     });
-    if (supabaseError) {
-      setError(supabaseError.message);
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.error ?? "Failed to add employee.");
       setSending(false);
       return;
     }
@@ -104,28 +108,27 @@ export default function AddEmployeeModal({ orgId, onClose, onAdded }: Props) {
     if (csvRows.length === 0) return;
     setSending(true);
     setError("");
-    const supabase = createClient();
-    const rows = csvRows.map((row) => ({
-      organisation_id: orgId,
+
+    const employees = csvRows.map((row) => ({
       first_name: row.first_name || row["First Name"] || "",
       last_name: row.last_name || row["Last Name"] || "",
       email: row.email || row["Email"] || "",
       department: row.department || row["Department"] || null,
-      gross_salary: Number(row.gross_salary || row["Salary"] || 0),
-      start_date:
-        row.start_date ||
-        row["Start Date"] ||
-        new Date().toISOString().slice(0, 10),
-      employment_type: "full_time" as const,
+      gross_salary: row.gross_salary || row["Salary"] || "0",
+      start_date: row.start_date || row["Start Date"] || new Date().toISOString().slice(0, 10),
+      employment_type: "full_time",
       ni_number: row.ni_number || null,
-      pension_eligible: true,
-      salary_sacrifice_eligible: true,
     }));
-    const { error: supabaseError } = await supabase
-      .from("employees")
-      .insert(rows);
-    if (supabaseError) {
-      setError(supabaseError.message);
+
+    const res = await fetch("/api/employees", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ employees }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.error ?? "Failed to import employees.");
       setSending(false);
       return;
     }
@@ -169,6 +172,16 @@ export default function AddEmployeeModal({ orgId, onClose, onAdded }: Props) {
             >
               <X className="w-5 h-5" />
             </button>
+          </div>
+
+          {/* Seat usage */}
+          <div className="px-6 py-3 border-b border-surface-border bg-surface-hover/50 flex items-center justify-between text-xs">
+            <span className="text-cream-muted">
+              Seats: <span className="text-cream font-medium">{currentCount} / {seatLimit === 99999 ? "∞" : seatLimit}</span>
+            </span>
+            {currentCount >= seatLimit && (
+              <span className="text-coral font-medium">Seat limit reached — upgrade to add more</span>
+            )}
           </div>
 
           {/* Tabs */}
@@ -487,15 +500,22 @@ export default function AddEmployeeModal({ orgId, onClose, onAdded }: Props) {
                 )}
 
                 {csvRows.length > 0 && (
-                  <button
-                    onClick={handleCSVImport}
-                    disabled={sending}
-                    className="w-full bg-coral text-white py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {sending
-                      ? "Importing..."
-                      : `Import ${csvRows.length} employee${csvRows.length !== 1 ? "s" : ""}`}
-                  </button>
+                  <>
+                    {currentCount + csvRows.length > seatLimit && (
+                      <p className="text-xs text-coral bg-coral/10 border border-coral/20 rounded-lg px-3 py-2">
+                        This import would exceed your seat limit ({seatLimit}). You can add up to {Math.max(0, seatLimit - currentCount)} more employees.
+                      </p>
+                    )}
+                    <button
+                      onClick={handleCSVImport}
+                      disabled={sending || currentCount + csvRows.length > seatLimit}
+                      className="w-full bg-coral text-white py-3 rounded-xl font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {sending
+                        ? "Importing..."
+                        : `Import ${csvRows.length} employee${csvRows.length !== 1 ? "s" : ""}`}
+                    </button>
+                  </>
                 )}
               </div>
             )}

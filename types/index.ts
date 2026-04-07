@@ -1,5 +1,12 @@
 export type PlanTier = "starter" | "growth" | "scale" | "enterprise";
 
+export const PLAN_SEAT_LIMITS: Record<PlanTier, number> = {
+  starter: 15,
+  growth: 50,
+  scale: 200,
+  enterprise: 99999,
+};
+
 export type OnboardingStatus =
   | "signed_up"
   | "payroll_configured"
@@ -54,6 +61,21 @@ export interface Employee {
   end_date?: string | null;
   departure_reason?: DepartureReason | null;
   job_title?: string | null;
+  // Invite fields (added via migration 20260407)
+  auth_user_id?: string | null;
+  invite_status?: "not_invited" | "invited" | "active";
+}
+
+export type InviteStatus = "not_invited" | "invited" | "active";
+
+export interface EmployeeInvite {
+  id: string;
+  employee_id: string;
+  organisation_id: string;
+  token: string;
+  expires_at: string;
+  accepted_at: string | null;
+  created_at: string;
 }
 
 export interface Module {

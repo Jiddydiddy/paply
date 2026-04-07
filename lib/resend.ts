@@ -64,6 +64,45 @@ export async function sendPayslipNotificationEmail(
   });
 }
 
+export async function sendEmployeeInviteEmail(
+  to: string,
+  firstName: string,
+  orgName: string,
+  inviteUrl: string
+) {
+  return resend.emails.send({
+    from: FROM,
+    to,
+    subject: `${orgName} has invited you to Paply`,
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
+        <div style="margin-bottom: 24px;">
+          <div style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; background:#FF4D3D; border-radius:9px; margin-bottom:16px;">
+            <span style="color:white; font-weight:800; font-size:18px;">P</span>
+          </div>
+        </div>
+        <h1 style="font-size:24px; font-weight:700; margin:0 0 8px;">Hi ${firstName},</h1>
+        <p style="color:#444; line-height:1.6; margin:0 0 16px;">
+          <strong>${orgName}</strong> has set up Paply for your team — a platform where you can view your payslips,
+          manage salary sacrifice, and access your benefits in one place.
+        </p>
+        <p style="color:#444; line-height:1.6; margin:0 0 28px;">
+          Click below to set your password and access your account. This link expires in 7 days.
+        </p>
+        <a href="${inviteUrl}"
+           style="display:inline-block;background:#FF4D3D;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px;">
+          Set up my account →
+        </a>
+        <hr style="border:none;border-top:1px solid #eee; margin: 36px 0;" />
+        <p style="color:#999; font-size:12px; line-height:1.5;">
+          If you weren't expecting this email, you can ignore it — no account will be created unless you click the link above.<br/>
+          Paply · London, UK · <a href="${process.env.NEXT_PUBLIC_APP_URL}/privacy" style="color:#999;">Privacy Policy</a>
+        </p>
+      </div>
+    `,
+  });
+}
+
 export async function sendPaymentFailedEmail(to: string, orgName: string) {
   return resend.emails.send({
     from: FROM,

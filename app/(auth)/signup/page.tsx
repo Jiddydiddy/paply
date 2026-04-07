@@ -134,7 +134,7 @@ export default function SignupPage() {
           Terms of Service
         </a>{" "}
         and{" "}
-        <a href="#" className="underline hover:text-cream-muted">
+        <a href="/privacy" className="underline hover:text-cream-muted">
           Privacy Policy
         </a>
         .
