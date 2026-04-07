@@ -50,17 +50,48 @@ export default function AIPageClient({ userEmail, userName, employeeCount, isPay
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return;
-    setMessages((m) => [...m, { role: "user", text }]);
+    const nextMessages = [...messages, { role: "user" as const, text }];
+    setMessages(nextMessages);
     setInput("");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setMessages((m) => [
-      ...m,
-      {
-        role: "assistant",
-        text: "The AI Assistant is coming soon. This feature will connect to HMRC guidance, your payroll data, and UK employment law to answer your questions instantly.",
-      },
-    ]);
+
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextMessages.map((m) => ({ role: m.role, content: m.text })),
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        throw new Error("Request failed");
+      }
+
+      // Stream the response token by token
+      setMessages((m) => [...m, { role: "assistant", text: "" }]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        setMessages((m) => {
+          const updated = [...m];
+          updated[updated.length - 1] = {
+            role: "assistant",
+            text: updated[updated.length - 1].text + chunk,
+          };
+          return updated;
+        });
+      }
+    } catch {
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: "Sorry, something went wrong. Please try again." },
+      ]);
+    }
+
     setLoading(false);
   };
 
