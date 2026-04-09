@@ -474,6 +474,7 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
     { label: "Product", href: "#features" },
     { label: "Pricing", href: "#pricing" },
     { label: "Calculator", href: "/intelligence" },
+    { label: "Blog", href: "/blog" },
     { label: "About", href: "/about" },
   ];
 
