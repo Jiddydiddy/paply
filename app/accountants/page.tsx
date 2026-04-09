@@ -127,10 +127,13 @@ export default function AccountantsPage() {
             Earn 15% revenue share<br />
             <span style={{ color: "#FF4D3D" }}>just for doing right</span> by your clients.
           </h1>
-          <p className="text-lg leading-relaxed mb-10 max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
+          <p className="text-lg leading-relaxed mb-6 max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.45)" }}>
             Paply is the people-cost platform your clients need. Refer them, track them in one dashboard, and earn a lifetime commission — no minimums, no caps.
           </p>
-          <a href="#apply" className="inline-flex items-center gap-2 font-semibold px-8 py-4 rounded-xl text-base text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: "#FF4D3D", boxShadow: "0 8px 40px rgba(255,77,61,0.25)" }}>
+          <p className="text-sm leading-relaxed mb-10 max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.30)" }}>
+            Open to accountants, HR consultants, benefits consultants, payroll bureaus, and any advisor who works with UK SMEs.
+          </p>
+          <a href="#apply" className="inline-flex items-center gap-2 font-semibold px-8 py-4 rounded-full text-base text-white hover:opacity-90 transition-opacity" style={{ backgroundColor: "#FF4D3D", boxShadow: "0 8px 40px rgba(255,77,61,0.25)" }}>
             Apply to become a partner →
           </a>
         </div>
@@ -154,7 +157,7 @@ export default function AccountantsPage() {
               Everything you need to recommend Paply with confidence.
             </h2>
             <p className="text-base max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.40)" }}>
-              We&apos;ve built Paply to work for accountants as much as for founders.
+              Built for any advisor who works with UK SMEs — accountants, HR consultants, benefits specialists, and payroll bureaus.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-5">
@@ -287,10 +290,10 @@ export default function AccountantsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.50)" }}>Firm / practice name</label>
+                  <label className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.50)" }}>Firm / practice / company name</label>
                   <input
                     type="text"
-                    placeholder="Smith &amp; Co Accountants"
+                    placeholder="Smith &amp; Co / HR Consulting Ltd"
                     value={firmName}
                     onChange={(e) => setFirmName(e.target.value)}
                     className={inputCls}
@@ -300,7 +303,7 @@ export default function AccountantsPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.50)" }}>Number of SME clients *</label>
+                    <label className="block text-xs font-medium mb-1.5" style={{ color: "rgba(255,255,255,0.50)" }}>Number of SME clients / contacts *</label>
                     <select
                       value={clientCount}
                       onChange={(e) => setClientCount(e.target.value)}
@@ -332,7 +335,7 @@ export default function AccountantsPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full font-semibold py-3.5 rounded-xl text-white text-sm hover:opacity-90 transition-opacity disabled:opacity-50 mt-2"
+                  className="w-full font-semibold py-3.5 rounded-full text-white text-sm hover:opacity-90 transition-opacity disabled:opacity-50 mt-2"
                   style={{ backgroundColor: "#FF4D3D" }}
                 >
                   {loading ? 'Sending…' : 'Apply to become a partner →'}
