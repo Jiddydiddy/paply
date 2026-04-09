@@ -1353,6 +1353,88 @@ function AccountantsSection({ onCtaClick }: { onCtaClick: () => void }) {
 
 // ─── FINAL CTA ────────────────────────────────────────────────────────────────
 
+// ─── BOOK A DEMO ──────────────────────────────────────────────────────────────
+
+function BookDemoSection() {
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://assets.calendly.com/assets/external/widget.js";
+    script.async = true;
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  const bullets = [
+    "Free — no commitment needed",
+    "I'll prep your people cost snapshot before we meet",
+    "You'll leave knowing your real total people cost",
+  ];
+
+  return (
+    <section
+      id="book-demo"
+      className="py-28 px-4"
+      style={{ backgroundColor: "#081B50" }}
+    >
+      <div className="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        {/* Left: text */}
+        <div>
+          <p
+            className="text-xs font-semibold tracking-widest uppercase mb-4"
+            style={{ fontFamily: "var(--font-mono, 'DM Mono', monospace)", color: "#FF4D3D" }}
+          >
+            Book a demo
+          </p>
+          <h2
+            className="font-display font-bold text-cream leading-tight mb-5"
+            style={{ fontSize: "clamp(32px, 4vw, 52px)" }}
+          >
+            See Paply in 20 minutes.
+          </h2>
+          <p className="text-cream/55 text-base leading-relaxed mb-8 max-w-md">
+            Pick a time and I&apos;ll show you exactly what Paply can do for your business — your real numbers, your industry benchmarks, and where your biggest savings opportunities are.
+          </p>
+          <ul className="space-y-3 mb-8">
+            {bullets.map((b) => (
+              <li key={b} className="flex items-start gap-3">
+                <span
+                  className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5"
+                  style={{ backgroundColor: "rgba(0,226,122,0.15)" }}
+                >
+                  <Check className="w-3 h-3 text-green" />
+                </span>
+                <span className="text-cream/70 text-sm">{b}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-cream/30 text-xs">
+            Jack Dewhurst · Founder, Paply · jack@paply.io
+          </p>
+        </div>
+
+        {/* Right: Calendly embed */}
+        <div
+          style={{
+            borderRadius: "16px",
+            overflow: "hidden",
+            minWidth: "320px",
+            height: "650px",
+            background: "transparent",
+          }}
+        >
+          <div
+            className="calendly-inline-widget"
+            data-url="https://calendly.com/jack-paply/paply-demo?hide_event_type_details=1&hide_gdpr_banner=1&background_color=111418&text_color=F4F3EF&primary_color=FF4D3D"
+            style={{ minWidth: "320px", height: "650px" }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
   return (
     <section className="min-h-screen flex items-center justify-center py-28 px-4 relative overflow-hidden" style={{ backgroundColor: "#080B0F" }}>
@@ -1372,10 +1454,10 @@ function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
               style={{ boxShadow: "0 8px 40px rgba(255,77,61,0.25)" }}>
               Get early access
             </button>
-            <Link href="/contact"
+            <a href="#book-demo"
               className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/60 px-8 py-4 rounded-xl text-base hover:border-white/25 hover:text-cream transition-all">
               Book a demo
-            </Link>
+            </a>
           </div>
           <p className="text-sm text-cream/25">HMRC compliant · Flat fee · Cancel anytime</p>
         </FadeSection>
@@ -1575,6 +1657,7 @@ export default function LandingPage() {
       <CalcSection onCtaClick={openModal} />
       <TheNumberSection onCtaClick={() => openModal()} />
       <PricingSection onCtaClick={() => openModal()} />
+      <BookDemoSection />
       <AccountantsSection onCtaClick={() => openModal()} />
       <FinalCTASection onCtaClick={() => openModal()} />
       <FooterSection />
