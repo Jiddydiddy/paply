@@ -494,12 +494,24 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
 
             <div className="hidden md:flex items-center gap-8">
               {links.map((l) => (
-                <Link key={l.label} href={l.href}
-                  target={l.href.startsWith("http") ? "_blank" : undefined}
-                  rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="text-sm text-cream/60 hover:text-cream transition-colors">
-                  {l.label}
-                </Link>
+                l.label === "Become a Partner" ? (
+                  <Link key={l.label} href={l.href}
+                    className="flex items-center gap-1.5 text-sm text-cream/60 hover:text-cream transition-colors">
+                    <div className="w-4 h-4 bg-coral rounded flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 20 20" fill="white" style={{ width: 9, height: 9 }}>
+                        <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
+                      </svg>
+                    </div>
+                    {l.label}
+                  </Link>
+                ) : (
+                  <Link key={l.label} href={l.href}
+                    target={l.href.startsWith("http") ? "_blank" : undefined}
+                    rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="text-sm text-cream/60 hover:text-cream transition-colors">
+                    {l.label}
+                  </Link>
+                )
               ))}
             </div>
 
@@ -536,8 +548,15 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
               {links.map((l) => (
                 <Link key={l.label} href={l.href}
                   target={l.href.startsWith("http") ? "_blank" : undefined}
-                  className="block text-base text-cream/70 hover:text-cream transition-colors py-2"
+                  className="flex items-center gap-2 text-base text-cream/70 hover:text-cream transition-colors py-2"
                   onClick={() => setMobileOpen(false)}>
+                  {l.label === "Become a Partner" && (
+                    <div className="w-5 h-5 bg-coral rounded flex items-center justify-center flex-shrink-0">
+                      <svg viewBox="0 0 20 20" fill="white" style={{ width: 11, height: 11 }}>
+                        <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
+                      </svg>
+                    </div>
+                  )}
                   {l.label}
                 </Link>
               ))}
