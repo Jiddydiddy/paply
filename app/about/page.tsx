@@ -15,10 +15,8 @@ export default function AboutPage() {
       <div className="border-b border-white/[0.06]" style={{ backgroundColor: "rgba(8,11,15,0.95)", backdropFilter: "blur(20px)" }}>
         <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-coral rounded-lg flex items-center justify-center">
-              <svg viewBox="0 0 20 20" fill="white" style={{ width: 16, height: 16 }}>
-                <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
-              </svg>
+            <div style={{ width: 32, height: 32, backgroundColor: '#FF4D3D', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 800, color: 'white', fontFamily: "'Syne', sans-serif", letterSpacing: '-0.01em' }}>
+              P.
             </div>
             <span className="font-display font-bold text-base text-cream">Paply</span>
           </Link>

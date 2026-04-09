@@ -906,10 +906,11 @@ export default function IntelligencePage() {
         }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
             <div style={{
-              width: '28px', height: '28px', backgroundColor: '#FF4D3D',
-              borderRadius: '7px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: '32px', height: '32px', backgroundColor: '#FF4D3D',
+              borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '15px', fontWeight: 800, color: 'white', fontFamily: "'Syne', sans-serif", letterSpacing: '-0.01em',
             }}>
-              <span style={{ color: 'white', fontSize: '14px', fontWeight: 800, fontFamily: "'Syne', sans-serif" }}>P</span>
+              P.
             </div>
             <span style={{ fontSize: '17px', fontWeight: 700, fontFamily: "'Syne', system-ui, sans-serif", color: '#F4F3EF' }}>
               Paply

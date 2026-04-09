@@ -8,12 +8,15 @@ import { createClient } from '@/lib/supabase/client';
 
 function PaplyLogo({ size = 8 }: { size?: number }) {
   const px = size * 4;
+  const fontSize = Math.round(px * 0.46);
   return (
-    <svg width={px} height={px} viewBox="0 0 32 32" fill="none">
-      <rect width="32" height="32" rx="8" fill="#FF4D3D" />
-      <path d="M8 24V10h7c3.3 0 5.5 2 5.5 5s-2.2 5-5.5 5h-3v4H8zm4-8h2.8c1.3 0 2-.8 2-2s-.7-2-2-2H12v4z" fill="white" />
-      <circle cx="22" cy="22" r="3" fill="white" fillOpacity="0.5" />
-    </svg>
+    <div style={{
+      width: px, height: px, backgroundColor: '#FF4D3D',
+      borderRadius: Math.round(px * 0.26), display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontSize, fontWeight: 800, color: 'white', fontFamily: "'Syne', sans-serif", letterSpacing: '-0.01em', flexShrink: 0,
+    }}>
+      P.
+    </div>
   );
 }
 
