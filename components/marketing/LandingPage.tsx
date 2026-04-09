@@ -368,7 +368,7 @@ function EarlyAccessModal({
 
                   <div className="rounded-xl overflow-hidden border border-white/[0.07]" style={{ minHeight: 580 }}>
                     <iframe
-                      src="https://calendly.com/jack-dewhurst/paply-demo?embed_type=Inline&hide_gdpr_banner=1&background_color=111418&text_color=F4F3EF&primary_color=FF4D3D"
+                      src="https://calendly.com/jack-paply/paply-demo?embed_type=Inline&hide_gdpr_banner=1&background_color=111418&text_color=F4F3EF&primary_color=FF4D3D"
                       width="100%"
                       height="580"
                       frameBorder="0"
