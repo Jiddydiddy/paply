@@ -474,7 +474,7 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
     { label: "Product", href: "#features" },
     { label: "Pricing", href: "#pricing" },
     { label: "Calculator", href: "/intelligence" },
-    { label: "About", href: "#" },
+    { label: "About", href: "/about" },
   ];
 
   return (
@@ -507,7 +507,8 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
               </Link>
               <button
                 onClick={onCtaClick}
-                className="text-sm font-semibold bg-coral text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity"
+                className="text-sm font-semibold bg-coral text-white px-5 py-2 rounded-full hover:opacity-90 transition-opacity"
+                style={{ boxShadow: "0 4px 16px rgba(255,77,61,0.25)" }}
               >
                 Get early access
               </button>
@@ -539,11 +540,12 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
                 </Link>
               ))}
               <div className="pt-4 space-y-3 border-t border-white/[0.06]">
-                <Link href="/login" className="block text-center py-2.5 text-cream/70 border border-white/10 rounded-lg">
+                <Link href="/login" className="block text-center py-2.5 text-cream/70 border border-white/10 rounded-full">
                   Sign in
                 </Link>
                 <button onClick={() => { setMobileOpen(false); onCtaClick(); }}
-                  className="w-full py-2.5 font-semibold bg-coral text-white rounded-lg">
+                  className="w-full py-2.5 font-semibold bg-coral text-white rounded-full"
+                  style={{ boxShadow: "0 4px 16px rgba(255,77,61,0.25)" }}>
                   Get early access
                 </button>
               </div>
@@ -691,12 +693,12 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8">
           <button onClick={onCtaClick}
-            className="w-full sm:w-auto text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-xl text-base hover:opacity-90 transition-opacity"
+            className="w-full sm:w-auto text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
             style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.25)" }}>
             Get early access
           </button>
           <Link href="#features"
-            className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-xl text-base hover:border-white/25 hover:text-cream transition-all">
+            className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
             See how it works →
           </Link>
         </motion.div>
@@ -963,7 +965,7 @@ function FeaturesSection({ onCtaClick }: { onCtaClick: () => void }) {
         <FadeSection delay={0.3}>
           <div className="mt-12 text-center">
             <button onClick={onCtaClick}
-              className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-7 py-3.5 rounded-xl text-sm hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-7 py-3.5 rounded-full text-sm hover:opacity-90 transition-opacity"
               style={{ boxShadow: "0 6px 24px rgba(255,77,61,0.2)" }}>
               Get early access →
             </button>
@@ -1031,8 +1033,8 @@ function AdaSection({ onCtaClick }: { onCtaClick: () => void }) {
 
           <FadeSection delay={0.1}>
             <div>
-              <div className="inline-flex items-center gap-2 border border-white/[0.08] rounded-full px-3 py-1.5 text-xs text-cream/40 mb-6">
-                <MessageCircle size={11} className="text-coral" />Ada, AI agony aunt
+              <div className="border-l-4 border-coral pl-4 mb-6">
+                <p className="text-xs font-mono font-semibold uppercase tracking-widest text-coral/70">Ada, AI agony aunt</p>
               </div>
               <h2 className="font-display font-bold text-cream mb-6 leading-tight" style={{ fontSize: "clamp(28px, 3.5vw, 44px)" }}>
                 Your most knowledgeable friend — who happens to know everything about HMRC.
@@ -1049,7 +1051,7 @@ function AdaSection({ onCtaClick }: { onCtaClick: () => void }) {
                 ))}
               </ul>
               <button onClick={onCtaClick}
-                className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-6 py-3 rounded-full text-sm hover:opacity-90 transition-opacity"
                 style={{ boxShadow: "0 6px 24px rgba(255,77,61,0.2)" }}>
                 Get early access →
               </button>
@@ -1078,8 +1080,8 @@ function OliveSection() {
         <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
           <FadeSection>
             <div>
-              <div className="inline-flex items-center gap-2 border border-green/20 rounded-full px-3 py-1.5 text-xs text-green/70 mb-6 bg-green/5">
-                <Leaf size={11} className="text-green" />Olive, wellbeing companion
+              <div className="border-l-4 border-green pl-4 mb-6">
+                <p className="text-xs font-mono font-semibold uppercase tracking-widest text-green/70">Olive, wellbeing companion</p>
               </div>
               <h2 className="font-display font-bold text-cream mb-6 leading-tight" style={{ fontSize: "clamp(28px, 3.5vw, 44px)" }}>
                 Your team deserves someone to talk to.
@@ -1204,7 +1206,7 @@ function TheNumberSection({ onCtaClick }: { onCtaClick: () => void }) {
         <FadeSection delay={0.3}>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button onClick={onCtaClick}
-              className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-8 py-4 rounded-xl text-base hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-8 py-4 rounded-full text-base hover:opacity-90 transition-opacity"
               style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.22)" }}>
               Get early access →
             </button>
@@ -1291,7 +1293,7 @@ function PricingSection({ onCtaClick }: { onCtaClick: () => void }) {
                   ))}
                 </ul>
                 <button onClick={onCtaClick}
-                  className={`block w-full text-center font-semibold py-3 rounded-xl text-sm transition-opacity hover:opacity-90 ${plan.popular ? "bg-coral text-white" : "border border-white/[0.12] text-cream/70 hover:text-cream hover:border-white/25"}`}
+                  className={`block w-full text-center font-semibold py-3 rounded-full text-sm transition-opacity hover:opacity-90 ${plan.popular ? "bg-coral text-white" : "border border-white/[0.12] text-cream/70 hover:text-cream hover:border-white/25"}`}
                   style={plan.popular ? { boxShadow: "0 4px 16px rgba(255,77,61,0.2)" } : undefined}>
                   Get early access
                 </button>
@@ -1327,7 +1329,8 @@ function AccountantsSection({ onCtaClick }: { onCtaClick: () => void }) {
                   Paply has a dedicated accountant partner portal. Refer your clients, earn 15% lifetime revenue share, and give them a platform that answers the questions they keep calling you about.
                 </p>
                 <Link href="/accountants"
-                  className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-6 py-3 rounded-xl text-sm hover:opacity-90 transition-opacity">
+                  className="inline-flex items-center gap-2 bg-coral text-white font-semibold px-6 py-3 rounded-full text-sm hover:opacity-90 transition-opacity"
+                  style={{ boxShadow: "0 6px 20px rgba(255,77,61,0.22)" }}>
                   Become a partner →
                 </Link>
               </div>
@@ -1450,12 +1453,12 @@ function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
             <button onClick={onCtaClick}
-              className="w-full sm:w-auto text-center font-semibold bg-coral text-white px-8 py-4 rounded-xl text-base hover:opacity-90 transition-opacity"
+              className="w-full sm:w-auto text-center font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:opacity-90 transition-opacity"
               style={{ boxShadow: "0 8px 40px rgba(255,77,61,0.25)" }}>
               Get early access
             </button>
             <a href="#book-demo"
-              className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/60 px-8 py-4 rounded-xl text-base hover:border-white/25 hover:text-cream transition-all">
+              className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/60 px-8 py-4 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
               Book a demo
             </a>
           </div>
@@ -1471,7 +1474,7 @@ function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
 function FooterSection() {
   const columns = [
     { label: "Product",  links: ["Dashboard", "Payroll", "Benefits", "Benchmarking", "Ada", "Olive"],        hrefs: ["#", "#", "#", "#", "#", "#"] },
-    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["#", "#pricing", "/accountants", "#", "#"] },
+    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["/about", "#pricing", "/accountants", "/blog", "#"] },
     { label: "Legal",    links: ["Privacy", "Terms", "GDPR", "Security"],                                     hrefs: ["/privacy", "#", "#", "#"] },
   ];
   return (

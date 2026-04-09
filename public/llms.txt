@@ -1,0 +1,47 @@
+# Paply
+
+> The financial OS for UK small businesses and their people.
+
+Paply is a B2B SaaS platform built for UK founders and operators with 1–250 employees. It replaces the combination of spreadsheets, accountant calls, and outdated HR software with a single flat-fee platform.
+
+## What Paply does
+
+- **Payroll** — HMRC-compliant payroll runs in under 20 minutes. Handles RTI submissions, auto enrolment, and digital payslips.
+- **CFO Dashboard** — Real-time visibility of total people cost broken down by team, department, and benefit type.
+- **Salary Benchmarking** — Compare salaries against 1,830+ UK companies by industry, region, and size.
+- **Benefits Marketplace** — Employee perks, discounts, and salary sacrifice benefits on an SME budget.
+- **Ada** — AI HR and employment law assistant. Answers HMRC questions, compliance questions, and people management challenges instantly.
+- **Olive** — Employee wellbeing companion. Provides mental health, financial wellbeing, and EAP signposting privately.
+- **People Cost Calculator** — Free tool at paply.io/intelligence showing total people cost, turnover risk, and NI savings opportunities.
+
+## Pricing
+
+Flat fee. No per-employee charges.
+
+- Starter: £99/mo (annual) — up to 15 employees
+- Growth: £199/mo (annual) — up to 50 employees
+- Scale: £349/mo (annual) — up to 250 employees
+
+## Who it's for
+
+UK small and medium businesses across 12 sectors: Professional Services, Hospitality, Tech, Construction, Retail, Healthcare, Education, Logistics, Hair/Beauty/Fitness, Recruitment, Accountancy, Creative & Media.
+
+## Partner Programme
+
+Accountants can join Paply's partner programme for 15% lifetime revenue share on every client referred.
+
+## Key facts
+
+- HMRC compliant
+- UK-based — Made in Lisbon, built for Britain
+- Early access — contact jack@paply.io
+- Registered in England & Wales
+
+## Links
+
+- Homepage: https://paply.io
+- People Cost Calculator: https://paply.io/intelligence
+- Pricing: https://paply.io/#pricing
+- Blog: https://paply.io/blog
+- About: https://paply.io/about
+- Partner programme: https://paply.io/accountants

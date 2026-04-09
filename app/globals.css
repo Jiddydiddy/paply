@@ -8,6 +8,18 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Display / heading typography */
+.font-display,
+[class*="font-display"] {
+  letter-spacing: -0.03em;
+}
+
+/* Body text default */
+body {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
 :root {
   --background: #080B0F;
   --surface: #111418;
