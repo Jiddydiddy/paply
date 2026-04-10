@@ -565,12 +565,17 @@ function BillingSection({ planTier }: { planTier: string }) {
         })}
       </div>
 
-      <p className="text-xs text-cream-muted">
-        To upgrade or change your plan, contact{" "}
-        <a href="mailto:billing@paply.co.uk" className="text-coral hover:underline">
-          billing@paply.co.uk
+      <div className="flex items-center gap-3">
+        <a
+          href="/api/stripe/portal"
+          className="bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity inline-block"
+        >
+          Manage billing
         </a>
-      </p>
+        <p className="text-xs text-cream-muted">
+          Update your card, change plan, or cancel via Stripe.
+        </p>
+      </div>
     </div>
   );
 }

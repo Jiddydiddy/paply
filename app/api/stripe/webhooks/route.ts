@@ -27,6 +27,30 @@ export async function POST(request: NextRequest) {
   const service = createServiceClient();
 
   switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const orgId =
+        (session.metadata?.organisation_id as string | undefined) ??
+        (session.client_reference_id ?? undefined);
+      const planTier = session.metadata?.plan_tier as
+        | "starter"
+        | "growth"
+        | "scale"
+        | undefined;
+
+      if (orgId) {
+        await service
+          .from("organisations")
+          .update({
+            stripe_customer_id: (session.customer as string) ?? null,
+            stripe_subscription_id: (session.subscription as string) ?? null,
+            ...(planTier && { plan_tier: planTier }),
+          })
+          .eq("id", orgId);
+      }
+      break;
+    }
+
     case "customer.subscription.created": {
       const subscription = event.data.object as Stripe.Subscription;
       await service

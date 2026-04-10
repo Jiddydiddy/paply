@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const email: string = body.email?.trim();
     const password: string = body.password;
+    const plan: string | undefined = body.plan;
 
     if (!email || !password) {
       return NextResponse.json(
@@ -23,6 +24,11 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const billablePlans = ["starter", "growth", "scale"] as const;
+    const selectedPlan = (billablePlans as readonly string[]).includes(plan ?? "")
+      ? (plan as (typeof billablePlans)[number])
+      : "starter";
 
     const admin = createAdminClient();
 
@@ -48,6 +54,7 @@ export async function POST(request: NextRequest) {
       .insert({
         name: "My Organisation",
         onboarding_status: "signed_up",
+        plan_tier: selectedPlan,
       })
       .select("id, name")
       .single();
@@ -78,22 +85,10 @@ export async function POST(request: NextRequest) {
       }))
     );
 
-    // 5. Activate Payroll module by default
-    const { data: payrollModule } = await admin
-      .from("modules")
-      .select("id")
-      .eq("name", "Payroll")
-      .single();
+    // 5. Modules are auto-activated by the `trg_activate_all_modules_for_new_org`
+    // DB trigger — nothing to do here.
 
-    if (payrollModule) {
-      await admin.from("organisation_modules").insert({
-        organisation_id: org.id,
-        module_id: payrollModule.id,
-        activated_by: userId,
-      });
-    }
-
-    return NextResponse.json({ success: true, redirectTo: "/onboarding/company" });
+    return NextResponse.json({ success: true, plan: selectedPlan, redirectTo: "/onboarding/company" });
   } catch (err) {
     console.error("[signup] Unhandled error:", err);
     if (userId) {

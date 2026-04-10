@@ -1,10 +1,16 @@
 export type PlanTier = "starter" | "growth" | "scale" | "enterprise";
 
 export const PLAN_SEAT_LIMITS: Record<PlanTier, number> = {
-  starter: 15,
+  starter: 10,
   growth: 50,
-  scale: 200,
+  scale: 250,
   enterprise: 99999,
+};
+
+export const PLAN_PRICES_GBP: Record<Exclude<PlanTier, "enterprise">, number> = {
+  starter: 99,
+  growth: 199,
+  scale: 399,
 };
 
 export type OnboardingStatus =
