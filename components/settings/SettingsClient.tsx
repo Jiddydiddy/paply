@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Plus, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -192,108 +193,190 @@ function BrandingSection() {
 
 // ─── Section: Payroll settings ────────────────────────────────────────────────
 
-function PayrollSection() {
-  const [frequency, setFrequency] = useState("Monthly");
-  const [payDay, setPayDay] = useState("28th");
-  const [provider, setProvider] = useState("");
-  const [employerRate, setEmployerRate] = useState("3");
-  const [employeeRate, setEmployeeRate] = useState("5");
-  const [saved, setSaved] = useState(false);
+const PAYROLL_FREQUENCIES: { value: string; label: string }[] = [
+  { value: "weekly", label: "Weekly" },
+  { value: "fortnightly", label: "Fortnightly" },
+  { value: "monthly", label: "Monthly" },
+  { value: "four_weekly", label: "4-weekly" },
+];
 
-  function handleSave() {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+const PENSION_PROVIDERS = [
+  "NEST",
+  "People's Pension",
+  "Smart Pension",
+  "Cushon",
+  "Aviva",
+  "Legal & General",
+  "Scottish Widows",
+  "Other",
+];
+
+function PayrollSection() {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  const [frequency, setFrequency] = useState("monthly");
+  const [payday, setPayday] = useState(28);
+  const [provider, setProvider] = useState("");
+  const [providerRef, setProviderRef] = useState("");
+  const [providerEmail, setProviderEmail] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const orgId = user?.app_metadata?.organisation_id as string | undefined;
+      if (!orgId) {
+        setLoading(false);
+        return;
+      }
+      const { data: org } = await supabase
+        .from("organisations")
+        .select("payroll_frequency, payday, pension_provider, pension_provider_ref, pension_provider_email")
+        .eq("id", orgId)
+        .single();
+      if (org) {
+        setFrequency((org.payroll_frequency as string | null) ?? "monthly");
+        setPayday((org.payday as number | null) ?? 28);
+        setProvider((org.pension_provider as string | null) ?? "");
+        setProviderRef((org.pension_provider_ref as string | null) ?? "");
+        setProviderEmail((org.pension_provider_email as string | null) ?? "");
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  async function handleSave() {
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetch("/api/org/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payroll_frequency: frequency,
+          payday,
+          pension_provider: provider || null,
+          pension_provider_ref: providerRef || null,
+          pension_provider_email: providerEmail || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to save.");
+      } else {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      }
+    } catch {
+      setError("Network error.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  const payDays = [
-    ...Array.from({ length: 28 }, (_, i) => {
-      const n = i + 1;
-      const suffix = n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th";
-      return `${n}${suffix}`;
-    }),
-    "Last working day",
-  ];
+  if (loading) {
+    return <p className="text-sm text-cream-muted">Loading…</p>;
+  }
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-cream mb-1">Payroll settings</h2>
-        <p className="text-sm text-cream-muted">Pay cycle and pension configuration.</p>
+        <h2 className="text-lg font-semibold text-cream mb-1">Payroll &amp; pension</h2>
+        <p className="text-sm text-cream-muted">
+          Pay cycle and pension provider configuration. These feed into the
+          payroll report and pension provider report automatically.
+        </p>
       </div>
       <div className="space-y-4">
-        <div>
-          <label className="block text-xs font-medium text-cream-muted mb-1.5">Pay frequency</label>
-          <select
-            value={frequency}
-            onChange={(e) => setFrequency(e.target.value)}
-            className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
-          >
-            {["Weekly", "Fortnightly", "Monthly", "4-weekly"].map((f) => (
-              <option key={f} value={f}>{f}</option>
-            ))}
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium text-cream-muted mb-1.5">Pay frequency</label>
+            <select
+              value={frequency}
+              onChange={(e) => setFrequency(e.target.value)}
+              className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
+            >
+              {PAYROLL_FREQUENCIES.map((f) => (
+                <option key={f.value} value={f.value}>{f.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-cream-muted mb-1.5">Payday (day of month)</label>
+            <input
+              type="number"
+              min={1}
+              max={31}
+              value={payday}
+              onChange={(e) => setPayday(Math.max(1, Math.min(31, parseInt(e.target.value) || 28)))}
+              className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
+            />
+          </div>
         </div>
-        <div>
-          <label className="block text-xs font-medium text-cream-muted mb-1.5">Pay day</label>
-          <select
-            value={payDay}
-            onChange={(e) => setPayDay(e.target.value)}
-            className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
-          >
-            {payDays.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
-        </div>
+
         <div>
           <label className="block text-xs font-medium text-cream-muted mb-1.5">Pension provider</label>
-          <input
-            type="text"
+          <select
             value={provider}
             onChange={(e) => setProvider(e.target.value)}
-            placeholder="e.g. NEST, People's Pension"
+            className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
+          >
+            <option value="">Select provider…</option>
+            {PENSION_PROVIDERS.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">
+            Employer pension reference number
+          </label>
+          <input
+            type="text"
+            value={providerRef}
+            onChange={(e) => setProviderRef(e.target.value)}
+            placeholder="e.g. EMP123456"
             className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
           />
+          <p className="text-[11px] text-cream-muted/70 mt-1">
+            Used on pension provider reports so submissions are routed to your employer account.
+          </p>
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-cream-muted mb-1.5">
-              Employer pension contribution
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={employerRate}
-                onChange={(e) => setEmployerRate(e.target.value)}
-                className="w-full bg-surface border border-surface-border rounded-lg px-3 pr-8 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">%</span>
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-cream-muted mb-1.5">
-              Employee pension contribution
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={employeeRate}
-                onChange={(e) => setEmployeeRate(e.target.value)}
-                className="w-full bg-surface border border-surface-border rounded-lg px-3 pr-8 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">%</span>
-            </div>
-          </div>
+
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">
+            Pension provider contact email
+          </label>
+          <input
+            type="email"
+            value={providerEmail}
+            onChange={(e) => setProviderEmail(e.target.value)}
+            placeholder="e.g. contributions@thepeoplespension.co.uk"
+            className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
+          />
+          <p className="text-[11px] text-cream-muted/70 mt-1">
+            If set, you'll be able to email pension reports directly from Paply.
+          </p>
         </div>
+
+        {error && (
+          <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+            {error}
+          </p>
+        )}
+
         <button
           onClick={handleSave}
-          className="bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
+          disabled={saving}
+          className="bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
         >
-          {saved ? "Saved!" : "Save changes"}
+          {saving ? "Saving…" : saved ? "Saved!" : "Save changes"}
         </button>
       </div>
     </div>

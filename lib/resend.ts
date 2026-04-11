@@ -156,6 +156,58 @@ export async function sendEmployeeInviteEmail(
   });
 }
 
+export async function sendPensionApprovalEmail(
+  to: string,
+  firstName: string,
+  newPct: number,
+  salarySacrifice: boolean,
+  effectiveDate: string
+) {
+  return resend.emails.send({
+    from: FROM,
+    to,
+    subject: "Your pension change is approved",
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
+        <h1 style="color: #00E27A;">Pension change approved</h1>
+        <p>Hi ${firstName},</p>
+        <p>Good news — your pension contribution has been approved at <strong>${newPct}%</strong>${salarySacrifice ? " via <strong>salary sacrifice</strong>" : ""}.</p>
+        <p>This takes effect from <strong>${effectiveDate}</strong> and will show on your next payslip.</p>
+        ${
+          salarySacrifice
+            ? `<p style="background:#eef9f3;border-left:3px solid #00E27A;padding:12px 16px;border-radius:6px;">Because you're on salary sacrifice, you'll also save National Insurance on these contributions automatically.</p>`
+            : ""
+        }
+        <p style="margin-top:24px;">Any questions — just reply to this email.</p>
+      </div>
+    `,
+  });
+}
+
+export async function sendEWAApprovalEmail(
+  to: string,
+  firstName: string,
+  amount: number,
+  payDate: string
+) {
+  return resend.emails.send({
+    from: FROM,
+    to,
+    subject: "Your wage access request is approved",
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
+        <h1 style="color: #00E27A;">£${amount.toFixed(2)} on its way</h1>
+        <p>Hi ${firstName},</p>
+        <p>Your Earned Wage Access request for <strong>£${amount.toFixed(2)}</strong> has been approved.</p>
+        <p>The amount (plus a small transaction fee) will be deducted from your <strong>${payDate}</strong> payslip.</p>
+        <p style="background:#fff4f3;border-left:3px solid #FF4D3D;padding:12px 16px;border-radius:6px;margin-top:16px;">
+          Need to talk about finances? <a href="${process.env.NEXT_PUBLIC_APP_URL ?? "https://paply.io"}/employee/wellbeing" style="color:#FF4D3D;">Olive is here to help</a> — free and confidential.
+        </p>
+      </div>
+    `,
+  });
+}
+
 export async function sendPaymentFailedEmail(to: string, orgName: string) {
   return resend.emails.send({
     from: FROM,
