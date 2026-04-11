@@ -26,6 +26,18 @@ const config: Config = {
         display: ["Syne", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
+      spacing: {
+        "safe-top": "env(safe-area-inset-top)",
+        "safe-bottom": "env(safe-area-inset-bottom)",
+        "safe-left": "env(safe-area-inset-left)",
+        "safe-right": "env(safe-area-inset-right)",
+      },
+      minHeight: {
+        tap: "44px",
+      },
+      minWidth: {
+        tap: "44px",
+      },
     },
   },
   plugins: [],
