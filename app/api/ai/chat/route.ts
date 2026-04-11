@@ -1,9 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { createClient } from "@/lib/supabase/server";
 
 const ADA_SYSTEM_PROMPT = `You are Ada, a concise HR and payroll assistant for UK small businesses using Paply. You answer questions about HMRC rules, payroll, employment law, NI, salary sacrifice, statutory pay, and people costs. Be direct and practical. UK context only. Never give regulated financial or legal advice — always recommend speaking to a professional for complex matters. Keep answers short.`;
 
 export async function POST(request: Request) {
   try {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return new Response("Unauthorised.", { status: 401, headers: { "Content-Type": "text/plain" } });
+    }
+
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       return new Response("Ada is not configured yet.", {

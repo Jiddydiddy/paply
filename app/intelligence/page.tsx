@@ -930,6 +930,12 @@ export default function IntelligencePage() {
             }}>
               People Cost Intelligence
             </span>
+            <Link href="/" style={{
+              fontSize: '13px', color: 'rgba(244,243,239,0.55)',
+              textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px',
+            }}>
+              ← Back to Paply
+            </Link>
             <button
               onClick={() => window.print()}
               style={{

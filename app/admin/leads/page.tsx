@@ -1,5 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import LeadsTable from "./LeadsTable";
+
+// Emails that are allowed to access the admin area
+const ADMIN_EMAILS = ["jack.dewhur@gmail.com", "jack@paply.co.uk", "jack@paply.io"];
 
 interface Lead {
   id: string;
@@ -25,22 +29,31 @@ function fmt(n: number | null): string {
   return "£" + Math.round(n).toLocaleString("en-GB");
 }
 
+function AccessDenied() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center space-y-3">
+        <p className="text-2xl font-bold text-cream">Access denied</p>
+        <p className="text-cream-muted text-sm">You are not authorised to view this page.</p>
+      </div>
+    </div>
+  );
+}
+
 export default async function AdminLeadsPage({
   searchParams,
 }: {
   searchParams: { key?: string };
 }) {
   if (searchParams.key !== "paply2026") {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <p className="text-2xl font-bold text-cream">Access denied</p>
-          <p className="text-cream-muted text-sm">
-            Append <code className="bg-surface px-1.5 py-0.5 rounded text-coral">?key=paply2026</code> to the URL.
-          </p>
-        </div>
-      </div>
-    );
+    return <AccessDenied />;
+  }
+
+  // Require an authenticated Paply team member
+  const authClient = createClient();
+  const { data: { user } } = await authClient.auth.getUser();
+  if (!user || !user.email || !ADMIN_EMAILS.includes(user.email)) {
+    return <AccessDenied />;
   }
 
   const supabase = createAdminClient();

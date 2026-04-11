@@ -1,173 +1,205 @@
-import Link from 'next/link';
+import type { Metadata } from "next";
 
-const POLICY_HTML = `<div><strong><span style="font-size: 26px;">PRIVACY NOTICE</span></strong></div><div><span style="color: rgb(127, 127, 127);"><strong><span style="font-size: 15px;">Last updated April 07, 2026</span></strong></span></div><div><br></div><div style="line-height: 1.5;"><span style="color: rgb(89, 89, 89); font-size: 15px;">This Privacy Notice for <strong>Paply LTD</strong> ('we', 'us', or 'our'), describes how and why we might access, collect, store, use, and/or share ('process') your personal information when you use our services ('Services'), including when you:</span></div><ul><li style="line-height: 1.5; color: rgb(89, 89, 89); font-size: 15px;">Visit our website at <a href="https://paply.io" style="color: rgb(0, 58, 250);">https://paply.io</a> or any website of ours that links to this Privacy Notice</li><li style="line-height: 1.5; color: rgb(89, 89, 89); font-size: 15px;">Engage with us in other related ways, including any marketing or events</li></ul><div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Questions or concerns?</strong> Reading this Privacy Notice will help you understand your privacy rights and choices. If you do not agree with our policies and practices, please do not use our Services. If you still have any questions or concerns, please contact us at <a href="mailto:Hello@paply.com" style="color: rgb(0, 58, 250);">Hello@paply.com</a>.</span></div>
+export const metadata: Metadata = {
+  title: "Privacy Policy — Paply",
+  description: "How Paply collects, uses, and protects your personal data. UK GDPR compliant.",
+};
 
-<div style="line-height: 1.5;"><br></div><h2 style="font-size: 19px;">SUMMARY OF KEY POINTS</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>What personal information do we process?</strong> When you visit, use, or navigate our Services, we may process personal information depending on how you interact with us and the Services, the choices you make, and the products and features you use.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Do we process any sensitive personal information?</strong> We may process sensitive personal information when necessary with your consent or as otherwise permitted by applicable law.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Do we collect any information from third parties?</strong> We do not collect any information from third parties.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>How do we process your information?</strong> We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>How do we keep your information safe?</strong> We have adequate organisational and technical processes and procedures in place to protect your personal information.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>How do you exercise your rights?</strong> Submit a <a href="https://app.termly.io/dsar/795e90a9-33f9-4263-8eca-d1595e202b78" target="_blank" style="color: rgb(0, 58, 250);">data subject access request</a> or contact us at <a href="mailto:Jack@paply.io" style="color: rgb(0, 58, 250);">Jack@paply.io</a>.</span></div>
+const CSS = `
+:root{--mint:#E5FFFA;--navy:#081B50;--coral:#FF4D3D;--green:#00E27A;--cream:#F4F3EF;--muted:rgba(8,27,80,0.55);--border:rgba(8,27,80,0.1);--surface:rgba(8,27,80,0.04)}
+*{box-sizing:border-box;margin:0;padding:0}
+.legal-page{background:var(--mint);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.75;min-height:100vh}
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;height:60px;background:rgba(229,255,250,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:var(--coral);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:white;font-family:'Syne',sans-serif}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--navy)}
+.nav-right{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+.page{max-width:780px;margin:0 auto;padding:4rem 2rem 6rem}
+.doc-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--coral);margin-bottom:1rem}
+.doc-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-0.02em;line-height:1.1;margin-bottom:1rem}
+.doc-meta{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:3rem}
+.doc-meta-item{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+.intro-box{background:white;border:1px solid var(--border);border-left:3px solid var(--coral);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:3rem;font-size:14px;color:var(--muted);line-height:1.7}
+.intro-box strong{color:var(--navy)}
+.clause{margin-bottom:2.5rem;scroll-margin-top:80px}
+.clause-num{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
+.clause h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:1rem;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.clause p{font-size:14px;color:var(--muted);margin-bottom:0.875rem}
+.clause p strong{color:var(--navy)}
+.clause ul{padding-left:1.25rem;margin-bottom:0.875rem}
+.clause li{font-size:14px;color:var(--muted);padding:3px 0}
+.clause li strong{color:var(--navy)}
+.data-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:13px}
+.data-table th{text-align:left;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;font-weight:400;padding:8px 12px;border-bottom:2px solid var(--border)}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--muted);vertical-align:top}
+.data-table td:first-child{color:var(--navy);font-weight:500}
+.data-table tr:last-child td{border-bottom:none}
+.rights-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.right-card{background:white;border:1px solid var(--border);border-radius:10px;padding:1rem}
+.right-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.right-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.contact-card{background:var(--navy);color:var(--cream);border-radius:14px;padding:1.5rem;margin-top:2rem}
+.contact-card h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:1rem}
+.contact-row{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}
+.contact-label{color:rgba(244,243,239,0.45);font-family:'DM Mono',monospace;font-size:11px;min-width:60px}
+.contact-val{color:rgba(244,243,239,0.8)}
+.contact-val a{color:var(--coral);text-decoration:none}
+footer{background:var(--navy);padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot-logo{display:flex;align-items:center;gap:8px}
+.foot-icon{width:26px;height:26px;background:var(--coral);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;font-family:'Syne',sans-serif}
+.foot-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--cream)}
+.foot-links{display:flex;gap:1.5rem}
+.foot-links a{font-size:12px;color:rgba(244,243,239,0.4);text-decoration:none}
+.foot-copy{font-size:11px;color:rgba(244,243,239,0.25);font-family:'DM Mono',monospace}
+@media(max-width:600px){.rights-grid{grid-template-columns:1fr}nav{padding:0 1rem}.page{padding:2rem 1rem 4rem}}
+`;
 
-<div style="line-height: 1.5;"><br></div><h2 style="font-size: 19px;">TABLE OF CONTENTS</h2>
-<div style="font-size: 15px; line-height: 2;">
-  <div><a href="#infocollect" style="color: rgb(0, 58, 250);">1. WHAT INFORMATION DO WE COLLECT?</a></div>
-  <div><a href="#infouse" style="color: rgb(0, 58, 250);">2. HOW DO WE PROCESS YOUR INFORMATION?</a></div>
-  <div><a href="#legalbases" style="color: rgb(0, 58, 250);">3. WHAT LEGAL BASES DO WE RELY ON TO PROCESS YOUR PERSONAL INFORMATION?</a></div>
-  <div><a href="#whoshare" style="color: rgb(0, 58, 250);">4. WHEN AND WITH WHOM DO WE SHARE YOUR PERSONAL INFORMATION?</a></div>
-  <div><a href="#cookies" style="color: rgb(0, 58, 250);">5. DO WE USE COOKIES AND OTHER TRACKING TECHNOLOGIES?</a></div>
-  <div><a href="#ai" style="color: rgb(0, 58, 250);">6. DO WE OFFER ARTIFICIAL INTELLIGENCE-BASED PRODUCTS?</a></div>
-  <div><a href="#inforetain" style="color: rgb(0, 58, 250);">7. HOW LONG DO WE KEEP YOUR INFORMATION?</a></div>
-  <div><a href="#infosafe" style="color: rgb(0, 58, 250);">8. HOW DO WE KEEP YOUR INFORMATION SAFE?</a></div>
-  <div><a href="#infominors" style="color: rgb(0, 58, 250);">9. DO WE COLLECT INFORMATION FROM MINORS?</a></div>
-  <div><a href="#privacyrights" style="color: rgb(0, 58, 250);">10. WHAT ARE YOUR PRIVACY RIGHTS?</a></div>
-  <div><a href="#DNT" style="color: rgb(0, 58, 250);">11. CONTROLS FOR DO-NOT-TRACK FEATURES</a></div>
-  <div><a href="#policyupdates" style="color: rgb(0, 58, 250);">12. DO WE MAKE UPDATES TO THIS NOTICE?</a></div>
-  <div><a href="#contact" style="color: rgb(0, 58, 250);">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</a></div>
-  <div><a href="#request" style="color: rgb(0, 58, 250);">14. HOW CAN YOU REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?</a></div>
+const BODY_HTML = `
+<nav>
+  <a href="/" class="logo"><div class="logo-icon">P.</div><span class="logo-text">Paply</span></a>
+  <div class="nav-right">Legal · Privacy Policy</div>
+</nav>
+<div class="page">
+  <div class="doc-label">Legal document</div>
+  <h1 class="doc-title">Privacy Policy</h1>
+  <div class="doc-meta">
+    <span class="doc-meta-item">Version 1.0</span>
+    <span class="doc-meta-item">Effective: 9 April 2026</span>
+    <span class="doc-meta-item">UK GDPR compliant</span>
+  </div>
+  <div class="intro-box">
+    <strong>Your privacy matters to us.</strong> This policy explains what data we collect, why we collect it, how we use it, and what rights you have under UK GDPR and the Data Protection Act 2018. We process personal data only to provide our services and will never sell your data to third parties. Questions? Contact us at <strong>jack@paply.io</strong>.
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 01</div>
+    <h2>Who we are</h2>
+    <p>Paply Ltd is the data controller for personal data collected through the Paply platform at paply.io. We are registered in England and Wales.</p>
+    <p><strong>Data Controller:</strong> Paply Ltd</p>
+    <p><strong>Contact:</strong> jack@paply.io</p>
+    <p><strong>Website:</strong> paply.io</p>
+    <p>Where we process employee data on behalf of our customers (employers), the employer is the data controller and Paply acts as data processor. Our Data Processing Agreement governs this relationship.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 02</div>
+    <h2>What data we collect and why</h2>
+    <table class="data-table">
+      <thead><tr><th>Data type</th><th>What it includes</th><th>Why we collect it</th><th>Legal basis</th></tr></thead>
+      <tbody>
+        <tr><td>Account data</td><td>Name, email address, company name, job title, phone number</td><td>To create and manage your account, send you the service</td><td>Contract</td></tr>
+        <tr><td>Employee data</td><td>Employee names, salaries, NI numbers, tax codes, start dates, departments</td><td>To provide payroll, benchmarking, and HR features</td><td>Contract / Legitimate interests</td></tr>
+        <tr><td>Usage data</td><td>Pages visited, features used, clicks, session duration, browser type</td><td>To improve the product and fix bugs</td><td>Legitimate interests</td></tr>
+        <tr><td>Payment data</td><td>Billing name, last 4 digits of card, subscription plan</td><td>To process your subscription payment</td><td>Contract</td></tr>
+        <tr><td>Lead data</td><td>Email, phone, company, headcount, role, calculator inputs</td><td>To contact you about Paply and book demos</td><td>Consent / Legitimate interests</td></tr>
+        <tr><td>Wellbeing data</td><td>Olive conversations, mood check-ins</td><td>To provide the employee wellbeing service</td><td>Consent (employee opt-in)</td></tr>
+        <tr><td>Survey data</td><td>Anonymous employee survey responses</td><td>To calculate happiness scores for employers</td><td>Legitimate interests</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 03</div>
+    <h2>How we use your data</h2>
+    <ul>
+      <li><strong>Providing the service</strong> — processing payroll, generating benchmarks, running the dashboard, sending payslips</li>
+      <li><strong>Communications</strong> — account confirmations, product updates, demo bookings, support responses</li>
+      <li><strong>Improving the product</strong> — analysing usage patterns to make Paply better</li>
+      <li><strong>Anonymised benchmarking</strong> — contributing aggregated, non-identifiable data to our UK salary and HR benchmarks</li>
+      <li><strong>Legal compliance</strong> — meeting our obligations under UK law including HMRC requirements</li>
+      <li><strong>Safety</strong> — detecting fraud, security incidents, and system abuse</li>
+    </ul>
+    <p>We never sell your personal data. We never use employee data for advertising. Olive wellbeing conversations are completely private and never shared with employers.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 04</div>
+    <h2>Who we share data with</h2>
+    <p>We only share data with trusted sub-processors necessary to deliver the service:</p>
+    <table class="data-table">
+      <thead><tr><th>Sub-processor</th><th>Purpose</th><th>Location</th><th>Safeguards</th></tr></thead>
+      <tbody>
+        <tr><td>Supabase</td><td>Database, authentication, storage</td><td>EU / US</td><td>Standard Contractual Clauses</td></tr>
+        <tr><td>Vercel</td><td>Hosting and content delivery</td><td>EU / US</td><td>Standard Contractual Clauses</td></tr>
+        <tr><td>Stripe</td><td>Payment processing</td><td>EU / US</td><td>Standard Contractual Clauses</td></tr>
+        <tr><td>Resend</td><td>Transactional email</td><td>US</td><td>Standard Contractual Clauses</td></tr>
+        <tr><td>Anthropic</td><td>AI features (Ada, Olive)</td><td>US</td><td>Standard Contractual Clauses</td></tr>
+      </tbody>
+    </table>
+    <p>We may also disclose data where required by law, court order, or to protect the safety of any person.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 05</div>
+    <h2>How long we keep your data</h2>
+    <ul>
+      <li><strong>Account and employee data</strong> — retained for the duration of your subscription plus 6 months after cancellation, then permanently deleted</li>
+      <li><strong>Payroll records</strong> — retained for 6 years to meet HMRC legal requirements</li>
+      <li><strong>Lead data</strong> — retained for 24 months from collection, or until you ask us to delete it</li>
+      <li><strong>Olive wellbeing conversations</strong> — not retained beyond the session unless the user explicitly saves them</li>
+      <li><strong>Usage analytics</strong> — retained for 12 months in identifiable form, then anonymised</li>
+    </ul>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 06</div>
+    <h2>Your rights under UK GDPR</h2>
+    <div class="rights-grid">
+      <div class="right-card"><div class="right-title">Right of access</div><div class="right-desc">Request a copy of all personal data we hold about you</div></div>
+      <div class="right-card"><div class="right-title">Right to rectification</div><div class="right-desc">Ask us to correct inaccurate or incomplete data</div></div>
+      <div class="right-card"><div class="right-title">Right to erasure</div><div class="right-desc">Request deletion of your data where there is no legal reason to keep it</div></div>
+      <div class="right-card"><div class="right-title">Right to restrict processing</div><div class="right-desc">Ask us to pause processing while a dispute is resolved</div></div>
+      <div class="right-card"><div class="right-title">Right to portability</div><div class="right-desc">Receive your data in a structured, machine-readable format</div></div>
+      <div class="right-card"><div class="right-title">Right to object</div><div class="right-desc">Object to processing based on legitimate interests</div></div>
+      <div class="right-card"><div class="right-title">Rights re: automated decisions</div><div class="right-desc">Request human review of any automated decisions that affect you</div></div>
+      <div class="right-card"><div class="right-title">Right to withdraw consent</div><div class="right-desc">Withdraw consent at any time where processing is consent-based</div></div>
+    </div>
+    <p>To exercise any right, email jack@paply.io. We will respond within 30 days. If you are unhappy with our response you have the right to complain to the ICO at ico.org.uk.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 07</div>
+    <h2>Cookies</h2>
+    <p>We use a small number of cookies to make the platform work:</p>
+    <ul>
+      <li><strong>Essential cookies</strong> — session authentication, remembering your login. Cannot be disabled.</li>
+      <li><strong>Analytics cookies</strong> — anonymous usage data to improve the product. Can be declined.</li>
+    </ul>
+    <p>We do not use advertising cookies, tracking pixels, or third-party marketing cookies. You can manage cookies in your browser settings at any time.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 08</div>
+    <h2>Changes to this policy</h2>
+    <p>We may update this policy from time to time. We will notify you of material changes by email at least 14 days before they take effect. The current version is always available at paply.io/privacy.</p>
+  </div>
+
+  <div class="clause">
+    <div class="clause-num">Section 09</div>
+    <h2>Contact and complaints</h2>
+    <div class="contact-card">
+      <h3>Data queries and subject access requests</h3>
+      <div class="contact-row"><span class="contact-label">Email</span><span class="contact-val"><a href="mailto:jack@paply.io">jack@paply.io</a></span></div>
+      <div class="contact-row"><span class="contact-label">Response</span><span class="contact-val" style="color:rgba(244,243,239,0.5);font-size:12px;">Within 30 days for all GDPR requests</span></div>
+      <div class="contact-row" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+        <span class="contact-label" style="min-width:80px;">ICO</span>
+        <span class="contact-val" style="color:rgba(244,243,239,0.5);font-size:12px;">If you are unhappy with our response, you can complain to the Information Commissioner's Office at ico.org.uk or call 0303 123 1113</span>
+      </div>
+    </div>
+  </div>
 </div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="infocollect" style="font-size: 19px;">1. WHAT INFORMATION DO WE COLLECT?</h2>
-<h3 style="font-size: 17px;">Personal information you disclose to us</h3>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We collect personal information that you provide to us.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We collect personal information that you voluntarily provide to us when you express an interest in obtaining information about us or our products and Services, when you participate in activities on the Services, or otherwise when you contact us.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Personal Information Provided by You.</strong> The personal information we collect may include: names, email addresses, phone numbers, mailing addresses, job titles, contact preferences, contact or authentication data.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Sensitive Information.</strong> When necessary, with your consent or as otherwise permitted by applicable law, we process financial data.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Payment Data.</strong> We may collect data necessary to process your payment. All payment data is handled and stored by <strong>Stripe</strong>. You may find their privacy notice at <a href="https://stripe.com/en-gb/privacy" style="color: rgb(0, 58, 250);">https://stripe.com/en-gb/privacy</a>.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">All personal information that you provide to us must be true, complete, and accurate, and you must notify us of any changes to such personal information.</span></div>
-
-<h3 style="font-size: 17px;">Information automatically collected</h3>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> Some information — such as your IP address and/or browser and device characteristics — is collected automatically when you visit our Services.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We automatically collect certain information when you visit, use, or navigate the Services. This information does not reveal your specific identity but may include device and usage information, IP address, browser and device characteristics, operating system, language preferences, referring URLs, and other technical information. Like many businesses, we also collect information through cookies and similar technologies.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">The information we collect includes: <em>Log and Usage Data</em> (IP address, device info, activity in the Services); <em>Device Data</em> (computer, phone, or tablet information); <em>Location Data</em> (device location based on IP address).</span></div>
-
-<h3 style="font-size: 17px;">Google API</h3>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">Our use of information received from Google APIs will adhere to <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" style="color: rgb(0, 58, 250);">Google API Services User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#limited-use" target="_blank" style="color: rgb(0, 58, 250);">Limited Use requirements</a>.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="infouse" style="font-size: 19px;">2. HOW DO WE PROCESS YOUR INFORMATION?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We process your information to provide, improve, and administer our Services, communicate with you, for security and fraud prevention, and to comply with law.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>We process your personal information for a variety of reasons, including:</strong></span></div>
-<ul style="font-size: 15px; color: rgb(89, 89, 89); line-height: 1.8;">
-  <li><strong>To deliver and facilitate delivery of services to the user.</strong> We may process your information to provide you with the requested service.</li>
-  <li><strong>To respond to user inquiries/offer support to users.</strong> We may process your information to respond to your inquiries and solve any potential issues.</li>
-  <li><strong>To enable user-to-user communications.</strong> We may process your information if you choose to use any of our offerings that allow for communication with another user.</li>
-  <li><strong>To save or protect an individual's vital interest.</strong> We may process your information when necessary to save or protect an individual's vital interest, such as to prevent harm.</li>
-</ul>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="legalbases" style="font-size: 19px;">3. WHAT LEGAL BASES DO WE RELY ON TO PROCESS YOUR INFORMATION?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We only process your personal information when we believe it is necessary and we have a valid legal reason to do so under applicable law.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">The General Data Protection Regulation (GDPR) and UK GDPR require us to explain the valid legal bases we rely on. We may rely on:</span></div>
-<ul style="font-size: 15px; color: rgb(89, 89, 89); line-height: 1.8;">
-  <li><strong>Consent.</strong> We may process your information if you have given us permission for a specific purpose. You can withdraw your consent at any time.</li>
-  <li><strong>Performance of a Contract.</strong> We may process your personal information when necessary to fulfil our contractual obligations to you.</li>
-  <li><strong>Legal Obligations.</strong> We may process your information where necessary for compliance with our legal obligations.</li>
-  <li><strong>Vital Interests.</strong> We may process your information where necessary to protect your vital interests or those of a third party.</li>
-</ul>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="whoshare" style="font-size: 19px;">4. WHEN AND WITH WHOM DO WE SHARE YOUR PERSONAL INFORMATION?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We may share information in specific situations and with specific categories of third parties.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">The categories of third parties we may share personal information with include: AI Platforms, Affiliate Marketing Programs, Cloud Computing Services, Communication &amp; Collaboration Tools, Data Analytics Services, Data Storage Service Providers, Finance &amp; Accounting Tools, Government Entities, Payment Processors, Sales &amp; Marketing Tools, User Account Registration &amp; Authentication Services, Website Hosting Service Providers.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We may also need to share your personal information in the following situations:</span></div>
-<ul style="font-size: 15px; color: rgb(89, 89, 89); line-height: 1.8;">
-  <li><strong>Business Transfers.</strong> We may share or transfer your information in connection with any merger, sale of company assets, or acquisition.</li>
-  <li><strong>Business Partners.</strong> We may share your information with our business partners to offer you certain products, services, or promotions.</li>
-</ul>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="cookies" style="font-size: 19px;">5. DO WE USE COOKIES AND OTHER TRACKING TECHNOLOGIES?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We may use cookies and other tracking technologies to collect and store your information.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We may use cookies and similar tracking technologies to gather information when you interact with our Services. We also permit third parties and service providers to use online tracking technologies for analytics and advertising purposes.</span></div><div style="line-height: 1.5;"><br></div>
-<h3 style="font-size: 17px;">Google Analytics</h3>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We may share your information with Google Analytics to track and analyse the use of the Services, including Remarketing with Google Analytics, Google Display Network Impressions Reporting, and Google Analytics Demographics and Interests Reporting. To opt out, visit <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" style="color: rgb(0, 58, 250);">https://tools.google.com/dlpage/gaoptout</a>.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="ai" style="font-size: 19px;">6. DO WE OFFER ARTIFICIAL INTELLIGENCE-BASED PRODUCTS?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We offer products, features, or tools powered by artificial intelligence, machine learning, or similar technologies.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We provide AI Products through third-party service providers, including <strong>Anthropic</strong>. Your input, output, and personal information will be shared with and processed by these AI Service Providers. You must not use the AI Products in any way that violates the terms or policies of any AI Service Provider.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong>Our AI Products</strong> are designed for: AI bots, AI deployment, AI document generation, AI search.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="inforetain" style="font-size: 19px;">7. HOW LONG DO WE KEEP YOUR INFORMATION?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We keep your information for as long as necessary to fulfil the purposes outlined in this Privacy Notice unless otherwise required by law.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We will only keep your personal information for as long as necessary, unless a longer retention period is required by law. When we have no ongoing legitimate business need to process your personal information, we will either delete or anonymise it.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="infosafe" style="font-size: 19px;">8. HOW DO WE KEEP YOUR INFORMATION SAFE?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We aim to protect your personal information through a system of organisational and technical security measures.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We have implemented appropriate and reasonable technical and organisational security measures designed to protect the security of any personal information we process. However, no electronic transmission over the Internet can be guaranteed to be 100% secure. You should only access the Services within a secure environment.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="infominors" style="font-size: 19px;">9. DO WE COLLECT INFORMATION FROM MINORS?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> We do not knowingly collect data from or market to children under 18 years of age.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We do not knowingly collect, solicit data from, or market to children under 18 years of age. If you become aware of any data we may have collected from children under age 18, please contact us at <a href="mailto:Jack@paply.io" style="color: rgb(0, 58, 250);">Jack@paply.io</a>.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="privacyrights" style="font-size: 19px;">10. WHAT ARE YOUR PRIVACY RIGHTS?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> In some regions, such as the EEA, UK, and Switzerland, you have rights that allow you greater access to and control over your personal information.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">In some regions, you have certain rights under applicable data protection laws including: (i) request access and obtain a copy of your personal information, (ii) request rectification or erasure, (iii) restrict the processing of your personal information, (iv) data portability, and (v) not to be subject to automated decision-making.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">If you are located in the EEA or UK and you believe we are unlawfully processing your personal information, you have the right to complain to your <a href="https://ec.europa.eu/justice/data-protection/bodies/authorities/index_en.htm" target="_blank" style="color: rgb(0, 58, 250);">Member State data protection authority</a> or the <a href="https://ico.org.uk/make-a-complaint/data-protection-complaints/data-protection-complaints/" target="_blank" style="color: rgb(0, 58, 250);">UK data protection authority</a>.</span></div><div style="line-height: 1.5;"><br></div>
-<div id="withdrawconsent" style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong><u>Withdrawing your consent:</u></strong> You have the right to withdraw your consent at any time by contacting us at <a href="mailto:Hello@paply.com" style="color: rgb(0, 58, 250);">Hello@paply.com</a>.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><strong><u>Opting out of marketing and promotional communications:</u></strong> You can unsubscribe at any time by replying 'STOP' or 'UNSUBSCRIBE' to SMS messages, or by contacting us using the details below.</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">If you have questions or comments about your privacy rights, email us at <a href="mailto:Hello@paply.com" style="color: rgb(0, 58, 250);">Hello@paply.com</a>.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="DNT" style="font-size: 19px;">11. CONTROLS FOR DO-NOT-TRACK FEATURES</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">Most web browsers include a Do-Not-Track ('DNT') feature. At this stage, no uniform technology standard for recognising and implementing DNT signals has been finalised. As such, we do not currently respond to DNT browser signals. If a standard for online tracking is adopted that we must follow in the future, we will inform you about that practice in a revised version of this Privacy Notice.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="policyupdates" style="font-size: 19px;">12. DO WE MAKE UPDATES TO THIS NOTICE?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);"><em><strong>In Short:</strong> Yes, we will update this notice as necessary to stay compliant with relevant laws.</em></span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">We may update this Privacy Notice from time to time. The updated version will be indicated by an updated 'Revised' date at the top. We encourage you to review this Privacy Notice frequently.</span></div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="contact" style="font-size: 19px;">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">If you have questions or comments about this notice, you may contact our Data Protection Officer (DPO):</span></div><div style="line-height: 1.5;"><br></div>
-<div style="line-height: 1.5; font-size: 15px; color: rgb(89, 89, 89);">
-  <strong>Paply LTD</strong><br>
-  Data Protection Officer<br>
-  Email: <a href="mailto:Jack@paply.io" style="color: rgb(0, 58, 250);">Jack@paply.io</a><br>
-  Phone: 07798646349
-</div>
-
-<div style="line-height: 1.5;"><br></div>
-<h2 id="request" style="font-size: 19px;">14. HOW CAN YOU REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?</h2>
-<div style="line-height: 1.5;"><span style="font-size: 15px; color: rgb(89, 89, 89);">You have the right to request access to the personal information we collect from you, correct inaccuracies, or delete your personal information. To request to review, update, or delete your personal information, please fill out and submit a <a href="https://app.termly.io/dsar/795e90a9-33f9-4263-8eca-d1595e202b78" target="_blank" style="color: rgb(0, 58, 250);">data subject access request</a>.</span></div>
-
-<div style="line-height: 1.5;"><br></div><div style="line-height: 1.5; font-size: 13px; color: rgb(150, 150, 150);">This Privacy Policy was created using <a href="https://termly.io/products/privacy-policy-generator/" target="_blank" rel="noopener" style="color: rgb(0, 58, 250);">Termly's Privacy Policy Generator</a>.</div>`;
+<footer>
+  <div class="foot-logo"><div class="foot-icon">P.</div><span class="foot-name">Paply</span></div>
+  <div class="foot-links"><a href="/">Home</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/security">Security</a></div>
+  <div class="foot-copy">© 2026 Paply Ltd · Registered in England &amp; Wales</div>
+</footer>
+`;
 
 export default function PrivacyPage() {
   return (
-    <div style={{ backgroundColor: "#ffffff", minHeight: "100vh" }}>
-      {/* Nav */}
-      <nav style={{ borderBottom: "1px solid #e5e7eb", padding: "0 16px", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: "#ffffff", position: "sticky", top: 0, zIndex: 50 }}>
-        <Link href="/" style={{ fontWeight: "700", fontSize: "14px", color: "#111", textDecoration: "none", display: "flex", alignItems: "center", gap: "8px" }}>
-          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="#FF4D3D" />
-            <path d="M8 24V10h7c3.3 0 5.5 2 5.5 5s-2.2 5-5.5 5h-3v4H8zm4-8h2.8c1.3 0 2-.8 2-2s-.7-2-2-2H12v4z" fill="white" />
-            <circle cx="22" cy="22" r="3" fill="white" fillOpacity="0.5" />
-          </svg>
-          Paply
-        </Link>
-        <Link href="/" style={{ fontSize: "13px", color: "#6b7280", textDecoration: "none" }}>← Back to Paply</Link>
-      </nav>
-
-      {/* Content */}
-      <main style={{ maxWidth: "860px", margin: "0 auto", padding: "48px 24px 80px" }}>
-        <div
-          dangerouslySetInnerHTML={{ __html: POLICY_HTML }}
-          style={{ fontFamily: "Arial, sans-serif" }}
-        />
-      </main>
-
-      {/* Footer */}
-      <footer style={{ borderTop: "1px solid #e5e7eb", padding: "24px 16px", textAlign: "center", backgroundColor: "#f9fafb" }}>
-        <p style={{ fontSize: "13px", color: "#9ca3af" }}>© 2026 Paply Ltd · Registered in England &amp; Wales</p>
-      </footer>
+    <div className="legal-page">
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div dangerouslySetInnerHTML={{ __html: BODY_HTML }} />
     </div>
   );
 }

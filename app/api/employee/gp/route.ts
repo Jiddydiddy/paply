@@ -1,9 +1,23 @@
 import { Resend } from "resend";
 import { NextRequest } from "next/server";
 
+function escapeHtml(str: unknown): string {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { reason, urgency, consultType, timeSlot } = await request.json();
+
+    const safeReason = escapeHtml(reason);
+    const safeUrgency = escapeHtml(urgency);
+    const safeConsultType = escapeHtml(consultType);
+    const safeTimeSlot = timeSlot ? escapeHtml(timeSlot) : "Not specified";
 
     const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -35,19 +49,19 @@ export async function POST(request: NextRequest) {
       <div class="body">
         <div class="field">
           <label>Reason</label>
-          <p>${reason}</p>
+          <p>${safeReason}</p>
         </div>
         <div class="field">
           <label>Urgency</label>
-          <p>${urgency}</p>
+          <p>${safeUrgency}</p>
         </div>
         <div class="field">
           <label>Consultation type</label>
-          <p>${consultType}</p>
+          <p>${safeConsultType}</p>
         </div>
         <div class="field">
           <label>Preferred time slot</label>
-          <p>${timeSlot || "Not specified"}</p>
+          <p>${safeTimeSlot}</p>
         </div>
       </div>
       <div class="footer">

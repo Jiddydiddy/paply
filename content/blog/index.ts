@@ -14,7 +14,7 @@ export const posts: BlogPost[] = [
     title: "The Real Cost of an Employee in the UK: A Complete Breakdown",
     description:
       "Most founders are shocked when they calculate the true cost of an employee. Beyond salary, there's employer NI, pension, holiday pay, sick pay, and more. Here's the full picture.",
-    date: "2026-03-15",
+    date: "2026-04-07",
     readingTime: "7 min read",
     category: "Payroll",
     content: `
@@ -83,7 +83,7 @@ Try the [People Cost Calculator](/intelligence) to see your own figure in under 
     title: "Are You Paying Market Rate? A Guide to Salary Benchmarking for UK SMEs",
     description:
       "How do you know if your salaries are competitive? Most small businesses don't — until their best people leave. Here's how to benchmark properly.",
-    date: "2026-03-08",
+    date: "2026-03-18",
     readingTime: "6 min read",
     category: "HR",
     content: `
@@ -162,7 +162,7 @@ Best practice for UK SMEs is to:
     title: "How Salary Sacrifice Saves UK Employers (and Employees) Thousands in National Insurance",
     description:
       "Most UK small businesses are paying more employer NI than they have to. Salary sacrifice is HMRC-approved and could save a 20-person business £8,000+ a year.",
-    date: "2026-03-01",
+    date: "2026-02-28",
     readingTime: "8 min read",
     category: "Payroll",
     content: `
@@ -234,7 +234,7 @@ The [People Cost Calculator](/intelligence) will show you your number.
     title: "Employee Benefits for UK Small Businesses: What You Can Actually Afford (and What Matters)",
     description:
       "You don't need a Google-style benefits package to keep your team happy. Here's what actually moves the needle for UK SME employees, and how to offer it without a big budget.",
-    date: "2026-02-20",
+    date: "2026-02-10",
     readingTime: "5 min read",
     category: "HR",
     content: `
@@ -308,7 +308,7 @@ The approach that works for most SMEs:
     title: "HMRC Payroll Compliance for UK Small Businesses: The 2026 Checklist",
     description:
       "Getting payroll wrong doesn't just mean penalties — it means stressed employees, angry HMRC letters, and late nights fixing errors. Here's what you need to stay compliant in 2026.",
-    date: "2026-02-10",
+    date: "2026-01-22",
     readingTime: "9 min read",
     category: "Payroll",
     content: `

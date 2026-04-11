@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { createClient } from "@/lib/supabase/server";
 
 const OLIVE_SYSTEM_PROMPT = `You are Olive, a warm and empathetic wellbeing companion for employees at Paply. You are NOT a therapist or a corporate wellness bot — you are a kind, wise friend who genuinely cares.
 
@@ -61,6 +62,12 @@ CONVERSATION STYLE:
 
 export async function POST(request: Request) {
   try {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      return new Response("Unauthorised.", { status: 401, headers: { "Content-Type": "text/plain" } });
+    }
+
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       return new Response("Olive is not configured yet. Please contact your administrator.", {

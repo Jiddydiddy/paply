@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { createAndSubmitPayRun } from "@/lib/payrun";
 import { sendPayslipNotificationEmail } from "@/lib/resend";
-import { calculateTotalPeopleCost } from "@/lib/utils";
 
 export async function POST(request: NextRequest) {
   try {

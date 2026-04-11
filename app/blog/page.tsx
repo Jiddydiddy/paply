@@ -25,7 +25,7 @@ export default function BlogPage() {
       {/* Header */}
       <div className="border-b border-white/[0.06]" style={{ backgroundColor: "#111418" }}>
         <div className="max-w-5xl mx-auto px-4 py-16 sm:py-24">
-          <Link href="/" className="inline-flex items-center gap-2 text-cream/40 hover:text-cream/70 transition-colors text-sm mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 text-cream/60 hover:text-cream transition-colors text-sm font-medium mb-8">
             ← Back to Paply
           </Link>
           <div className="border-l-4 border-coral pl-5 mb-6">

@@ -1,11 +1,27 @@
 import { Resend } from "resend";
 import { NextRequest } from "next/server";
 
+function escapeHtml(str: unknown): string {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { date, time, note, name, email } = await request.json();
 
     const resend = new Resend(process.env.RESEND_API_KEY);
+
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeTime = escapeHtml(time);
+    const safeNote = note
+      ? escapeHtml(note).replace(/\n/g, "<br />")
+      : "<em style='color:#aaa'>No note provided</em>";
 
     const formattedDate = new Date(date).toLocaleDateString("en-GB", {
       weekday: "long",
@@ -19,7 +35,7 @@ export async function POST(request: NextRequest) {
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>New call booking from ${name}</title>
+    <title>New call booking from ${safeName}</title>
     <style>
       body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9f9f7; margin: 0; padding: 0; }
       .wrapper { max-width: 560px; margin: 40px auto; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e0; }
@@ -43,11 +59,11 @@ export async function POST(request: NextRequest) {
       <div class="body">
         <div class="field">
           <label>Name</label>
-          <p>${name}</p>
+          <p>${safeName}</p>
         </div>
         <div class="field">
           <label>Email</label>
-          <p>${email}</p>
+          <p>${safeEmail}</p>
         </div>
         <div class="field">
           <label>Date</label>
@@ -55,15 +71,15 @@ export async function POST(request: NextRequest) {
         </div>
         <div class="field">
           <label>Time</label>
-          <p>${time}</p>
+          <p>${safeTime}</p>
         </div>
         <div class="field">
           <label>What they want to discuss</label>
-          <div class="note-box">${note ? note.replace(/\n/g, "<br />") : "<em style='color:#aaa'>No note provided</em>"}</div>
+          <div class="note-box">${safeNote}</div>
         </div>
       </div>
       <div class="footer">
-        This booking request was submitted via the Paply app. Reply to this email to get in touch with ${name}.
+        This booking request was submitted via the Paply app. Reply to this email to get in touch with ${safeName}.
       </div>
     </div>
   </body>

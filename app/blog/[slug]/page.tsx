@@ -183,9 +183,15 @@ export default function BlogPostPage({ params }: Props) {
       {/* Header */}
       <div className="border-b border-white/[0.06]" style={{ backgroundColor: "#111418" }}>
         <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-cream/40 hover:text-cream/70 transition-colors text-sm mb-8">
-            <ArrowLeft size={14} /> Back to blog
-          </Link>
+          <div className="flex items-center gap-5 mb-8">
+            <Link href="/" className="inline-flex items-center gap-2 text-cream/60 hover:text-cream transition-colors text-sm font-medium">
+              ← Paply
+            </Link>
+            <span className="text-cream/20 text-sm">/</span>
+            <Link href="/blog" className="inline-flex items-center gap-1.5 text-cream/40 hover:text-cream/70 transition-colors text-sm">
+              <ArrowLeft size={13} /> Blog
+            </Link>
+          </div>
           <div className="flex items-center gap-3 mb-6">
             <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full border ${c.bg} ${c.text} ${c.border}`}>
               <Tag size={10} />{post.category}
