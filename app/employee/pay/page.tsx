@@ -68,7 +68,7 @@ export default async function PayPage() {
     );
   }
 
-  const [empRes, orgRes, pensionReqRes, ewaReqRes, notificationsRes] =
+  const [empRes, orgRes, ewaModuleRes, pensionReqRes, ewaReqRes, notificationsRes] =
     await Promise.all([
       service
         .from("employees")
@@ -82,6 +82,12 @@ export default async function PayPage() {
         .select("name, payday, ewa_enabled")
         .eq("id", orgId)
         .single(),
+      service
+        .from("organisation_modules")
+        .select("id, modules!inner(name)")
+        .eq("organisation_id", orgId)
+        .eq("modules.name", "Earned Wage Access")
+        .maybeSingle(),
       service
         .from("pension_requests")
         .select(
@@ -252,7 +258,9 @@ export default async function PayPage() {
     today_day: today,
     days_in_month: daysInMonth,
     next_pay_date: nextPayDate.toISOString().slice(0, 10),
-    ewa_enabled: org?.ewa_enabled ?? false,
+    // Show EWA button if the module is active for this org (authoritative
+    // gate) OR the legacy ewa_enabled boolean is set.
+    ewa_enabled: !!ewaModuleRes.data || (org?.ewa_enabled ?? false),
     pension_requests: pensionRequests,
     ewa_requests: ewaRequests,
     notifications,

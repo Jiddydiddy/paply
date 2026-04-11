@@ -604,14 +604,6 @@ export default function PayClient({ data }: Props) {
                 </span>
               </div>
             )}
-            {data.ewa_enabled && (
-              <button
-                onClick={() => setShowEWA(true)}
-                className="bg-green text-background font-semibold px-4 py-2 rounded-xl text-sm hover:opacity-90 transition-opacity"
-              >
-                Early wage access
-              </button>
-            )}
           </div>
         </div>
 
@@ -664,6 +656,31 @@ export default function PayClient({ data }: Props) {
             </div>
           </div>
         </div>
+
+        {/* Earned wage access — full-width card, impossible to miss */}
+        {data.ewa_enabled && (
+          <button
+            onClick={() => setShowEWA(true)}
+            className="w-full text-left bg-green-dim border border-green/30 rounded-2xl p-4 mb-4 hover:border-green/50 transition-colors"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-green font-bold uppercase tracking-widest mb-1">
+                  Earned wage access
+                </p>
+                <p className="font-display text-2xl font-bold text-cream">
+                  £{data.max_drawdown.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                <p className="text-xs text-cream-muted mt-0.5">
+                  Available to withdraw now · {data.today_day} of {data.days_in_month} days earned
+                </p>
+              </div>
+              <span className="flex-shrink-0 bg-green text-background font-semibold px-4 py-2 rounded-xl text-xs">
+                Request →
+              </span>
+            </div>
+          </button>
+        )}
 
         {/* My requests — always visible, not buried in a tab */}
         {allRequests.length > 0 && (
