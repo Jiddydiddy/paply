@@ -683,44 +683,44 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
 
         <div className="text-center mb-8">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: [0.21, 0.47, 0.32, 0.98] }}
-            className="font-display font-bold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(44px, 7vw, 88px)" }}>
+            className="font-display font-bold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(36px, 8vw, 88px)" }}>
             <span className="text-cream">Finally know what</span><br />
             <span className="text-cream">your people </span><span className="text-coral">cost.</span>
           </motion.h1>
         </div>
 
         <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.2 }}
-          className="text-center mx-auto mb-10 leading-relaxed"
-          style={{ maxWidth: 540, fontSize: 18, color: "rgba(244,243,239,0.55)", lineHeight: 1.75 }}>
+          className="text-center mx-auto mb-10 leading-relaxed px-4"
+          style={{ maxWidth: 540, fontSize: 16, color: "rgba(244,243,239,0.55)", lineHeight: 1.65 }}>
           See what your people actually cost, whether salaries are competitive, and what levers you can pull — all in one place.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8">
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-8 px-4 sm:px-0 max-w-md sm:max-w-none mx-auto">
           <button onClick={onCtaClick}
-            className="w-full sm:w-auto text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
+            className="w-full sm:w-auto min-h-[52px] text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
             style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.25)" }}>
             Get early access
           </button>
           <Link href="#features"
-            className="w-full sm:w-auto text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
+            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
             See how it works →
           </Link>
         </motion.div>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex items-center justify-center gap-4 mb-16 flex-wrap">
+          className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-16">
           {["HMRC compliant", "Flat fee pricing", "Cancel anytime"].map((badge, i) => (
             <span key={badge} className="flex items-center gap-3 text-xs text-cream/35">
-              {i > 0 && <span className="w-1 h-1 rounded-full bg-cream/20" />}
+              {i > 0 && <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-cream/20" />}
               <span className="flex items-center gap-1.5"><Check size={11} className="text-green" />{badge}</span>
             </span>
           ))}
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 48 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }} className="relative">
+        <motion.div initial={{ opacity: 0, y: 48 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }} className="relative w-[95%] sm:w-auto mx-auto">
           <div className="absolute inset-0 -z-10 rounded-3xl blur-3xl" style={{ background: "radial-gradient(ellipse 60% 40% at 50% 60%, rgba(255,77,61,0.12) 0%, transparent 70%)", transform: "translateY(10%) scale(1.1)" }} />
-          <div style={{ transform: "perspective(1200px) rotateX(4deg)", transformOrigin: "center top" }}>
+          <div className="md:[transform:perspective(1200px)_rotateX(4deg)] origin-top">
             <HeroDashboard />
           </div>
         </motion.div>
