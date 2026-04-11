@@ -61,13 +61,13 @@ export async function middleware(request: NextRequest) {
 
     if (user && (pathname === "/login" || pathname === "/signup")) {
       const role = user.app_metadata?.role;
-      const dest = role === "employee" ? "/portal" : "/dashboard";
+      const dest = role === "employee" ? "/employee" : "/choose";
       return NextResponse.redirect(new URL(dest, request.url));
     }
 
-    // Employees can only access /portal, not the admin app
-    if (user && user.app_metadata?.role === "employee" && !pathname.startsWith("/portal") && !pathname.startsWith("/api/")) {
-      return NextResponse.redirect(new URL("/portal", request.url));
+    // Employees can only access /employee, not the admin app
+    if (user && user.app_metadata?.role === "employee" && !pathname.startsWith("/employee") && !pathname.startsWith("/api/")) {
+      return NextResponse.redirect(new URL("/employee", request.url));
     }
 
     return supabaseResponse;

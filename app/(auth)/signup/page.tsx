@@ -46,7 +46,7 @@ function SignupInner() {
 
     if (plan === "enterprise") {
       window.location.href =
-        "mailto:sales@paply.co.uk?subject=Paply%20Enterprise%20enquiry";
+        "mailto:hello@paply.io?subject=Paply%20Enterprise%20enquiry";
       return;
     }
 

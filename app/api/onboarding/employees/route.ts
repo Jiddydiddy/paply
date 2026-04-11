@@ -3,6 +3,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { calculateTotalPeopleCost, isSalarySacrificeEligible } from "@/lib/utils";
 import { PLAN_SEAT_LIMITS } from "@/types";
 import type { PlanTier } from "@/types";
+import { inviteEmployee } from "@/lib/inviteEmployee";
 
 export async function POST(request: NextRequest) {
   try {
@@ -66,9 +67,10 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    const { error: insertError } = await service
+    const { data: inserted, error: insertError } = await service
       .from("employees")
-      .insert(records);
+      .insert(records)
+      .select("id");
 
     if (insertError) {
       return NextResponse.json(
@@ -76,6 +78,10 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    // Auto-invite every imported employee.
+    const insertedIds = inserted?.map((r) => r.id as string) ?? [];
+    await Promise.allSettled(insertedIds.map((id) => inviteEmployee(id)));
 
     // Calculate summary
     const totalAnnualCost = records.reduce(

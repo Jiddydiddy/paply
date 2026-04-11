@@ -75,10 +75,10 @@ export default function BookCallModal({ userEmail, userName, onClose }: Props) {
       if (res.ok) {
         setSent(true);
       } else {
-        setError("Booking failed. Please email hello@paply.co.uk directly.");
+        setError("Booking failed. Please email hello@paply.io directly.");
       }
     } catch {
-      setError("Booking failed. Please email hello@paply.co.uk directly.");
+      setError("Booking failed. Please email hello@paply.io directly.");
     } finally {
       setSending(false);
     }

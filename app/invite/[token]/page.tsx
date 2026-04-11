@@ -72,7 +72,7 @@ export default function InviteAcceptPage() {
     await supabase.auth.signInWithPassword({ email: data.email, password });
 
     setPhase("done");
-    setTimeout(() => { window.location.href = "/portal"; }, 500);
+    setTimeout(() => { window.location.href = "/employee"; }, 500);
   };
 
   return (

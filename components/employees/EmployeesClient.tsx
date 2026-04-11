@@ -28,6 +28,16 @@ interface EmployeeRow {
   job_title?: string | null;
   status?: string | null;
   invite_status?: "not_invited" | "invited" | "active";
+  invited_at?: string | null;
+  last_sign_in_at?: string | null;
+}
+
+type InviteState = "not_invited" | "invited" | "active";
+
+function computeInviteState(emp: EmployeeRow): InviteState {
+  if (emp.last_sign_in_at) return "active";
+  if (emp.invited_at) return "invited";
+  return "not_invited";
 }
 
 interface Props {
@@ -85,6 +95,7 @@ export default function EmployeesClient({
   const [localEmployees, setLocalEmployees] = useState<EmployeeRow[]>(employees);
   const [invitingId, setInvitingId] = useState<string | null>(null);
   const [inviteMessage, setInviteMessage] = useState<{ id: string; ok: boolean; text: string } | null>(null);
+  const [inviteLinkModal, setInviteLinkModal] = useState<{ email: string; url: string; emailSent: boolean } | null>(null);
 
   const handleAdded = () => {
     setShowAddModal(false);
@@ -108,9 +119,22 @@ export default function EmployeesClient({
       const data = await res.json();
       if (res.ok) {
         setLocalEmployees((prev) =>
-          prev.map((e) => e.id === emp.id ? { ...e, invite_status: "invited" } : e)
+          prev.map((e) =>
+            e.id === emp.id
+              ? { ...e, invite_status: "invited", invited_at: new Date().toISOString() }
+              : e
+          )
         );
-        setInviteMessage({ id: emp.id, ok: true, text: `Invite sent to ${emp.email}` });
+        setInviteMessage({
+          id: emp.id,
+          ok: true,
+          text: data.emailSent
+            ? `Invite emailed to ${emp.email}`
+            : `Invite link created — email delivery not configured, copy the link to share manually.`,
+        });
+        if (data.inviteUrl) {
+          setInviteLinkModal({ email: emp.email, url: data.inviteUrl, emailSent: !!data.emailSent });
+        }
       } else {
         setInviteMessage({ id: emp.id, ok: false, text: data.error ?? "Failed to send invite." });
       }
@@ -293,16 +317,16 @@ export default function EmployeesClient({
                         <StatusBadge status={emp.status} />
                       </td>
                       <td className="px-5 py-4">
-                        <InviteBadge status={emp.invite_status} />
+                        <InviteBadge status={computeInviteState(emp)} />
                       </td>
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {/* Invite / Resend button */}
-                          {isActive && emp.invite_status !== "active" && (
+                          {isActive && computeInviteState(emp) !== "active" && (
                             <button
                               onClick={() => sendInvite(emp)}
                               disabled={isSending}
-                              title={emp.invite_status === "invited" ? "Resend invite" : "Send portal invite"}
+                              title={computeInviteState(emp) === "invited" ? "Resend invite" : "Send portal invite"}
                               className="inline-flex items-center gap-1 text-xs text-cream-muted hover:text-coral transition-colors disabled:opacity-40"
                             >
                               {isSending ? (
@@ -310,7 +334,7 @@ export default function EmployeesClient({
                               ) : (
                                 <Mail className="w-3.5 h-3.5" />
                               )}
-                              {emp.invite_status === "invited" ? "Resend" : "Invite"}
+                              {computeInviteState(emp) === "invited" ? "Resend invite" : "Invite"}
                             </button>
                           )}
                           {/* Deactivate */}
@@ -365,6 +389,45 @@ export default function EmployeesClient({
           onClose={() => setDeactivatingEmployee(null)}
           onDeactivated={handleDeactivated}
         />
+      )}
+
+      {inviteLinkModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-lg bg-surface rounded-2xl border border-surface-border shadow-2xl p-6">
+            <button
+              onClick={() => setInviteLinkModal(null)}
+              className="absolute top-4 right-4 text-cream-muted hover:text-cream text-xl leading-none"
+              aria-label="Close"
+            >
+              ×
+            </button>
+            <h3 className="text-cream font-bold text-lg mb-1">Invite link ready</h3>
+            <p className="text-xs text-cream-muted mb-4">
+              {inviteLinkModal.emailSent
+                ? `We emailed a copy to ${inviteLinkModal.email}. You can also share this link directly.`
+                : `Email delivery isn't configured yet — copy this link and send it to ${inviteLinkModal.email} yourself. It expires in 7 days.`}
+            </p>
+            <div className="flex items-stretch gap-2 mb-4">
+              <input
+                readOnly
+                value={inviteLinkModal.url}
+                className="flex-1 bg-background border border-surface-border rounded-lg px-3 py-2 text-xs text-cream font-mono truncate"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(inviteLinkModal.url);
+                }}
+                className="bg-coral text-white px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
+              >
+                Copy
+              </button>
+            </div>
+            <p className="text-[11px] text-cream-muted/70">
+              The employee will use this link to set a password and access their portal.
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );

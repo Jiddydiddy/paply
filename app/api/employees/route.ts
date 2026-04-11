@@ -3,6 +3,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { PLAN_SEAT_LIMITS } from "@/types";
 import type { PlanTier } from "@/types";
 import { isSalarySacrificeEligible } from "@/lib/utils";
+import { inviteEmployee } from "@/lib/inviteEmployee";
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,7 +69,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, ids: inserted?.map((r) => r.id) ?? [] });
+    const insertedIds = inserted?.map((r) => r.id as string) ?? [];
+
+    // Auto-invite every newly-inserted employee. Non-blocking in spirit — we
+    // await so the response reflects real status, but individual failures
+    // don't abort the whole batch.
+    const inviteResults = await Promise.allSettled(
+      insertedIds.map((id) => inviteEmployee(id))
+    );
+    const invitesSent = inviteResults.filter(
+      (r) => r.status === "fulfilled" && r.value.ok && r.value.emailSent
+    ).length;
+
+    return NextResponse.json({
+      success: true,
+      ids: insertedIds,
+      invitesSent,
+      invitesAttempted: insertedIds.length,
+    });
   } catch (err) {
     console.error("Employee create error:", err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });

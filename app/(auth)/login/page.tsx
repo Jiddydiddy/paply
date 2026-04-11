@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/portal";
+  const redirect = searchParams.get("redirect") ?? "/choose";
 
   const [loading, setLoading] = useState(false);
   const [magicLoading, setMagicLoading] = useState(false);

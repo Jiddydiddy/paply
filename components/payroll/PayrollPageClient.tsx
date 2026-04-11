@@ -710,7 +710,7 @@ export default function PayrollPageClient({ employees, snapshots, orgName }: Pro
         <p className="mt-4 text-xs text-cream-muted flex items-center gap-1">
           Connect your CRM to automate commission imports — coming soon.{" "}
           <a
-            href="mailto:hello@paply.co.uk"
+            href="mailto:hello@paply.io"
             className="text-coral hover:opacity-80 transition-opacity"
           >
             Contact us

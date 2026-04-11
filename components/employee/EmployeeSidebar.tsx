@@ -225,7 +225,7 @@ export default function EmployeeSidebar({ userName, userEmail }: Props) {
               exit={{ opacity: 0, height: 0 }}
             >
               <Link
-                href="/portal"
+                href="/employee"
                 className="flex items-center gap-2.5 px-2 py-2 rounded-lg text-xs text-cream-muted hover:text-cream hover:bg-surface-hover transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5 flex-shrink-0" />

@@ -67,7 +67,7 @@ export default async function TimePage() {
           </p>
         </div>
         <a
-          href="mailto:hello@paply.co.uk?subject=Time%20Management%20Early%20Access"
+          href="mailto:hello@paply.io?subject=Time%20Management%20Early%20Access"
           className="inline-flex items-center gap-2 bg-coral text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
         >
           Request early access
