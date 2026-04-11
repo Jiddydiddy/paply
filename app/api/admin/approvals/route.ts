@@ -50,15 +50,21 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Request not found." }, { status: 404 });
       }
 
+      const override = !!body.override;
       const result = await approvePensionRequest(
         id,
         user.id,
         approvalType,
         effectiveDate,
-        service
+        service,
+        { override }
       );
       if (!result.success) {
-        return NextResponse.json({ error: result.error }, { status: 500 });
+        const status = result.code === "below_nmw" ? 422 : 500;
+        return NextResponse.json(
+          { error: result.error, code: result.code, nmw: result.nmw },
+          { status }
+        );
       }
       return NextResponse.json({ success: true });
     }
@@ -74,9 +80,14 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Request not found." }, { status: 404 });
       }
 
-      const result = await approveEWARequest(id, user.id, service);
+      const override = !!body.override;
+      const result = await approveEWARequest(id, user.id, service, { override });
       if (!result.success) {
-        return NextResponse.json({ error: result.error }, { status: 500 });
+        const status = result.code === "below_nmw" ? 422 : 500;
+        return NextResponse.json(
+          { error: result.error, code: result.code, nmw: result.nmw },
+          { status }
+        );
       }
       return NextResponse.json({ success: true });
     }

@@ -6,6 +6,12 @@ import {
   sendEWAApprovalEmail,
 } from "@/lib/resend";
 import { generatePensionProviderReport } from "@/lib/pensionProviderReport";
+import {
+  checkPensionSalarySacrifice,
+  checkEwaDeduction,
+  type NmwCheckResult,
+  type EmployeeWageContext,
+} from "@/lib/minimumWage";
 
 export type PensionApprovalType = "salary_sacrifice" | "standard";
 
@@ -15,6 +21,12 @@ interface ApprovalResult {
 interface ApprovalError {
   success: false;
   error: string;
+  code?: "below_nmw";
+  nmw?: NmwCheckResult;
+}
+
+interface PensionApprovalOptions {
+  override?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -26,13 +38,14 @@ export async function approvePensionRequest(
   approvedBy: string,
   approvalType: PensionApprovalType,
   effectiveDate: Date,
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
+  options: PensionApprovalOptions = {}
 ): Promise<ApprovalResult | ApprovalError> {
   // 1. Fetch the pension request with joined employee + org
   const { data: request, error: fetchErr } = await supabase
     .from("pension_requests")
     .select(
-      "*, employees(id, first_name, last_name, email, auth_user_id, employer_pension_pct), organisations(id, name, pension_provider)"
+      "*, employees(id, first_name, last_name, email, auth_user_id, employer_pension_pct, gross_salary, hours_per_week, date_of_birth, is_apprentice), organisations(id, name, pension_provider)"
     )
     .eq("id", requestId)
     .single();
@@ -45,6 +58,41 @@ export async function approvePensionRequest(
   }
 
   const useSS = approvalType === "salary_sacrifice";
+
+  // NMW check — salary sacrifice at the requested % must not take notional
+  // pay below the applicable minimum wage. Admin can override with explicit
+  // acknowledgement.
+  if (useSS && !options.override) {
+    const emp = request.employees as
+      | {
+          gross_salary: number;
+          hours_per_week: number | null;
+          date_of_birth: string | null;
+          is_apprentice: boolean | null;
+        }
+      | null;
+
+    if (emp) {
+      const ctx: EmployeeWageContext = {
+        gross_annual: Number(emp.gross_salary ?? 0),
+        hours_per_week: Number(emp.hours_per_week ?? 37.5),
+        date_of_birth: emp.date_of_birth ?? null,
+        is_apprentice: !!emp.is_apprentice,
+      };
+      const check = checkPensionSalarySacrifice(
+        ctx,
+        Number(request.requested_employee_pct)
+      );
+      if (!check.compliant) {
+        return {
+          success: false,
+          error: check.message,
+          code: "below_nmw",
+          nmw: check,
+        };
+      }
+    }
+  }
   const newStatus = useSS ? "approved_ss" : "approved_no_ss";
   const effectiveIso = toIsoDate(effectiveDate);
   const niSaving = useSS
@@ -149,12 +197,13 @@ export async function approvePensionRequest(
 export async function approveEWARequest(
   requestId: string,
   approvedBy: string,
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
+  options: PensionApprovalOptions = {}
 ): Promise<ApprovalResult | ApprovalError> {
   const { data: request, error: fetchErr } = await supabase
     .from("ewa_requests")
     .select(
-      "*, employees(id, first_name, last_name, email, auth_user_id), organisations(id, name, payday)"
+      "*, employees(id, first_name, last_name, email, auth_user_id, gross_salary, hours_per_week, date_of_birth, is_apprentice), organisations(id, name, payday)"
     )
     .eq("id", requestId)
     .single();
@@ -164,6 +213,40 @@ export async function approveEWARequest(
   }
   if (request.status !== "pending") {
     return { success: false, error: `Request already ${request.status}.` };
+  }
+
+  // NMW take-home warning — strictly speaking EWA is an advance and doesn't
+  // breach NMW, but we refuse to approve a withdrawal that would push the
+  // period's effective take-home below the floor unless the admin overrides.
+  if (!options.override) {
+    const emp = request.employees as
+      | {
+          gross_salary: number;
+          hours_per_week: number | null;
+          date_of_birth: string | null;
+          is_apprentice: boolean | null;
+        }
+      | null;
+    if (emp) {
+      const ctx: EmployeeWageContext = {
+        gross_annual: Number(emp.gross_salary ?? 0),
+        hours_per_week: Number(emp.hours_per_week ?? 37.5),
+        date_of_birth: emp.date_of_birth ?? null,
+        is_apprentice: !!emp.is_apprentice,
+      };
+      const totalDeduction =
+        Number(request.amount_requested ?? 0) +
+        Number(request.transaction_fee ?? 0);
+      const check = checkEwaDeduction(ctx, totalDeduction);
+      if (!check.compliant) {
+        return {
+          success: false,
+          error: check.message,
+          code: "below_nmw",
+          nmw: check,
+        };
+      }
+    }
   }
 
   const org = request.organisations as { payday: number | null; name: string } | null;

@@ -5,6 +5,12 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency } from "@/lib/utils";
 
+interface NmwWarning {
+  message: string;
+  applicable_rate: number;
+  effective_hourly: number;
+}
+
 interface PensionRequest {
   id: string;
   employee: { id: string; name: string; email: string; gross_salary: number } | null;
@@ -13,6 +19,7 @@ interface PensionRequest {
   ni_saving_if_ss: number;
   notes: string | null;
   created_at: string;
+  nmwWarning: NmwWarning | null;
 }
 
 interface EWARequest {
@@ -22,6 +29,7 @@ interface EWARequest {
   fee: number;
   notes: string | null;
   created_at: string;
+  nmwWarning: NmwWarning | null;
 }
 
 interface Props {
@@ -40,6 +48,11 @@ export default function ApprovalsClient({
   );
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+
+  function toggleOverride(id: string) {
+    setOverrides((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   async function approvePension(
     id: string,
@@ -56,6 +69,7 @@ export default function ApprovalsClient({
           id,
           approvalType,
           effectiveDate: new Date().toISOString().slice(0, 10),
+          override: !!overrides[id],
         }),
       });
       const data = await res.json();
@@ -78,7 +92,11 @@ export default function ApprovalsClient({
       const res = await fetch("/api/admin/approvals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "ewa", id }),
+        body: JSON.stringify({
+          type: "ewa",
+          id,
+          override: !!overrides[id],
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -152,7 +170,7 @@ export default function ApprovalsClient({
           ) : (
             pensionRequests.map((req) => (
               <Card key={req.id}>
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-cream">
                       {req.employee?.name ?? "Unknown employee"}
@@ -176,12 +194,20 @@ export default function ApprovalsClient({
                     {req.notes && (
                       <p className="text-xs text-cream-muted mt-2 italic">&ldquo;{req.notes}&rdquo;</p>
                     )}
+                    {req.nmwWarning && (
+                      <NmwWarningBox
+                        warning={req.nmwWarning}
+                        overridden={!!overrides[req.id]}
+                        onToggle={() => toggleOverride(req.id)}
+                        label="Approving this as salary sacrifice would breach the NMW floor."
+                      />
+                    )}
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0">
                     <button
                       onClick={() => approvePension(req.id, "salary_sacrifice")}
-                      disabled={busy === req.id}
-                      className="bg-coral text-white px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+                      disabled={busy === req.id || (req.nmwWarning !== null && !overrides[req.id])}
+                      className="bg-coral text-white px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {busy === req.id ? "…" : "Approve with SS"}
                     </button>
@@ -211,7 +237,7 @@ export default function ApprovalsClient({
           ) : (
             ewaRequests.map((req) => (
               <Card key={req.id}>
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-cream">
                       {req.employee?.name ?? "Unknown employee"}
@@ -237,12 +263,20 @@ export default function ApprovalsClient({
                         </span>
                       </div>
                     </div>
+                    {req.nmwWarning && (
+                      <NmwWarningBox
+                        warning={req.nmwWarning}
+                        overridden={!!overrides[req.id]}
+                        onToggle={() => toggleOverride(req.id)}
+                        label="This deduction would push take-home below the NMW floor for the pay period."
+                      />
+                    )}
                   </div>
                   <div className="flex gap-2 flex-shrink-0">
                     <button
                       onClick={() => approveEWA(req.id)}
-                      disabled={busy === req.id}
-                      className="bg-green text-background px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+                      disabled={busy === req.id || (req.nmwWarning !== null && !overrides[req.id])}
+                      className="bg-green text-background px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {busy === req.id ? "…" : "Approve"}
                     </button>
@@ -253,6 +287,46 @@ export default function ApprovalsClient({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function NmwWarningBox({
+  warning,
+  overridden,
+  onToggle,
+  label,
+}: {
+  warning: NmwWarning;
+  overridden: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
+  return (
+    <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/5 p-3 space-y-2">
+      <div className="flex items-start gap-2">
+        <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 flex-shrink-0 text-red-400 mt-0.5">
+          <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+        </svg>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold text-red-400">Minimum wage check failed</p>
+          <p className="text-xs text-cream/70 mt-0.5">{label}</p>
+          <p className="text-xs text-cream-muted mt-2 font-mono">
+            Effective £{warning.effective_hourly.toFixed(2)}/hr vs £{warning.applicable_rate.toFixed(2)}/hr floor
+          </p>
+        </div>
+      </div>
+      <label className="flex items-center gap-2 cursor-pointer pt-1 border-t border-red-500/20">
+        <input
+          type="checkbox"
+          checked={overridden}
+          onChange={onToggle}
+          className="accent-red-500"
+        />
+        <span className="text-xs text-cream-muted">
+          I acknowledge this may breach NMW and am approving anyway (employer liability).
+        </span>
+      </label>
     </div>
   );
 }
