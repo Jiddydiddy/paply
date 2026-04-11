@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Gift,
   Umbrella,
-  Star,
   ArrowRight,
   Share2,
   Play,
@@ -32,6 +31,13 @@ interface Props {
   brandColour: string | null;
   logoUrl: string | null;
   companyUpdates: CompanyUpdate[];
+  pay: {
+    next_pay_date: string; // ISO
+    monthly_gross: number;
+    financial_health_score: number | null;
+    pending_requests_count: number;
+    unread_notifications_count: number;
+  };
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -256,17 +262,21 @@ export default function HomeClient({
   brandColour,
   logoUrl,
   companyUpdates,
+  pay,
 }: Props) {
   const greeting = getGreeting();
   const firstName = getFirstName(userName);
   const accent = brandColour ?? "#FF4D3D";
   const feedUpdates = companyUpdates.length > 0 ? companyUpdates : MOCK_UPDATES;
 
-  const nextPayDate = "25th April";
-  const payout = "£3,450.00";
-  const reward = "£45.00";
-  const daysOff = 12;
-  const points = 2340;
+  const nextPayDate = new Date(pay.next_pay_date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+  });
+  const payout = `£${pay.monthly_gross.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const healthScore = pay.financial_health_score ?? 0;
+  const pendingCount = pay.pending_requests_count;
+  const unreadCount = pay.unread_notifications_count;
 
   return (
     <motion.div
@@ -280,9 +290,11 @@ export default function HomeClient({
         <span className="font-display font-bold text-xl text-cream">{displayName}</span>
         <div className="relative">
           <Bell size={22} strokeWidth={1.75} className="text-cream-muted" />
-          <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white" style={{ backgroundColor: accent }}>
-            3
-          </span>
+          {unreadCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-bold text-white" style={{ backgroundColor: accent }}>
+              {unreadCount}
+            </span>
+          )}
         </div>
       </div>
 
@@ -320,42 +332,37 @@ export default function HomeClient({
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-1 gap-3 mb-4 md:mb-0">
-          <div className="bg-surface rounded-2xl border border-white/5 p-4">
+          <Link
+            href="/employee/pay"
+            className="bg-surface rounded-2xl border border-white/5 p-4 hover:border-coral/30 transition-colors"
+          >
             <div className="w-9 h-9 rounded-full bg-green/10 flex items-center justify-center mb-3">
               <Gift size={18} className="text-green" strokeWidth={1.75} />
             </div>
-            <p className="text-xs text-cream-muted mb-1">Monthly Reward</p>
-            <p className="font-display text-xl font-bold text-green">{reward}</p>
-          </div>
-          <div className="bg-surface rounded-2xl border border-white/5 p-4">
+            <p className="text-xs text-cream-muted mb-1">Financial health</p>
+            <p className="font-display text-xl font-bold text-green">
+              {healthScore}
+              <span className="text-sm text-cream-muted font-normal">/80</span>
+            </p>
+          </Link>
+          <Link
+            href="/employee/pay"
+            className="bg-surface rounded-2xl border border-white/5 p-4 hover:border-coral/30 transition-colors"
+          >
             <div className="w-9 h-9 rounded-full bg-coral-dim flex items-center justify-center mb-3">
               <Umbrella size={18} className="text-coral" strokeWidth={1.75} />
             </div>
-            <p className="text-xs text-cream-muted mb-1">Time Off</p>
+            <p className="text-xs text-cream-muted mb-1">Pending requests</p>
             <p className="font-display text-xl font-bold text-cream">
-              {daysOff}
-              <span className="text-sm text-cream-muted font-normal"> days left</span>
+              {pendingCount}
+              <span className="text-sm text-cream-muted font-normal">
+                {" "}
+                {pendingCount === 1 ? "request" : "requests"}
+              </span>
             </p>
-          </div>
+          </Link>
         </div>
       </div>
-
-      {/* Recognition points */}
-      <Link
-        href="/employee/rewards"
-        className="flex items-center gap-3 bg-surface rounded-2xl border border-white/5 p-4 mb-4"
-      >
-        <div className="w-10 h-10 rounded-full bg-amber-400/10 flex items-center justify-center flex-shrink-0">
-          <Star size={18} className="text-amber-400 fill-amber-400" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs text-cream-muted uppercase tracking-widest leading-none mb-1">
-            Recognition Points Earned
-          </p>
-          <p className="font-display text-lg font-bold text-cream">{points.toLocaleString()} pts</p>
-        </div>
-        <ArrowRight size={18} className="text-cream-muted flex-shrink-0" strokeWidth={1.75} />
-      </Link>
 
       {/* Quick actions */}
       <div className="overflow-x-auto flex gap-2 pb-1 mb-6 -mx-4 px-4">

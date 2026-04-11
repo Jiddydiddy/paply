@@ -1,33 +1,71 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { motion } from "framer-motion";
-import { Download, FileText, X, ExternalLink } from "lucide-react";
+import { Download, FileText, X, ExternalLink, Bell } from "lucide-react";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Exported types ───────────────────────────────────────────────────────────
+
+export interface PayClientRequest {
+  id: string;
+  type: "pension" | "ewa";
+  status: string;
+  primary_amount: string;
+  secondary: string;
+  created_at: string;
+  effective_date: string | null;
+}
+
+export interface PayClientNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string | null;
+  url: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface PayClientData {
+  first_name: string;
+  gross_annual: number;
+  monthly_gross: number;
+  employee_pension_pct: number;
+  employer_pension_pct: number;
+  salary_sacrifice_enabled: boolean;
+  financial_health_score: number;
+  score_breakdown: {
+    pension: number;
+    salary_sacrifice: number;
+    ewa: number;
+    ewa_count_90d: number;
+  };
+  max_drawdown: number;
+  earned_so_far: number;
+  today_day: number;
+  days_in_month: number;
+  next_pay_date: string;
+  ewa_enabled: boolean;
+  pension_requests: PayClientRequest[];
+  ewa_requests: PayClientRequest[];
+  notifications: PayClientNotification[];
+}
 
 interface Props {
-  ewaEnabled: boolean;
+  data: PayClientData;
 }
 
 type Tab = "payslips" | "tax" | "financial-health";
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
+// ─── React context so subcomponents can read the data without prop drilling ─
 
-const grossAnnual = 41400;
-const currentMonth = "April 2025";
-const currentGross = 3450;
-const DAYS_IN_MONTH = 30;
-const TODAY_DAY = new Date().getDate();
-const EARNED_FRACTION = Math.min(TODAY_DAY / DAYS_IN_MONTH, 1);
-const EARNED_SO_FAR = (grossAnnual / 12) * EARNED_FRACTION;
-const MAX_DRAWDOWN = EARNED_SO_FAR * 0.5;
+const PayDataCtx = createContext<PayClientData | null>(null);
 
-const recentPayslips = [
-  { month: "March 2025", gross: "£3,450.00" },
-  { month: "February 2025", gross: "£3,450.00" },
-  { month: "January 2025", gross: "£3,450.00" },
-];
+function useData(): PayClientData {
+  const ctx = useContext(PayDataCtx);
+  if (!ctx) throw new Error("PayClient subcomponents must be wrapped in PayDataCtx.Provider");
+  return ctx;
+}
 
 // ─── Financial health score helpers ──────────────────────────────────────────
 
@@ -38,30 +76,45 @@ interface ScoreFactor {
   explanation: string;
 }
 
-// Mock: pension contributing 5%, no salary sacrifice, no EWA usage
-const SCORE_FACTORS: ScoreFactor[] = [
-  {
-    label: "Pension contributions",
-    score: 30,
-    max: 40,
-    explanation: "You're contributing 5% to your pension — good start. Consider increasing to 8%+ as your salary grows.",
-  },
-  {
-    label: "Salary sacrifice participation",
-    score: 10,
-    max: 35,
-    explanation: "You're not using salary sacrifice schemes (e.g. cycle-to-work or EV). These can meaningfully reduce your tax bill.",
-  },
-  {
-    label: "EWA usage",
-    score: 25,
-    max: 25,
-    explanation: "Great — you haven't needed to draw wages early this month. This suggests you have a healthy financial buffer.",
-  },
-];
+function buildScoreFactors(data: PayClientData): ScoreFactor[] {
+  const pct = data.employee_pension_pct;
+  const ssOn = data.salary_sacrifice_enabled;
+  const ewaCount = data.score_breakdown.ewa_count_90d;
+  return [
+    {
+      label: "Pension contributions",
+      score: data.score_breakdown.pension,
+      max: 30,
+      explanation:
+        pct >= 8
+          ? `You're contributing ${pct}% to your pension — excellent.`
+          : pct > 0
+          ? `You're contributing ${pct}% to your pension. Increasing to 8%+ unlocks the full score.`
+          : "You're not currently contributing to a pension. Even 5% meaningfully improves your retirement outlook.",
+    },
+    {
+      label: "Salary sacrifice participation",
+      score: data.score_breakdown.salary_sacrifice,
+      max: 20,
+      explanation: ssOn
+        ? "You're using salary sacrifice — this reduces your NI and income tax bill."
+        : "You're not using salary sacrifice. Ask your HR admin if it's available — it can meaningfully reduce your tax bill.",
+    },
+    {
+      label: "EWA usage",
+      score: data.score_breakdown.ewa,
+      max: 30,
+      explanation:
+        ewaCount === 0
+          ? "Great — you haven't needed to draw wages early this quarter. Suggests a healthy buffer."
+          : ewaCount <= 2
+          ? `You've drawn early wages ${ewaCount} time${ewaCount === 1 ? "" : "s"} in the last 90 days. Try to keep it occasional.`
+          : `You've drawn early wages ${ewaCount} times in the last 90 days. Olive has free resources if you'd like to talk it through.`,
+    },
+  ];
+}
 
-const TOTAL_SCORE = SCORE_FACTORS.reduce((s, f) => s + f.score, 0);
-const MAX_SCORE = SCORE_FACTORS.reduce((s, f) => s + f.max, 0);
+const MAX_SCORE = 80;
 
 // ─── ScoreGauge ───────────────────────────────────────────────────────────────
 
@@ -253,6 +306,13 @@ function PensionRequestModal({ onClose }: { onClose: () => void }) {
 // ─── EWA modal ────────────────────────────────────────────────────────────────
 
 function EWAModal({ onClose }: { onClose: () => void }) {
+  const data = useData();
+  const maxDrawdown = data.max_drawdown;
+  const earnedSoFar = data.earned_so_far;
+  const today = data.today_day;
+  const daysInMonth = data.days_in_month;
+  const earnedFraction = Math.min(today / daysInMonth, 1);
+
   const [amount, setAmount] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -260,7 +320,7 @@ function EWAModal({ onClose }: { onClose: () => void }) {
 
   async function handleRequest() {
     const num = Number(amount);
-    if (!num || num <= 0 || num > MAX_DRAWDOWN) return;
+    if (!num || num <= 0 || num > maxDrawdown) return;
     setSubmitting(true);
     setError("");
     try {
@@ -306,14 +366,14 @@ function EWAModal({ onClose }: { onClose: () => void }) {
           <div className="p-5 space-y-4">
             <div>
               <p className="text-xs text-cream-muted uppercase tracking-wider mb-1">Available to withdraw</p>
-              <p className="text-3xl font-bold text-green">£{MAX_DRAWDOWN.toFixed(2)}</p>
+              <p className="text-3xl font-bold text-green">£{maxDrawdown.toFixed(2)}</p>
               <p className="text-xs text-cream-muted mt-1">
-                50% of £{EARNED_SO_FAR.toFixed(2)} earned so far ({TODAY_DAY} of {DAYS_IN_MONTH} days)
+                50% of £{earnedSoFar.toFixed(2)} earned so far ({today} of {daysInMonth} days)
               </p>
             </div>
 
             <div className="h-1.5 bg-surface-hover rounded-full overflow-hidden">
-              <div className="h-full bg-green rounded-full" style={{ width: `${EARNED_FRACTION * 100}%` }} />
+              <div className="h-full bg-green rounded-full" style={{ width: `${earnedFraction * 100}%` }} />
             </div>
 
             <div>
@@ -324,7 +384,7 @@ function EWAModal({ onClose }: { onClose: () => void }) {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  max={MAX_DRAWDOWN}
+                  max={maxDrawdown}
                   placeholder="0.00"
                   className="w-full bg-surface border border-surface-border rounded-lg pl-7 pr-3 py-2.5 text-cream text-sm outline-none focus:border-green/40"
                 />
@@ -343,7 +403,7 @@ function EWAModal({ onClose }: { onClose: () => void }) {
 
             <button
               onClick={handleRequest}
-              disabled={submitting || !amount || Number(amount) <= 0 || Number(amount) > MAX_DRAWDOWN}
+              disabled={submitting || !amount || Number(amount) <= 0 || Number(amount) > maxDrawdown}
               className="w-full bg-green text-background font-semibold rounded-lg py-2.5 text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
             >
               {submitting ? "Submitting…" : "Request withdrawal"}
@@ -379,6 +439,9 @@ const FREE_RESOURCES = [
 ];
 
 function FinancialHealthTab() {
+  const data = useData();
+  const factors = buildScoreFactors(data);
+  const totalScore = data.financial_health_score;
   const [showIFA, setShowIFA] = useState(false);
   const [showPension, setShowPension] = useState(false);
   return (
@@ -387,11 +450,32 @@ function FinancialHealthTab() {
       <div className="bg-[#13171D] rounded-2xl border border-white/8 p-5 text-center">
         <p className="text-xs text-cream-muted uppercase tracking-widest mb-3">Financial Health Score</p>
         <div className="flex justify-center">
-          <ScoreGauge score={TOTAL_SCORE} max={MAX_SCORE} />
+          <ScoreGauge score={totalScore} max={MAX_SCORE} />
         </div>
         <p className="text-xs text-cream-muted mt-2">
-          {TOTAL_SCORE >= 60 ? "Good — keep it up!" : TOTAL_SCORE >= 40 ? "There's room to improve" : "Some areas need attention"}
+          {totalScore >= 60 ? "Good — keep it up!" : totalScore >= 40 ? "There's room to improve" : "Some areas need attention"}
         </p>
+      </div>
+
+      {/* Current pension snapshot */}
+      <div className="bg-surface rounded-2xl border border-white/5 p-5">
+        <p className="text-xs text-cream-muted uppercase tracking-widest mb-3">Your pension right now</p>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">You</p>
+            <p className="font-display text-xl font-bold text-cream">{data.employee_pension_pct}%</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Employer</p>
+            <p className="font-display text-xl font-bold text-cream">{data.employer_pension_pct}%</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Sal sac</p>
+            <p className="font-display text-xl font-bold text-cream">
+              {data.salary_sacrifice_enabled ? "Yes" : "No"}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Pension change CTA */}
@@ -413,7 +497,7 @@ function FinancialHealthTab() {
       {/* Score breakdown */}
       <div className="space-y-3">
         <p className="text-xs font-medium text-cream-muted uppercase tracking-wider">Score breakdown</p>
-        {SCORE_FACTORS.map((factor) => (
+        {factors.map((factor) => (
           <div key={factor.label} className="bg-surface rounded-2xl border border-white/5 p-4">
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-semibold text-cream">{factor.label}</p>
@@ -469,8 +553,8 @@ function FinancialHealthTab() {
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function PayClient({ ewaEnabled }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>("payslips");
+export default function PayClient({ data }: Props) {
+  const [activeTab, setActiveTab] = useState<Tab>("financial-health");
   const [showEWA, setShowEWA] = useState(false);
 
   const tabs: { key: Tab; label: string }[] = [
@@ -479,135 +563,231 @@ export default function PayClient({ ewaEnabled }: Props) {
     { key: "financial-health", label: "Financial health" },
   ];
 
+  const grossAnnual = data.gross_annual;
+  const monthlyGross = data.monthly_gross;
+  const nextPayDate = new Date(data.next_pay_date);
+  const nextPayLabel = nextPayDate.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+  });
+  const currentMonthLabel = new Date().toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+  const unreadNotifications = data.notifications.filter((n) => !n.read_at);
+  const allRequests = [...data.pension_requests, ...data.ewa_requests].sort(
+    (a, b) => (b.created_at > a.created_at ? 1 : -1)
+  );
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="px-4 pt-6"
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-cream mb-1">Pay</h1>
-          <p className="text-sm text-cream-muted">Your salary, payslips &amp; deductions</p>
-        </div>
-        {ewaEnabled && (
-          <button
-            onClick={() => setShowEWA(true)}
-            className="bg-green text-background font-semibold px-4 py-2 rounded-xl text-sm hover:opacity-90 transition-opacity flex-shrink-0"
-          >
-            Early wage access
-          </button>
-        )}
-      </div>
-
-      {/* Annual salary card */}
-      <div className="bg-[#13171D] rounded-2xl border border-white/8 p-5 mb-4">
-        <p className="text-xs text-cream-muted uppercase tracking-widest mb-2">Annual Gross Salary</p>
-        <p className="font-display text-4xl font-bold text-cream mb-3">£{grossAnnual.toLocaleString()}.00</p>
-        <span className="inline-flex items-center px-3 py-1 bg-white/5 rounded-full text-xs text-cream-muted font-medium">
-          Full time · Permanent
-        </span>
-      </div>
-
-      {/* Current month card */}
-      <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-4">
-        <p className="text-xs text-cream-muted uppercase tracking-widest mb-2">{currentMonth.toUpperCase()}</p>
-        <p className="font-display text-3xl font-bold text-cream mb-3">£{currentGross.toLocaleString()}.00</p>
-        <span className="inline-flex items-center px-3 py-1 bg-coral-dim text-coral text-xs font-bold rounded-full mb-4">
-          £2.1K ANNUAL BONUS DUE
-        </span>
-        <div className="border-t border-white/5 pt-4 space-y-2">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-cream-muted">Income Tax</span>
-            <span className="text-cream">-£689.00</span>
+    <PayDataCtx.Provider value={data}>
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="px-4 pt-6"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between mb-4 gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl font-bold text-cream mb-1">Pay</h1>
+            <p className="text-sm text-cream-muted">Your salary, payslips &amp; deductions</p>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-cream-muted">National Insurance</span>
-            <span className="text-cream">-£276.00</span>
-          </div>
-          <div className="border-t border-white/5 pt-2 flex items-center justify-between text-sm">
-            <span className="text-cream font-semibold">Net Pay</span>
-            <span className="text-cream font-semibold">£2,485.00</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-1 bg-surface-hover rounded-xl p-1 mb-4">
-        {tabs.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === key
-                ? "bg-surface text-cream shadow-sm"
-                : "text-cream-muted hover:text-cream"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Tab content */}
-      {activeTab === "payslips" && (
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display font-semibold text-cream">Recent Payslips</h2>
-            <button className="text-xs text-coral font-semibold uppercase tracking-wider">View All</button>
-          </div>
-          <div className="bg-surface rounded-2xl border border-white/5 overflow-hidden">
-            {recentPayslips.map((payslip, index) => (
-              <div
-                key={payslip.month}
-                className={`flex items-center justify-between p-4 ${index < recentPayslips.length - 1 ? "border-b border-white/5" : ""}`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-background rounded-lg flex items-center justify-center">
-                    <FileText size={14} className="text-cream-muted" strokeWidth={1.75} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-cream font-medium">{payslip.month}</p>
-                    <p className="text-xs text-cream-muted">{payslip.gross}</p>
-                  </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {unreadNotifications.length > 0 && (
+              <div className="relative">
+                <div className="w-10 h-10 rounded-full bg-surface border border-white/10 flex items-center justify-center">
+                  <Bell size={16} className="text-cream" />
                 </div>
-                <button className="px-3 py-1 bg-coral-dim text-coral text-xs font-semibold rounded-lg">VIEW</button>
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-coral rounded-full text-[10px] font-bold text-white flex items-center justify-center">
+                  {unreadNotifications.length}
+                </span>
               </div>
+            )}
+            {data.ewa_enabled && (
+              <button
+                onClick={() => setShowEWA(true)}
+                className="bg-green text-background font-semibold px-4 py-2 rounded-xl text-sm hover:opacity-90 transition-opacity"
+              >
+                Early wage access
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Notifications strip */}
+        {unreadNotifications.length > 0 && (
+          <div className="mb-4 space-y-2">
+            {unreadNotifications.slice(0, 2).map((n) => (
+              <a
+                key={n.id}
+                href={n.url ?? "#"}
+                className="block bg-surface border border-white/5 rounded-xl p-4 hover:border-coral/30 transition-colors"
+              >
+                <p className="text-sm font-semibold text-cream">{n.title}</p>
+                {n.body && <p className="text-xs text-cream-muted mt-1">{n.body}</p>}
+              </a>
             ))}
           </div>
-        </div>
-      )}
+        )}
 
-      {activeTab === "tax" && (
-        <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-6">
-          <p className="text-xs text-cream-muted uppercase tracking-widest mb-4">Tax Year 2024/25</p>
-          <div className="space-y-3 mb-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-cream-muted">Total Earnings</span>
-              <span className="text-sm text-cream font-semibold font-mono">£41,400.00</span>
+        {/* Annual salary card */}
+        <div className="bg-[#13171D] rounded-2xl border border-white/8 p-5 mb-4">
+          <p className="text-xs text-cream-muted uppercase tracking-widest mb-2">Annual Gross Salary</p>
+          <p className="font-display text-4xl font-bold text-cream mb-3">
+            £{grossAnnual.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </p>
+          <span className="inline-flex items-center px-3 py-1 bg-white/5 rounded-full text-xs text-cream-muted font-medium">
+            Full time · Permanent
+          </span>
+        </div>
+
+        {/* Current month card */}
+        <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-4">
+          <p className="text-xs text-cream-muted uppercase tracking-widest mb-2">{currentMonthLabel}</p>
+          <p className="font-display text-3xl font-bold text-cream mb-1">
+            £{monthlyGross.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </p>
+          <p className="text-xs text-cream-muted mb-3">Estimated gross · next payday {nextPayLabel}</p>
+          <div className="border-t border-white/5 pt-4 space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-cream-muted">Employee pension</span>
+              <span className="text-cream font-mono">{data.employee_pension_pct}%</span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-cream-muted">Tax Paid</span>
-              <span className="text-sm text-cream font-semibold font-mono">£8,268.00</span>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-cream-muted">Employer pension</span>
+              <span className="text-cream font-mono">{data.employer_pension_pct}%</span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-cream-muted">NI Paid</span>
-              <span className="text-sm text-cream font-semibold font-mono">£3,312.00</span>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-cream-muted">Salary sacrifice</span>
+              <span className="text-cream">{data.salary_sacrifice_enabled ? "On" : "Off"}</span>
             </div>
           </div>
-          <button className="w-full flex items-center justify-center gap-2 border border-coral/40 text-coral rounded-xl py-2.5 text-sm font-semibold">
-            <Download size={14} />
-            Download P60
-          </button>
         </div>
-      )}
 
-      {activeTab === "financial-health" && <FinancialHealthTab />}
+        {/* Tabs */}
+        <div className="flex gap-1 bg-surface-hover rounded-xl p-1 mb-4">
+          {tabs.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === key
+                  ? "bg-surface text-cream shadow-sm"
+                  : "text-cream-muted hover:text-cream"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-      {/* EWA Modal */}
-      {showEWA && <EWAModal onClose={() => setShowEWA(false)} />}
-    </motion.div>
+        {/* Tab content */}
+        {activeTab === "payslips" && (
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-display font-semibold text-cream">Payslips</h2>
+            </div>
+            <div className="bg-surface rounded-2xl border border-white/5 p-6 text-center">
+              <div className="w-10 h-10 rounded-full bg-background border border-white/5 flex items-center justify-center mx-auto mb-3">
+                <FileText size={16} className="text-cream-muted" strokeWidth={1.5} />
+              </div>
+              <p className="text-sm text-cream">No payslips yet</p>
+              <p className="text-xs text-cream-muted mt-1">
+                Your first payslip will appear here after your next payroll run on {nextPayLabel}.
+              </p>
+            </div>
+
+            {/* My requests */}
+            {allRequests.length > 0 && (
+              <div className="mt-6">
+                <h2 className="font-display font-semibold text-cream mb-3">My requests</h2>
+                <div className="bg-surface rounded-2xl border border-white/5 divide-y divide-white/5">
+                  {allRequests.slice(0, 6).map((r) => (
+                    <RequestRow key={`${r.type}-${r.id}`} request={r} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "tax" && (
+          <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-6">
+            <p className="text-xs text-cream-muted uppercase tracking-widest mb-4">
+              This tax year (estimated)
+            </p>
+            <div className="space-y-3 mb-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-cream-muted">Annual gross</span>
+                <span className="text-sm text-cream font-semibold font-mono">
+                  £{grossAnnual.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-cream-muted">Your pension</span>
+                <span className="text-sm text-cream font-semibold font-mono">
+                  {data.employee_pension_pct}%
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-cream-muted">Employer pension</span>
+                <span className="text-sm text-cream font-semibold font-mono">
+                  {data.employer_pension_pct}%
+                </span>
+              </div>
+            </div>
+            <p className="text-xs text-cream-muted/70 mb-3">
+              Full tax breakdown (Income Tax, NI, take-home) will appear here once payroll has run for this tax year.
+            </p>
+            <button
+              disabled
+              className="w-full flex items-center justify-center gap-2 border border-white/10 text-cream-muted rounded-xl py-2.5 text-sm font-semibold opacity-50 cursor-not-allowed"
+            >
+              <Download size={14} />
+              P60 available after tax year end
+            </button>
+          </div>
+        )}
+
+        {activeTab === "financial-health" && <FinancialHealthTab />}
+
+        {/* EWA Modal */}
+        {showEWA && <EWAModal onClose={() => setShowEWA(false)} />}
+      </motion.div>
+    </PayDataCtx.Provider>
+  );
+}
+
+// ─── Request row ──────────────────────────────────────────────────────────────
+
+function RequestRow({ request }: { request: PayClientRequest }) {
+  const statusLabel = (() => {
+    if (request.type === "pension") {
+      if (request.status === "pending") return { text: "Pending admin", color: "text-yellow-400 bg-yellow-500/10 border-yellow-500/20" };
+      if (request.status === "approved_ss") return { text: "Approved (sal sac)", color: "text-green bg-green-dim border-green/20" };
+      if (request.status === "approved_no_ss") return { text: "Approved", color: "text-green bg-green-dim border-green/20" };
+      return { text: request.status, color: "text-cream-muted bg-surface-hover border-surface-border" };
+    }
+    if (request.status === "pending") return { text: "Pending admin", color: "text-yellow-400 bg-yellow-500/10 border-yellow-500/20" };
+    if (request.status === "approved") return { text: "Approved", color: "text-green bg-green-dim border-green/20" };
+    if (request.status === "paid") return { text: "Paid", color: "text-green bg-green-dim border-green/20" };
+    if (request.status === "rejected") return { text: "Rejected", color: "text-red-400 bg-red-500/10 border-red-500/20" };
+    return { text: request.status, color: "text-cream-muted bg-surface-hover border-surface-border" };
+  })();
+
+  return (
+    <div className="flex items-center justify-between gap-3 p-4">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-cream">
+          {request.type === "pension" ? "Pension change" : "Wage access"}
+          <span className="text-cream-muted font-normal ml-2">{request.primary_amount}</span>
+        </p>
+        <p className="text-[11px] text-cream-muted mt-0.5">{request.secondary}</p>
+      </div>
+      <span className={`text-[10px] font-semibold rounded-full border px-2 py-0.5 whitespace-nowrap ${statusLabel.color}`}>
+        {statusLabel.text}
+      </span>
+    </div>
   );
 }
