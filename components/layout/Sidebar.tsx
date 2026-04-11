@@ -26,6 +26,7 @@ import {
   Lock,
   Menu,
   X,
+  CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +59,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "People",
     items: [
       { label: "Employees", href: "/employees", icon: Users },
+      { label: "Approvals", href: "/approvals", icon: CheckCircle2 },
       { label: "Payroll", href: "/payroll", icon: CreditCard, moduleKey: "Payroll" },
       { label: "Candidates", href: "/candidates", icon: UserPlus, moduleKey: "Candidate Management" },
       { label: "Time", href: "/time", icon: Clock, moduleKey: "Time Management" },
