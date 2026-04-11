@@ -199,8 +199,8 @@ function TeamBreakdownModal({
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
-          <table className="w-full text-sm">
+        <div className="p-6 space-y-4 overflow-x-auto">
+          <table className="w-full text-sm min-w-[560px]">
             <thead>
               <tr className="border-b border-surface-border">
                 <th className="text-left text-xs font-medium text-cream-muted/70 uppercase tracking-wider pb-2">
@@ -371,7 +371,8 @@ export default function EWAPage() {
       <div>
         <h2 className="text-sm font-semibold text-cream mb-3">Team risk analysis</h2>
         <div className="border border-surface-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[720px]">
             <thead>
               <tr className="border-b border-surface-border bg-surface-hover">
                 {["Team", "Using EWA", "Total drawn", "Avg drawn", "Risk level", ""].map(
@@ -447,6 +448,7 @@ export default function EWAPage() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 

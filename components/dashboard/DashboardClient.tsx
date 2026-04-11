@@ -340,7 +340,7 @@ export default function DashboardClient({
       )}
 
       {/* Metric widgets grid */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         {layout.metrics.map((id) => (
           <div
             key={id}
@@ -425,7 +425,7 @@ export default function DashboardClient({
               ×
             </button>
           )}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             <Link href="/payroll/new">
               <div className="bg-coral-dim border border-coral/20 rounded-xl p-5 hover:bg-coral/20 transition-colors cursor-pointer group">
                 <div className="w-10 h-10 bg-coral/20 rounded-lg flex items-center justify-center mb-3 group-hover:bg-coral/30 transition-colors">

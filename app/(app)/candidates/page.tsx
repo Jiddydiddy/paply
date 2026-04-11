@@ -84,7 +84,8 @@ export default async function CandidatesPage() {
           <Badge variant="coral">3 departments below market</Badge>
         </div>
         <div className="bg-surface border border-surface-border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
             <thead>
               <tr className="border-b border-surface-border">
                 {["Department", "Your avg. salary", "Market median", "Gap", "Action"].map((h) => (
@@ -116,6 +117,7 @@ export default async function CandidatesPage() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 

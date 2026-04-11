@@ -24,6 +24,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Lock,
+  Menu,
+  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -88,14 +90,6 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const MOBILE_TABS: NavItem[] = [
-  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Employees", href: "/employees", icon: Users },
-  { label: "Payroll", href: "/payroll", icon: CreditCard },
-  { label: "Benefits", href: "/benefits", icon: Heart },
-  { label: "Settings", href: "/settings", icon: Settings },
-];
-
 const AI_NEW_KEY = "paply_ai_new_seen";
 
 export default function Sidebar({ activeModules, orgName, userName, userEmail }: SidebarProps) {
@@ -103,6 +97,7 @@ export default function Sidebar({ activeModules, orgName, userName, userEmail }:
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [aiNewSeen, setAiNewSeen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -110,6 +105,23 @@ export default function Sidebar({ activeModules, orgName, userName, userEmail }:
     setAiNewSeen(localStorage.getItem(AI_NEW_KEY) === "true");
     setMounted(true);
   }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Lock body scroll while drawer is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
 
   const toggle = () => {
     setCollapsed((prev) => {
@@ -292,26 +304,150 @@ export default function Sidebar({ activeModules, orgName, userName, userEmail }:
         </div>
       </motion.aside>
 
-      {/* ── Mobile bottom tab bar ──────────────────────────── */}
-      <nav className="fixed bottom-0 left-0 right-0 md:hidden bg-surface border-t border-surface-border z-40 flex items-center justify-around h-16">
-        {MOBILE_TABS.map((tab) => {
-          const isActive = pathname.startsWith(tab.href);
-          const Icon = tab.icon;
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={cn(
-                "flex flex-col items-center gap-1 py-2 px-4 rounded-lg transition-colors",
-                isActive ? "text-coral" : "text-cream-muted active:text-cream"
-              )}
+      {/* ── Mobile top bar ─────────────────────────────────── */}
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between h-14 px-4 bg-surface/95 backdrop-blur border-b border-surface-border safe-top">
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={() => setMobileOpen(true)}
+          className="tap-auto w-10 h-10 flex items-center justify-center rounded-lg text-cream hover:bg-surface-hover active:bg-surface-hover transition-colors"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <Link href="/dashboard" className="flex items-center gap-2">
+          <LogoMark />
+          <span className="font-display text-base font-bold tracking-tight text-cream">Paply</span>
+        </Link>
+
+        <div className="w-10 h-10 rounded-full bg-coral-dim border border-coral/30 flex items-center justify-center flex-shrink-0">
+          <span className="text-xs font-bold text-coral leading-none">{initials}</span>
+        </div>
+      </header>
+
+      {/* ── Mobile slide-in drawer ─────────────────────────── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              key="mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden
+            />
+            {/* Drawer */}
+            <motion.aside
+              key="mobile-drawer"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "tween", duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+              className="md:hidden fixed top-0 bottom-0 left-0 z-50 w-[82vw] max-w-[320px] bg-surface border-r border-surface-border flex flex-col safe-top safe-bottom overflow-hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Main navigation"
             >
-              <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 1.75} />
-              <span className="text-[9px] font-medium">{tab.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+              {/* Header */}
+              <div className="flex items-center justify-between h-14 px-4 border-b border-surface-border flex-shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <LogoMark />
+                  <span className="font-display text-base font-bold tracking-tight text-cream truncate">Paply</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close menu"
+                  onClick={() => setMobileOpen(false)}
+                  className="tap-auto w-9 h-9 flex items-center justify-center rounded-lg text-cream-muted hover:text-cream hover:bg-surface-hover transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Org name */}
+              <div className="border-b border-surface-border flex-shrink-0">
+                <p className="text-xs text-cream-muted truncate px-4 py-2.5">{orgName}</p>
+              </div>
+
+              {/* Nav */}
+              <nav className="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-4">
+                {NAV_GROUPS.map((group, gi) => (
+                  <div key={gi}>
+                    {group.label && (
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-cream-muted px-3 mb-1.5">
+                        {group.label}
+                      </p>
+                    )}
+                    <ul className="space-y-0.5">
+                      {group.items.map((item) => {
+                        const isActive = pathname.startsWith(item.href);
+                        const isLocked = item.moduleKey ? !hasModule(item.moduleKey) : false;
+                        const Icon = item.icon;
+                        const cls = cn(
+                          "w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors",
+                          isLocked
+                            ? "opacity-40 cursor-not-allowed text-cream-muted"
+                            : isActive
+                            ? "bg-coral-dim text-coral font-medium"
+                            : "text-cream-muted hover:text-cream hover:bg-surface-hover"
+                        );
+                        return (
+                          <li key={item.href}>
+                            {isLocked ? (
+                              <div className={cls}>
+                                <Icon className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
+                                <span className="flex-1">{item.label}</span>
+                                <Lock className="w-3.5 h-3.5 flex-shrink-0 opacity-60" />
+                              </div>
+                            ) : (
+                              <Link
+                                href={item.href}
+                                className={cls}
+                                onClick={() => setMobileOpen(false)}
+                              >
+                                <Icon className="w-5 h-5 flex-shrink-0" strokeWidth={isActive ? 2.5 : 1.75} />
+                                <span className="flex-1">{item.label}</span>
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+
+              {/* Footer */}
+              <div className="border-t border-surface-border flex-shrink-0 p-3 space-y-1">
+                <div className="flex items-center gap-3 px-2 py-2">
+                  <div className="w-9 h-9 rounded-full bg-coral-dim border border-coral/30 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xs font-bold text-coral leading-none">{initials}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-cream truncate">{displayName}</p>
+                    {userEmail && (
+                      <p className="text-xs text-cream-muted truncate">{userEmail}</p>
+                    )}
+                  </div>
+                </div>
+                <form action="/api/auth/signout" method="POST">
+                  <button
+                    type="submit"
+                    className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-cream-muted hover:text-cream hover:bg-surface-hover transition-colors"
+                  >
+                    <LogOut className="w-5 h-5 flex-shrink-0" />
+                    <span>Sign out</span>
+                  </button>
+                </form>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

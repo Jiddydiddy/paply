@@ -188,7 +188,8 @@ export default function PayrollNewPage() {
       {step === 1 && (
         <div className="space-y-4">
           <Card noPadding>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[720px]">
               <thead>
                 <tr className="border-b border-surface-border">
                   {["Employee", "Base pay", "Addition", "Deduction", "Gross this period"].map((h) => (
@@ -265,6 +266,7 @@ export default function PayrollNewPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
           </Card>
 
           <div className="flex justify-end">
@@ -292,7 +294,8 @@ export default function PayrollNewPage() {
           </div>
 
           <Card noPadding>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[760px]">
               <thead>
                 <tr className="border-b border-surface-border">
                   {["Employee", "Gross pay", "Employer NI", "Employee NI", "Pension", "Net pay"].map((h) => (
@@ -329,6 +332,7 @@ export default function PayrollNewPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
           </Card>
 
           <div className="flex gap-3 justify-end">

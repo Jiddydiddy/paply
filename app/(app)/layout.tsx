@@ -47,8 +47,8 @@ export default async function AppLayout({
         userName={userName}
         userEmail={userEmail}
       />
-      <main className="flex-1 min-h-screen overflow-x-hidden">
-        <div className="max-w-7xl mx-auto px-8 py-8 pb-24 md:pb-8">
+      <main className="flex-1 min-h-screen overflow-x-hidden pt-14 md:pt-0">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8">
           {children}
         </div>
       </main>
