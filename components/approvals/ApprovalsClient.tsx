@@ -120,6 +120,8 @@ export default function ApprovalsClient({
         </p>
       </div>
 
+      <NmwRuleBanner />
+
       <div className="flex gap-2">
         <button
           onClick={() => setTab("pension")}
@@ -285,6 +287,82 @@ export default function ApprovalsClient({
               </Card>
             ))
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NmwRuleBanner() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-xl border border-surface-border bg-surface overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-surface-hover transition-colors"
+      >
+        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-coral-dim border border-coral/30 flex items-center justify-center text-coral text-xs font-bold">
+          i
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold text-cream">
+            Paply checks every approval against the UK National Minimum Wage
+          </p>
+          <p className="text-[11px] text-cream-muted mt-0.5">
+            {open ? "Click to hide details" : "Click to read the rules we apply"}
+          </p>
+        </div>
+        <span className="text-cream-muted text-xs">{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <div className="px-4 pb-4 pt-1 space-y-3 text-xs text-cream-muted border-t border-surface-border/60">
+          <p className="text-cream-muted">
+            We run each pending request through a compliance check before you
+            can approve it, so you never accidentally breach{" "}
+            <a
+              href="https://www.gov.uk/national-minimum-wage-rates"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-coral hover:underline"
+            >
+              National Minimum Wage rules
+            </a>
+            .
+          </p>
+          <div>
+            <p className="text-cream font-semibold mb-1">Pension salary sacrifice</p>
+            <p>
+              HMRC rule: you <strong className="text-cream">cannot</strong> sacrifice below
+              the applicable NMW floor. If approving a request as salary sacrifice would
+              take the employee&apos;s notional hourly rate below their band rate, the
+              approval is blocked. You can still approve the change as a standard
+              (non-sacrifice) pension contribution — standard contributions don&apos;t
+              count against NMW.
+            </p>
+          </div>
+          <div>
+            <p className="text-cream font-semibold mb-1">Earned wage access</p>
+            <p>
+              Strictly speaking, EWA is an advance and doesn&apos;t breach NMW. But we
+              still refuse to approve a withdrawal that would push the employee&apos;s
+              take-home for the period below the NMW floor — because practically that
+              leaves them with no buffer. Override is available with explicit
+              acknowledgement.
+            </p>
+          </div>
+          <div>
+            <p className="text-cream font-semibold mb-1">Current rates (April 2025)</p>
+            <ul className="space-y-0.5">
+              <li>21 and over: <span className="font-mono text-cream">£12.21/hr</span></li>
+              <li>18 to 20: <span className="font-mono text-cream">£10.00/hr</span></li>
+              <li>16 to 17 / apprentice: <span className="font-mono text-cream">£7.55/hr</span></li>
+            </ul>
+            <p className="mt-1 text-[11px] text-cream-muted/70">
+              Band is picked from the employee&apos;s date of birth and apprentice flag
+              on their employee record. If DOB isn&apos;t set we assume the 21+ rate.
+            </p>
+          </div>
         </div>
       )}
     </div>
