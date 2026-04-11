@@ -103,14 +103,14 @@ export default function SurveyPage() {
                   <button
                     key={i}
                     onClick={() => setSelectedRating(i)}
-                    className={`flex flex-col items-center justify-center py-3 rounded-xl border transition-colors ${
+                    className={`flex flex-col items-center justify-center min-h-[72px] py-3 rounded-xl border transition-colors active:scale-95 ${
                       selectedRating === i
                         ? "bg-coral-dim border-coral"
                         : "bg-surface border-white/5"
                     }`}
                   >
-                    <span className="text-xl mb-1">{emoji}</span>
-                    <span className="text-[9px] text-cream-muted leading-tight text-center">
+                    <span className="text-2xl mb-1">{emoji}</span>
+                    <span className="text-[10px] text-cream-muted leading-tight text-center px-1">
                       {workloadLabels[i]}
                     </span>
                   </button>
@@ -120,7 +120,7 @@ export default function SurveyPage() {
               <button
                 onClick={() => selectedRating !== null && setStep(2)}
                 disabled={selectedRating === null}
-                className={`w-full mt-6 rounded-xl py-3 font-semibold text-base transition-opacity ${
+                className={`w-full mt-6 rounded-xl min-h-[52px] py-3 font-semibold text-base transition-opacity ${
                   selectedRating !== null
                     ? "bg-coral text-white"
                     : "bg-coral/40 text-white/40 cursor-not-allowed"

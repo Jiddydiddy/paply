@@ -22,8 +22,11 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
-      <div className="bg-surface border-t border-white/5 h-16 flex items-center justify-around px-2">
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-surface border-t border-white/5"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="h-[60px] flex items-center justify-around px-1">
         {tabs.map(({ label, href, icon: Icon }) => {
           const active = isActive(href);
           const isOlive = href === "/employee/wellbeing";
@@ -31,17 +34,17 @@ export default function BottomNav() {
             <Link
               key={href}
               href={href}
-              className="flex flex-col items-center justify-center gap-1 flex-1 h-full"
+              className="tap-auto flex flex-col items-center justify-center gap-0.5 flex-1 h-full min-w-[44px] active:opacity-70 transition-opacity"
             >
               <Icon
-                size={20}
+                size={24}
                 strokeWidth={active ? 2.5 : 1.75}
                 className={cn(
                   active && isOlive ? "text-green" : active ? "text-coral" : "text-cream-muted"
                 )}
               />
               <span
-                style={{ fontSize: "9px" }}
+                style={{ fontSize: "10px" }}
                 className={cn(
                   "tracking-wider uppercase font-semibold",
                   active && isOlive ? "text-green" : active ? "text-coral" : "text-cream-muted"

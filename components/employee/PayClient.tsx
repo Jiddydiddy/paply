@@ -439,15 +439,15 @@ export default function PayClient({ ewaEnabled }: Props) {
           <div className="space-y-3 mb-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-cream-muted">Total Earnings</span>
-              <span className="text-sm text-cream font-semibold">£41,400.00</span>
+              <span className="text-sm text-cream font-semibold font-mono">£41,400.00</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-cream-muted">Tax Paid</span>
-              <span className="text-sm text-cream font-semibold">£8,268.00</span>
+              <span className="text-sm text-cream font-semibold font-mono">£8,268.00</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-cream-muted">NI Paid</span>
-              <span className="text-sm text-cream font-semibold">£3,312.00</span>
+              <span className="text-sm text-cream font-semibold font-mono">£3,312.00</span>
             </div>
           </div>
           <button className="w-full flex items-center justify-center gap-2 border border-coral/40 text-coral rounded-xl py-2.5 text-sm font-semibold">
