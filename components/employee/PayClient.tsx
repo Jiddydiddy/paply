@@ -146,16 +146,140 @@ function IFAModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ─── Pension request modal ────────────────────────────────────────────────────
+
+function PensionRequestModal({ onClose }: { onClose: () => void }) {
+  const [pct, setPct] = useState("5");
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit() {
+    const num = Number(pct);
+    if (!num || num <= 0 || num > 100) {
+      setError("Please enter a valid percentage between 0 and 100.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/employee/pension-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requested_employee_pct: num, notes }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to submit request.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-[#0F1318] border border-surface-border rounded-2xl w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 pb-4 border-b border-surface-border">
+          <h2 className="text-base font-semibold text-cream">Request pension change</h2>
+          <button onClick={onClose} className="text-cream-muted hover:text-cream transition-colors"><X size={18} /></button>
+        </div>
+        {submitted ? (
+          <div className="flex flex-col items-center gap-3 py-10 px-6 text-center">
+            <div className="w-12 h-12 bg-green-dim border border-green/20 rounded-full flex items-center justify-center">
+              <svg viewBox="0 0 20 20" fill="#00E27A" className="w-6 h-6">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <p className="text-green font-semibold">Request submitted</p>
+            <p className="text-sm text-cream-muted leading-relaxed">
+              Your HR admin will review and approve. You'll get an email once it's confirmed.
+            </p>
+          </div>
+        ) : (
+          <div className="p-5 space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-cream-muted mb-1.5">New contribution percentage</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  value={pct}
+                  onChange={(e) => setPct(e.target.value)}
+                  className="w-full bg-surface border border-surface-border rounded-lg px-3 pr-8 py-2.5 text-cream text-sm outline-none focus:border-coral/40"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">%</span>
+              </div>
+              <p className="text-[11px] text-cream-muted/70 mt-1">
+                UK auto-enrolment minimum is 5% employee + 3% employer.
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-cream-muted mb-1.5">Notes (optional)</label>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                placeholder="Anything you'd like your HR admin to know…"
+                className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
+              />
+            </div>
+            {error && (
+              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="w-full bg-coral text-white font-semibold rounded-lg py-2.5 text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
+            >
+              {submitting ? "Submitting…" : "Submit request"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── EWA modal ────────────────────────────────────────────────────────────────
 
 function EWAModal({ onClose }: { onClose: () => void }) {
   const [amount, setAmount] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleRequest() {
+  async function handleRequest() {
     const num = Number(amount);
     if (!num || num <= 0 || num > MAX_DRAWDOWN) return;
-    setConfirmed(true);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/employee/ewa-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount_requested: num }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to submit request.");
+        return;
+      }
+      setConfirmed(true);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -211,12 +335,18 @@ function EWAModal({ onClose }: { onClose: () => void }) {
               £1.50 transaction fee. Amount deducted from next payslip.
             </p>
 
+            {error && (
+              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
+
             <button
               onClick={handleRequest}
-              disabled={!amount || Number(amount) <= 0 || Number(amount) > MAX_DRAWDOWN}
+              disabled={submitting || !amount || Number(amount) <= 0 || Number(amount) > MAX_DRAWDOWN}
               className="w-full bg-green text-background font-semibold rounded-lg py-2.5 text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
             >
-              Request withdrawal
+              {submitting ? "Submitting…" : "Request withdrawal"}
             </button>
           </div>
         )}
@@ -250,6 +380,7 @@ const FREE_RESOURCES = [
 
 function FinancialHealthTab() {
   const [showIFA, setShowIFA] = useState(false);
+  const [showPension, setShowPension] = useState(false);
   return (
     <div className="space-y-5">
       {/* Score */}
@@ -262,6 +393,22 @@ function FinancialHealthTab() {
           {TOTAL_SCORE >= 60 ? "Good — keep it up!" : TOTAL_SCORE >= 40 ? "There's room to improve" : "Some areas need attention"}
         </p>
       </div>
+
+      {/* Pension change CTA */}
+      <button
+        onClick={() => setShowPension(true)}
+        className="w-full bg-surface border border-white/5 rounded-2xl p-4 text-left hover:border-coral/30 transition-colors"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-semibold text-cream">Request a pension change</p>
+            <p className="text-xs text-cream-muted mt-0.5">Adjust how much you contribute each month</p>
+          </div>
+          <span className="text-coral text-sm">→</span>
+        </div>
+      </button>
+
+      {showPension && <PensionRequestModal onClose={() => setShowPension(false)} />}
 
       {/* Score breakdown */}
       <div className="space-y-3">
