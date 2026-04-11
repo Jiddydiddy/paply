@@ -352,11 +352,11 @@ function NmwRuleBanner() {
             </p>
           </div>
           <div>
-            <p className="text-cream font-semibold mb-1">Current rates (April 2025)</p>
+            <p className="text-cream font-semibold mb-1">Current rates (from 1 April 2026)</p>
             <ul className="space-y-0.5">
-              <li>21 and over: <span className="font-mono text-cream">£12.21/hr</span></li>
-              <li>18 to 20: <span className="font-mono text-cream">£10.00/hr</span></li>
-              <li>16 to 17 / apprentice: <span className="font-mono text-cream">£7.55/hr</span></li>
+              <li>21 and over (National Living Wage): <span className="font-mono text-cream">£12.71/hr</span></li>
+              <li>18 to 20: <span className="font-mono text-cream">£10.85/hr</span></li>
+              <li>Under 18 / apprentice: <span className="font-mono text-cream">£8.00/hr</span></li>
             </ul>
             <p className="mt-1 text-[11px] text-cream-muted/70">
               Band is picked from the employee&apos;s date of birth and apprentice flag

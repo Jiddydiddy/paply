@@ -27,8 +27,16 @@ export interface NmwRates {
 
 const NMW_RATES: NmwRates[] = [
   {
-    effective_from: "2025-04-01",
+    effective_from: "2026-04-01",
     effective_to: null,
+    rate_21_and_over: 12.71,
+    rate_18_to_20: 10.85,
+    rate_16_to_17: 8.0,
+    rate_apprentice: 8.0,
+  },
+  {
+    effective_from: "2025-04-01",
+    effective_to: "2026-04-01",
     rate_21_and_over: 12.21,
     rate_18_to_20: 10.0,
     rate_16_to_17: 7.55,
