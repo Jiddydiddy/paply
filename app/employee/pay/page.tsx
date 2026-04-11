@@ -34,7 +34,39 @@ export default async function PayPage() {
       .maybeSingle();
     employeeId = byEmail?.id as string | undefined;
   }
-  if (!employeeId) redirect("/choose");
+
+  // If the user has no employee record in this org (e.g. an admin who isn't
+  // on their own payroll), render a helpful empty state instead of bouncing
+  // them to /choose.
+  if (!employeeId) {
+    const { data: org } = await service
+      .from("organisations")
+      .select("name")
+      .eq("id", orgId)
+      .single();
+    return (
+      <div className="px-4 pt-6">
+        <h1 className="font-display text-3xl font-bold text-cream mb-2">Pay</h1>
+        <p className="text-sm text-cream-muted mb-6">
+          You don&apos;t have an employee record in{" "}
+          <strong className="text-cream">{org?.name ?? "this organisation"}</strong>{" "}
+          yet.
+        </p>
+        <div className="bg-surface rounded-2xl border border-white/5 p-5 space-y-3">
+          <p className="text-sm text-cream">
+            Ask your HR admin to add you on the Employees page, or switch back
+            to the employer view to manage the account.
+          </p>
+          <a
+            href="/choose"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-coral hover:underline"
+          >
+            ← Back to portal picker
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   const [empRes, orgRes, pensionReqRes, ewaReqRes, notificationsRes] =
     await Promise.all([

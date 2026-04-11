@@ -665,6 +665,25 @@ export default function PayClient({ data }: Props) {
           </div>
         </div>
 
+        {/* My requests — always visible, not buried in a tab */}
+        {allRequests.length > 0 && (
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-xs font-semibold text-cream-muted uppercase tracking-widest">
+                My requests
+              </h2>
+              <span className="text-[10px] text-cream-muted">
+                {allRequests.filter((r) => r.status === "pending").length} pending
+              </span>
+            </div>
+            <div className="bg-surface rounded-2xl border border-white/5 divide-y divide-white/5">
+              {allRequests.slice(0, 4).map((r) => (
+                <RequestRow key={`${r.type}-${r.id}`} request={r} />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex gap-1 bg-surface-hover rounded-xl p-1 mb-4">
           {tabs.map(({ key, label }) => (

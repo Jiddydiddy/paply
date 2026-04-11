@@ -66,11 +66,11 @@ const MOCK_UPDATES: CompanyUpdate[] = [
 const REACTIONS = ["👏", "❤️", "🔥", "💡"];
 
 const QUICK_ACTIONS = [
-  { label: "Request Holiday", href: "/employee/surveys" },
-  { label: "View Last Payslip", href: "/employee/pay" },
-  { label: "Submit Expense", href: "/employee/activity" },
-  { label: "Book 1:1", href: "/employee/surveys" },
+  { label: "Pay & requests", href: "/employee/pay" },
+  { label: "Benefits", href: "/employee/benefits" },
   { label: "Talk to Olive", href: "/employee/wellbeing" },
+  { label: "Company feed", href: "/employee/company" },
+  { label: "Surveys", href: "/employee/surveys" },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
