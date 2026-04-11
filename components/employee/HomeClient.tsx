@@ -67,6 +67,8 @@ const REACTIONS = ["👏", "❤️", "🔥", "💡"];
 
 const QUICK_ACTIONS = [
   { label: "Pay & requests", href: "/employee/pay" },
+  { label: "Pensions", href: "/employee/pensions" },
+  { label: "Discounts", href: "/employee/discounts" },
   { label: "Benefits", href: "/employee/benefits" },
   { label: "Talk to Olive", href: "/employee/wellbeing" },
   { label: "Company feed", href: "/employee/company" },
