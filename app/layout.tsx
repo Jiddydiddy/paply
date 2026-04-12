@@ -65,6 +65,7 @@ export const metadata: Metadata = {
   },
   other: {
     "mobile-web-app-capable": "yes",
+    "google-site-verification": "U9z9INeaG-jEr2n22Kv6HQD4PJCLOBki2OWzQ6S6fkc",
   },
 };
 
