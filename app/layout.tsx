@@ -46,21 +46,12 @@ export const metadata: Metadata = {
     title: "Paply — Financial OS for your people",
     description:
       "Stop guessing what your people cost. Paply gives UK small businesses payroll, benchmarking, benefits, and AI-powered HR in one flat-fee platform.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Paply — Financial OS for your people",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Paply — Financial OS for your people",
     description:
       "Stop guessing what your people cost. Paply gives UK small businesses payroll, benchmarking, benefits, and AI-powered HR in one flat-fee platform.",
-    images: ["/og-image.png"],
     creator: "@paplyio",
   },
   alternates: {
