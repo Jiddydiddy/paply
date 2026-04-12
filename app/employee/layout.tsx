@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import EmployeeSidebar from "@/components/employee/EmployeeSidebar";
 import BottomNav from "@/components/employee/BottomNav";
+import FeedbackWidget from "@/components/FeedbackWidget";
 
 export default async function EmployeeLayout({
   children,
@@ -27,6 +28,7 @@ export default async function EmployeeLayout({
         </div>
       </main>
       <BottomNav />
+      <FeedbackWidget />
     </div>
   );
 }

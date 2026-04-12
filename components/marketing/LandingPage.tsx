@@ -1517,7 +1517,7 @@ function FooterSection() {
         </div>
         <p className="text-xs text-cream/25 text-center mb-6">
           Paply is in beta — your feedback shapes what we build next.{" "}
-          <a href="mailto:jack@paply.io" className="text-cream/40 hover:text-cream/60 transition-colors">jack@paply.io</a>
+          <a href="mailto:hello@paply.io" className="text-cream/40 hover:text-cream/60 transition-colors">hello@paply.io</a>
         </p>
         <div className="border-t border-white/[0.06] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-cream/25">© 2026 Paply Ltd · Registered in England &amp; Wales · Made with ☕ in Lisbon</p>

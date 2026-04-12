@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveModules } from "@/lib/middleware/checkModuleAccess";
 import Sidebar from "@/components/layout/Sidebar";
+import FeedbackWidget from "@/components/FeedbackWidget";
 
 export default async function AppLayout({
   children,
@@ -52,6 +53,7 @@ export default async function AppLayout({
           {children}
         </div>
       </main>
+      <FeedbackWidget />
     </div>
   );
 }
