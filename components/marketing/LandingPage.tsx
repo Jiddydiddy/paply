@@ -493,6 +493,7 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
             <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
               <PaplyLogo size={8} />
               <span className="font-display font-bold text-base text-cream">Paply</span>
+              <span style={{ fontFamily: "'DM Mono', monospace" }} className="text-[10px] font-bold text-white bg-coral rounded-full px-[7px] py-[2px] leading-tight">beta</span>
             </Link>
 
             <div className="hidden md:flex items-center gap-8">
@@ -675,9 +676,9 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
 
       <div className="relative z-10 max-w-7xl mx-auto w-full">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex justify-center mb-8">
-          <div className="inline-flex items-center gap-2 border border-white/[0.08] rounded-full px-4 py-1.5 text-xs text-cream/50">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5" style={{ backgroundColor: "#E5FFFA", fontFamily: "'DM Mono', monospace" }}>
             <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
-            Now in early access for UK small businesses
+            <span className="text-[10px] font-bold" style={{ color: "#081B50" }}>Now in early access</span>
           </div>
         </motion.div>
 
@@ -1514,6 +1515,10 @@ function FooterSection() {
             </div>
           ))}
         </div>
+        <p className="text-xs text-cream/25 text-center mb-6">
+          Paply is in beta — your feedback shapes what we build next.{" "}
+          <a href="mailto:jack@paply.io" className="text-cream/40 hover:text-cream/60 transition-colors">jack@paply.io</a>
+        </p>
         <div className="border-t border-white/[0.06] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-cream/25">© 2026 Paply Ltd · Registered in England &amp; Wales · Made with ☕ in Lisbon</p>
           <div className="flex items-center gap-1.5 rounded-full px-3 py-1.5 border border-green/15" style={{ backgroundColor: "rgba(0,226,122,0.05)" }}>
