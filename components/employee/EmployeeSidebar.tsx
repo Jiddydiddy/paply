@@ -13,6 +13,7 @@ import {
   CreditCard,
   Shield,
   PiggyBank,
+  Tag,
   Star,
   Gift,
   Activity,
@@ -59,6 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
       { label: "Pay", href: "/employee/pay", icon: CreditCard },
       { label: "Pensions", href: "/employee/pensions", icon: PiggyBank },
       { label: "Benefits", href: "/employee/benefits", icon: Shield },
+      { label: "Discounts", href: "/employee/discounts", icon: Tag },
     ],
   },
   {
