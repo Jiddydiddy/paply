@@ -40,6 +40,18 @@ export default async function AdminCustomersPage({
     .select("id, name")
     .order("name");
 
+  // Load pending payroll changes count per org
+  const { data: pendingPayroll } = await supabase
+    .from("payroll_changes")
+    .select("organisation_id")
+    .is("included_in_report_at", null);
+
+  const payrollAlertMap = new Map<string, number>();
+  for (const p of pendingPayroll ?? []) {
+    const oid = p.organisation_id as string;
+    payrollAlertMap.set(oid, (payrollAlertMap.get(oid) ?? 0) + 1);
+  }
+
   // Load recent auth users for login activity
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data: authUsers } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
@@ -96,6 +108,8 @@ export default async function AdminCustomersPage({
       modules: moduleMap.get(o.id as string) ?? [],
       industry: (o.industry as string | null) ?? null,
       region: (o.region as string | null) ?? null,
+      pending_payroll: payrollAlertMap.get(o.id as string) ?? 0,
+      payday: (o.payday as number | null) ?? null,
     };
   });
 

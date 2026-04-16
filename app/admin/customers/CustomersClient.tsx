@@ -14,6 +14,8 @@ interface Customer {
   modules: string[];
   industry: string | null;
   region: string | null;
+  pending_payroll: number;
+  payday: number | null;
 }
 
 interface Stats {
@@ -29,7 +31,7 @@ interface Props {
   stats: Stats;
 }
 
-type Tab = "modules" | "employees" | "activity" | "notes";
+type Tab = "modules" | "payroll" | "employees" | "activity" | "notes";
 
 const PLAN_COLORS: Record<string, string> = {
   starter: "bg-surface-hover text-cream-muted",
@@ -124,6 +126,11 @@ export default function CustomersClient({ customers, allModules, stats }: Props)
                 <div className="flex items-center gap-3 text-[10px] text-cream-muted">
                   <span>{c.employee_count} employees</span>
                   <span className={STATUS_COLORS[c.status]}>{c.status}</span>
+                  {c.pending_payroll > 0 && (
+                    <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-1.5 py-0.5">
+                      {c.pending_payroll} payroll
+                    </span>
+                  )}
                   <span className="ml-auto">{new Date(c.joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}</span>
                 </div>
               </button>
@@ -191,8 +198,9 @@ function CustomerDetail({
     }
   }
 
-  const tabs: { key: Tab; label: string }[] = [
+  const tabs: { key: Tab; label: string; badge?: number }[] = [
     { key: "modules", label: "Modules" },
+    { key: "payroll", label: "Payroll", badge: customer.pending_payroll },
     { key: "employees", label: "Employees" },
     { key: "activity", label: "Activity" },
     { key: "notes", label: "Notes" },
@@ -228,11 +236,14 @@ function CustomerDetail({
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
               tab === t.key ? "bg-surface text-cream shadow-sm" : "text-cream-muted hover:text-cream"
             }`}
           >
             {t.label}
+            {t.badge ? (
+              <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 rounded-full px-1.5 py-0.5 leading-none">{t.badge}</span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -244,6 +255,7 @@ function CustomerDetail({
           allModules={allModules}
         />
       )}
+      {tab === "payroll" && <PayrollTab orgId={customer.id} orgName={customer.name} payday={customer.payday} />}
       {tab === "employees" && <EmployeesTab orgId={customer.id} />}
       {tab === "activity" && <ActivityTab orgId={customer.id} />}
       {tab === "notes" && <NotesTab orgId={customer.id} />}
@@ -334,6 +346,142 @@ function ModulesTab({
             })}
           </tbody>
         </table>
+      </div>
+    </div>
+  );
+}
+
+// ─── Payroll tab ──────────────────────────────────────────────────────────────
+
+function PayrollTab({ orgId, orgName, payday }: { orgId: string; orgName: string; payday: number | null }) {
+  const [data, setData] = useState<{
+    pending_changes: { id: string; change_type: string; effective_date: string; notes: string; employee_name: string; created_at: string }[];
+    employees: { id: string; name: string; gross_salary: number; employee_pension_pct: number; employer_pension_pct: number; status: string }[];
+    org: { payroll_frequency?: string; pension_provider?: string };
+  } | null>(null);
+
+  useState(() => {
+    fetch(`/api/admin/customers/payroll?orgId=${orgId}`)
+      .then((r) => r.json())
+      .then((d) => setData(d))
+      .catch(() => setData({ pending_changes: [], employees: [], org: {} }));
+  });
+
+  if (!data) return <p className="text-sm text-cream-muted">Loading payroll…</p>;
+
+  const activeEmps = data.employees.filter((e) => e.status !== "inactive");
+  const totalMonthlyGross = activeEmps.reduce((s, e) => s + e.gross_salary / 12, 0);
+  const totalEmployerNI = activeEmps.reduce((s, e) => s + Math.max(0, (e.gross_salary - 5000) * 0.138) / 12, 0);
+
+  const nextPayday = payday ?? 28;
+  const now = new Date();
+  const thisMonthPayday = new Date(now.getFullYear(), now.getMonth(), nextPayday);
+  const nextPayDate = now <= thisMonthPayday ? thisMonthPayday : new Date(now.getFullYear(), now.getMonth() + 1, nextPayday);
+  const daysUntilPayday = Math.max(0, Math.ceil((nextPayDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+
+  return (
+    <div className="space-y-5">
+      {/* Summary */}
+      <div className="grid grid-cols-4 gap-3">
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Headcount</p>
+          <p className="text-lg font-bold text-cream">{activeEmps.length}</p>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Monthly gross</p>
+          <p className="text-lg font-bold text-cream font-mono">£{Math.round(totalMonthlyGross).toLocaleString()}</p>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Employer NI</p>
+          <p className="text-lg font-bold text-cream font-mono">£{Math.round(totalEmployerNI).toLocaleString()}</p>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Next payday</p>
+          <p className="text-lg font-bold text-cream">
+            {daysUntilPayday}d
+            <span className="text-xs text-cream-muted font-normal ml-1">
+              ({nextPayDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })})
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* Pending changes — the alert */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-cream">
+            Pending payroll changes
+            {data.pending_changes.length > 0 && (
+              <span className="ml-2 text-xs font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-2 py-0.5">
+                {data.pending_changes.length} to action
+              </span>
+            )}
+          </h3>
+        </div>
+
+        {data.pending_changes.length === 0 ? (
+          <div className="bg-surface border border-surface-border rounded-xl p-4 text-center">
+            <p className="text-sm text-green">✓ No pending changes — payroll is clean for {orgName}</p>
+          </div>
+        ) : (
+          <div className="bg-surface border border-surface-border rounded-xl overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-surface-border">
+                  {["Employee", "Type", "Effective", "Notes"].map((h) => (
+                    <th key={h} className="px-4 py-2 text-left text-[10px] font-medium text-cream-muted uppercase tracking-wider">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.pending_changes.map((c) => (
+                  <tr key={c.id} className="border-b border-surface-border/50 last:border-0">
+                    <td className="px-4 py-2 text-cream">{c.employee_name}</td>
+                    <td className="px-4 py-2">
+                      <span className={`text-[10px] font-bold uppercase rounded-full px-2 py-0.5 ${
+                        c.change_type === "pension_change" ? "bg-coral-dim text-coral" :
+                        c.change_type === "ewa_deduction" ? "bg-green-dim text-green" :
+                        "bg-surface-hover text-cream-muted"
+                      }`}>
+                        {c.change_type.replace("_", " ")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-xs text-cream-muted">{c.effective_date}</td>
+                    <td className="px-4 py-2 text-xs text-cream-muted truncate max-w-[200px]">{c.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Full employee payroll table */}
+      <div>
+        <h3 className="text-sm font-semibold text-cream mb-3">Full payroll — {orgName}</h3>
+        <div className="bg-surface border border-surface-border rounded-xl overflow-hidden overflow-x-auto">
+          <table className="w-full text-sm min-w-[600px]">
+            <thead>
+              <tr className="border-b border-surface-border">
+                {["Employee", "Annual gross", "Monthly gross", "Emp pension %", "Er pension %", "Status"].map((h) => (
+                  <th key={h} className="px-4 py-2 text-left text-[10px] font-medium text-cream-muted uppercase tracking-wider">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.employees.map((e) => (
+                <tr key={e.id} className="border-b border-surface-border/50 last:border-0">
+                  <td className="px-4 py-2 text-cream">{e.name}</td>
+                  <td className="px-4 py-2 font-mono text-cream">£{e.gross_salary.toLocaleString()}</td>
+                  <td className="px-4 py-2 font-mono text-cream-muted">£{Math.round(e.gross_salary / 12).toLocaleString()}</td>
+                  <td className="px-4 py-2 font-mono text-cream-muted">{e.employee_pension_pct}%</td>
+                  <td className="px-4 py-2 font-mono text-cream-muted">{e.employer_pension_pct}%</td>
+                  <td className="px-4 py-2 text-xs text-cream-muted">{e.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
