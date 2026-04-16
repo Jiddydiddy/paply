@@ -1,8 +1,23 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { checkModuleAccess } from "@/lib/middleware/checkModuleAccess";
 import BenefitsClient from "@/components/benefits/BenefitsClient";
 import Link from "next/link";
+
+export interface CustomBenefit {
+  id: string;
+  name: string;
+  description: string | null;
+  icon: string;
+  url: string | null;
+  category: string;
+}
+
+export interface BenefitClickStat {
+  benefit_name: string;
+  benefit_id: string;
+  clicks: number;
+}
 
 export default async function BenefitsPage() {
   const supabase = createClient();
@@ -38,5 +53,53 @@ export default async function BenefitsPage() {
     );
   }
 
-  return <BenefitsClient />;
+  const service = createServiceClient();
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+  const [customRes, clicksRes] = await Promise.all([
+    service
+      .from("custom_benefits")
+      .select("id, name, description, icon, url, category")
+      .eq("organisation_id", orgId)
+      .eq("active", true)
+      .order("created_at", { ascending: false }),
+    service
+      .from("benefit_clicks")
+      .select("benefit_name, benefit_id")
+      .eq("organisation_id", orgId)
+      .gte("clicked_at", thirtyDaysAgo),
+  ]);
+
+  const customBenefits: CustomBenefit[] = (customRes.data ?? []).map((b) => ({
+    id: b.id as string,
+    name: b.name as string,
+    description: (b.description as string | null) ?? null,
+    icon: (b.icon as string) ?? "🎁",
+    url: (b.url as string | null) ?? null,
+    category: (b.category as string) ?? "Other",
+  }));
+
+  // Aggregate clicks by benefit_name
+  const clickMap = new Map<string, { id: string; count: number }>();
+  for (const row of clicksRes.data ?? []) {
+    const name = row.benefit_name as string;
+    const id = row.benefit_id as string;
+    const existing = clickMap.get(name);
+    clickMap.set(name, {
+      id: existing?.id ?? id,
+      count: (existing?.count ?? 0) + 1,
+    });
+  }
+  const clickStats: BenefitClickStat[] = Array.from(clickMap.entries())
+    .map(([name, { id, count }]) => ({ benefit_name: name, benefit_id: id, clicks: count }))
+    .sort((a, b) => b.clicks - a.clicks);
+
+  return (
+    <BenefitsClient
+      customBenefits={customBenefits}
+      clickStats={clickStats}
+      totalClicks30d={clicksRes.data?.length ?? 0}
+    />
+  );
 }

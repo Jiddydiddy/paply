@@ -670,8 +670,34 @@ function AllBenefitModal({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function BenefitsClient() {
+interface CustomBenefit {
+  id: string;
+  name: string;
+  description: string | null;
+  icon: string;
+  url: string | null;
+  category: string;
+}
+
+interface BenefitClickStat {
+  benefit_name: string;
+  benefit_id: string;
+  clicks: number;
+}
+
+interface BenefitsClientProps {
+  customBenefits?: CustomBenefit[];
+  clickStats?: BenefitClickStat[];
+  totalClicks30d?: number;
+}
+
+export default function BenefitsClient({
+  customBenefits = [],
+  clickStats = [],
+  totalClicks30d = 0,
+}: BenefitsClientProps) {
   const [selectedModal, setSelectedModal] = useState<ModalKey>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
 
   function openModal(key: ModalKey) {
     setSelectedModal(key);
@@ -687,12 +713,52 @@ export default function BenefitsClient() {
   return (
     <div className="space-y-8">
       {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-cream">Benefits Marketplace</h1>
-        <p className="text-sm text-cream-muted mt-0.5">
-          Perks and salary sacrifice schemes for your team.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-cream">Benefits Marketplace</h1>
+          <p className="text-sm text-cream-muted mt-0.5">
+            Perks and salary sacrifice schemes for your team.
+          </p>
+        </div>
+        <button
+          onClick={() => setShowAddForm(true)}
+          className="bg-coral text-white px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity flex-shrink-0"
+        >
+          + Add your own
+        </button>
       </div>
+
+      {/* Click-through reporting */}
+      {(totalClicks30d > 0 || clickStats.length > 0) && (
+        <section className="bg-surface border border-surface-border rounded-2xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-sm font-semibold text-cream">Engagement snapshot</p>
+              <p className="text-xs text-cream-muted mt-0.5">Last 30 days</p>
+            </div>
+            <div className="text-right">
+              <p className="font-display text-2xl font-bold text-coral">{totalClicks30d}</p>
+              <p className="text-[10px] text-cream-muted">total clicks</p>
+            </div>
+          </div>
+          {clickStats.length > 0 && (
+            <div className="space-y-2">
+              {clickStats.slice(0, 8).map((stat) => {
+                const pct = totalClicks30d > 0 ? (stat.clicks / totalClicks30d) * 100 : 0;
+                return (
+                  <div key={stat.benefit_id} className="flex items-center gap-3">
+                    <span className="text-xs text-cream truncate flex-1 min-w-0">{stat.benefit_name}</span>
+                    <div className="w-24 h-1.5 bg-surface-hover rounded-full overflow-hidden flex-shrink-0">
+                      <div className="h-full bg-coral rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="text-xs text-cream-muted font-mono w-8 text-right flex-shrink-0">{stat.clicks}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Section 1: Featured benefits */}
       <section className="space-y-3">
@@ -748,6 +814,50 @@ export default function BenefitsClient() {
         </div>
       </section>
 
+      {/* Section 3: Custom (employer-added) benefits */}
+      {customBenefits.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-cream">Your custom benefits</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {customBenefits.map((b) => (
+              <div key={b.id} className="bg-surface border border-surface-border rounded-2xl p-5">
+                <div className="text-2xl mb-3">{b.icon}</div>
+                <p className="font-semibold text-cream text-sm mb-1">{b.name}</p>
+                {b.description && (
+                  <p className="text-xs text-cream-muted mb-2">{b.description}</p>
+                )}
+                <p className="text-[10px] text-cream-muted/70 mb-3">{b.category}</p>
+                <div className="flex items-center gap-2">
+                  {b.url && (
+                    <a
+                      href={b.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-coral font-semibold hover:underline"
+                    >
+                      Visit →
+                    </a>
+                  )}
+                  <button
+                    onClick={async () => {
+                      await fetch("/api/admin/benefits", {
+                        method: "DELETE",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ id: b.id }),
+                      });
+                      window.location.reload();
+                    }}
+                    className="text-xs text-cream-muted hover:text-red-400 transition-colors ml-auto"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Modals */}
       {selectedModal === "eap" && <EAPModal onClose={closeModal} />}
       {selectedModal === "ifa" && <IFAModal onClose={closeModal} />}
@@ -755,6 +865,87 @@ export default function BenefitsClient() {
       {isAllBenefitKey(selectedModal) && (
         <AllBenefitModal modalKey={selectedModal} onClose={closeModal} />
       )}
+      {showAddForm && <AddBenefitModal onClose={() => setShowAddForm(false)} />}
     </div>
+  );
+}
+
+// ─── Add benefit modal ────────────────────────────────────────────────────────
+
+const ICONS = ["🎁", "🏥", "🚲", "⚡", "💻", "🧘", "🛡️", "🦷", "🧠", "💰", "☕", "🎬", "💪", "🎯"];
+
+function AddBenefitModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [icon, setIcon] = useState("🎁");
+  const [url, setUrl] = useState("");
+  const [category, setCategory] = useState("Other");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit() {
+    if (!name.trim()) { setError("Name is required."); return; }
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/benefits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description, icon, url: url || null, category }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Failed."); return; }
+      window.location.reload();
+    } catch { setError("Network error."); }
+    finally { setSubmitting(false); }
+  }
+
+  return (
+    <ModalOverlay onClose={onClose}>
+      <ModalHeader title="Add a custom benefit" onClose={onClose} />
+      <div className="p-6 space-y-4">
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">Icon</label>
+          <div className="flex flex-wrap gap-2">
+            {ICONS.map((i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setIcon(i)}
+                className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg transition-colors ${
+                  icon === i ? "bg-coral-dim border border-coral/30" : "bg-surface border border-surface-border hover:border-white/20"
+                }`}
+              >
+                {i}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">Name</label>
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Company gym membership" className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">Description (optional)</label>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="A short description employees will see" className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50 resize-none" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">Link (optional)</label>
+          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-cream-muted mb-1.5">Category</label>
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-cream text-sm outline-none focus:border-coral/40">
+            {["Health", "Fitness", "Financial", "Travel", "Food", "Tech", "Lifestyle", "Other"].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        {error && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>}
+        <button onClick={handleSubmit} disabled={submitting} className="w-full bg-coral text-white font-semibold py-2.5 rounded-lg text-sm hover:opacity-90 transition-opacity disabled:opacity-40">
+          {submitting ? "Adding…" : "Add benefit"}
+        </button>
+      </div>
+    </ModalOverlay>
   );
 }
