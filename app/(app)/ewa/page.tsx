@@ -262,6 +262,18 @@ export default function EWAPage() {
         </p>
       </div>
 
+      {/* Payment processing banner */}
+      <div className="bg-surface border border-yellow-500/20 rounded-xl p-4 flex items-start gap-3">
+        <span className="flex-shrink-0 w-8 h-8 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-400 text-sm">⚡</span>
+        <div>
+          <p className="text-sm font-semibold text-cream">Payment processing is coming soon</p>
+          <p className="text-xs text-cream-muted mt-0.5 leading-relaxed">
+            Approved EWA requests currently require manual bank transfer to the employee.
+            We&apos;ll notify you when instant Faster Payments is available.
+          </p>
+        </div>
+      </div>
+
       {/* Employer overview */}
       <div className="grid grid-cols-3 gap-4">
         <Card>

@@ -659,15 +659,17 @@ export default function PayClient({ data }: Props) {
 
         {/* Earned wage access — full-width card, impossible to miss */}
         {data.ewa_enabled && (
-          <button
-            onClick={() => setShowEWA(true)}
-            className="w-full text-left bg-green-dim border border-green/30 rounded-2xl p-4 mb-4 hover:border-green/50 transition-colors"
-          >
+          <div className="relative w-full text-left bg-green-dim border border-green/30 rounded-2xl p-4 mb-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-green font-bold uppercase tracking-widest mb-1">
-                  Earned wage access
-                </p>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-[10px] text-green font-bold uppercase tracking-widest">
+                    Earned wage access
+                  </p>
+                  <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-2 py-0.5 uppercase tracking-wider">
+                    Coming soon
+                  </span>
+                </div>
                 <p className="font-display text-2xl font-bold text-cream">
                   £{data.max_drawdown.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
@@ -675,11 +677,17 @@ export default function PayClient({ data }: Props) {
                   Available to withdraw now · {data.today_day} of {data.days_in_month} days earned
                 </p>
               </div>
-              <span className="flex-shrink-0 bg-green text-background font-semibold px-4 py-2 rounded-xl text-xs">
+              <span
+                className="flex-shrink-0 bg-green/40 text-background font-semibold px-4 py-2 rounded-xl text-xs cursor-not-allowed opacity-60"
+                title="Early wage access is being set up for your organisation — available soon."
+              >
                 Request →
               </span>
             </div>
-          </button>
+            <p className="text-[10px] text-cream-muted/70 mt-2">
+              Early wage access is being set up for your organisation — available soon.
+            </p>
+          </div>
         )}
 
         {/* My requests — always visible, not buried in a tab */}
