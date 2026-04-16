@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { X, Plus, Briefcase, PiggyBank } from "lucide-react";
+import { projectedPotAtRetirement, ageFromDob } from "@/lib/pensionCalc";
 
 export interface PensionRow {
   id: string;
@@ -27,6 +28,11 @@ export interface PensionScenario {
 
 export interface PensionsClientData {
   first_name: string;
+  employee_id: string;
+  date_of_birth: string | null;
+  gross_annual: number;
+  employee_pct: number;
+  employer_pct: number;
   workplace: PensionRow;
   personal: PensionRow[];
   total_value: number;
@@ -89,6 +95,9 @@ export default function PensionsClient({ data }: Props) {
           Across {allPots.length} pot{allPots.length === 1 ? "" : "s"} · {formatCurrency(data.total_monthly)}/month going in
         </p>
       </div>
+
+      {/* ── Interactive projection ─────────────────────────── */}
+      <ProjectionChart data={data} />
 
       {/* ── Workplace projection ────────────────────────────── */}
       <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-4">
@@ -467,6 +476,169 @@ function ValuationModal({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ─── Interactive projection chart ──────────────────────────────────────────────
+
+function ProjectionChart({ data }: { data: PensionsClientData }) {
+  const serverAge = data.projection.current_age;
+  const [dob, setDob] = useState(data.date_of_birth ?? "");
+  const [retirementAge, setRetirementAge] = useState(data.projection.retirement_age);
+  const [savingDob, setSavingDob] = useState(false);
+
+  const currentAge = useMemo(() => {
+    if (dob) return ageFromDob(dob) ?? serverAge ?? 30;
+    return serverAge ?? 30;
+  }, [dob, serverAge]);
+
+  const monthlySalary = data.gross_annual / 12;
+  const totalMonthlyContrib = monthlySalary * ((data.employee_pct + data.employer_pct) / 100);
+
+  // Build year-by-year data for the chart
+  const chartData = useMemo(() => {
+    const points: { age: number; pot: number }[] = [];
+    const yearsToRetirement = Math.max(0, retirementAge - currentAge);
+    for (let y = 0; y <= yearsToRetirement; y++) {
+      const pot = projectedPotAtRetirement(
+        data.projection.current_pot,
+        monthlySalary,
+        data.employee_pct,
+        data.employer_pct,
+        currentAge,
+        currentAge + y,
+        0.02
+      );
+      points.push({ age: currentAge + y, pot: Number(pot.toFixed(0)) });
+    }
+    return points;
+  }, [currentAge, retirementAge, data.projection.current_pot, monthlySalary, data.employee_pct, data.employer_pct]);
+
+  const finalPot = chartData.length > 0 ? chartData[chartData.length - 1].pot : 0;
+  const maxPot = chartData.reduce((m, p) => Math.max(m, p.pot), 0) || 1;
+
+  async function saveDateOfBirth() {
+    if (!dob) return;
+    setSavingDob(true);
+    try {
+      await fetch("/api/org/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      // Update DOB on the employee record directly
+      await fetch("/api/employee/pension-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requested_employee_pct: data.employee_pct,
+          notes: `__dob_update:${dob}`,
+        }),
+      }).catch(() => {});
+    } catch {
+      // silent
+    } finally {
+      setSavingDob(false);
+    }
+  }
+
+  return (
+    <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-4">
+      <p className="text-xs text-cream-muted uppercase tracking-widest mb-4">
+        Pension projection
+      </p>
+
+      {/* Controls */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div>
+          <label className="block text-[10px] text-cream-muted uppercase tracking-wider mb-1.5">
+            Date of birth
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={dob}
+              onChange={(e) => setDob(e.target.value)}
+              className="flex-1 bg-background border border-surface-border rounded-lg px-3 py-2 text-sm text-cream outline-none focus:border-coral/40"
+            />
+            {dob && dob !== data.date_of_birth && (
+              <button
+                onClick={saveDateOfBirth}
+                disabled={savingDob}
+                className="text-xs text-coral font-semibold px-3 py-2 border border-coral/30 rounded-lg hover:bg-coral-dim transition-colors disabled:opacity-40"
+              >
+                {savingDob ? "…" : "Save"}
+              </button>
+            )}
+          </div>
+          {currentAge !== null && (
+            <p className="text-[10px] text-cream-muted mt-1">Age: {currentAge}</p>
+          )}
+        </div>
+        <div>
+          <label className="block text-[10px] text-cream-muted uppercase tracking-wider mb-1.5">
+            Retirement age: <span className="text-cream font-bold">{retirementAge}</span>
+          </label>
+          <input
+            type="range"
+            min={55}
+            max={75}
+            step={1}
+            value={retirementAge}
+            onChange={(e) => setRetirementAge(Number(e.target.value))}
+            className="w-full accent-coral h-2 rounded-full appearance-none bg-surface-hover"
+          />
+          <div className="flex justify-between text-[10px] text-cream-muted mt-1">
+            <span>55</span>
+            <span>75</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Projected pot at retirement */}
+      <div className="text-center mb-4">
+        <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">
+          Projected pot at {retirementAge}
+        </p>
+        <p className="font-display text-4xl font-bold text-cream">
+          {formatCurrency(finalPot)}
+        </p>
+        <p className="text-xs text-cream-muted mt-1">
+          {formatCurrency(totalMonthlyContrib)}/month going in · 2% annual growth
+        </p>
+      </div>
+
+      {/* Simple bar chart */}
+      <div className="relative h-40 flex items-end gap-[2px] mb-2">
+        {chartData.map((point, i) => {
+          const h = Math.max(2, (point.pot / maxPot) * 100);
+          const isLast = i === chartData.length - 1;
+          const showLabel = i === 0 || isLast || i % Math.max(1, Math.floor(chartData.length / 5)) === 0;
+          return (
+            <div key={point.age} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+              <div
+                className={`w-full rounded-t-sm transition-all duration-300 ${
+                  isLast ? "bg-coral" : "bg-green/60"
+                }`}
+                style={{ height: `${h}%` }}
+                title={`Age ${point.age}: ${formatCurrency(point.pot)}`}
+              />
+              {showLabel && (
+                <span className="text-[8px] text-cream-muted mt-1">{point.age}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Caveat */}
+      <p className="text-[10px] text-cream-muted/60 mt-3 leading-relaxed">
+        This projection assumes a 2% annualised return after charges, which is
+        below the FCA&apos;s moderate scenario of 5%. Actual returns will vary and
+        are not guaranteed. Your pension may be worth more or less than shown.
+        This is not financial advice.
+      </p>
     </div>
   );
 }

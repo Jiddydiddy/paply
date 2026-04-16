@@ -12,6 +12,7 @@ import {
   ClipboardList,
   CreditCard,
   Shield,
+  PiggyBank,
   Star,
   Gift,
   Activity,
@@ -56,6 +57,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "My Money",
     items: [
       { label: "Pay", href: "/employee/pay", icon: CreditCard },
+      { label: "Pensions", href: "/employee/pensions", icon: PiggyBank },
       { label: "Benefits", href: "/employee/benefits", icon: Shield },
     ],
   },

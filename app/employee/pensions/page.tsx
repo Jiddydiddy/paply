@@ -145,7 +145,8 @@ export default async function EmployeePensionsPage() {
             monthlySalary,
             empPct,
             erPct,
-            pensionStartDate
+            pensionStartDate,
+            0.02
           ).toFixed(2)
         )
       : 0;
@@ -155,9 +156,9 @@ export default async function EmployeePensionsPage() {
     monthlySalary,
     empPct,
     erPct,
-    currentAge ?? 30, // default to 30 if DOB not set
+    currentAge ?? 30,
     67,
-    0.05
+    0.02
   );
 
   const ssSaving =
@@ -167,6 +168,11 @@ export default async function EmployeePensionsPage() {
 
   const data: PensionsClientData = {
     first_name: emp?.first_name ?? "",
+    employee_id: employeeId,
+    date_of_birth: emp?.date_of_birth ?? null,
+    gross_annual: grossAnnual,
+    employee_pct: empPct,
+    employer_pct: erPct,
     workplace,
     personal,
     total_value: Number(totalValue.toFixed(2)),
