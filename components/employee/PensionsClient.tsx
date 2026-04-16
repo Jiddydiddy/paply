@@ -17,12 +17,29 @@ export interface PensionRow {
   read_only: boolean;
 }
 
+export interface PensionScenario {
+  label: string;
+  employeePct: number;
+  monthlyContrib: number;
+  potAtRetirement: number;
+  takeHomeImpact: number;
+}
+
 export interface PensionsClientData {
   first_name: string;
   workplace: PensionRow;
   personal: PensionRow[];
   total_value: number;
   total_monthly: number;
+  projection: {
+    current_pot: number;
+    current_age: number | null;
+    retirement_age: number;
+    scenarios: PensionScenario[];
+    ss_saving_monthly: number;
+    salary_sacrifice_active: boolean;
+    pot_is_estimated: boolean;
+  };
 }
 
 interface Props {
@@ -43,6 +60,7 @@ const TYPE_LABELS: Record<PensionRow["pension_type"], string> = {
 
 export default function PensionsClient({ data }: Props) {
   const [showAdd, setShowAdd] = useState(false);
+  const [showRequest, setShowRequest] = useState(false);
   const [valuationTarget, setValuationTarget] = useState<PensionRow | null>(null);
 
   const allPots = [data.workplace, ...data.personal];
@@ -72,13 +90,89 @@ export default function PensionsClient({ data }: Props) {
         </p>
       </div>
 
-      {/* Add button */}
+      {/* ── Workplace projection ────────────────────────────── */}
+      <div className="bg-surface rounded-2xl border border-white/5 p-5 mb-4">
+        <p className="text-xs text-cream-muted uppercase tracking-widest mb-3">
+          Your workplace pension
+        </p>
+        <div className="grid grid-cols-3 gap-3 mb-4">
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-0.5">Current pot</p>
+            <p className="font-display text-xl font-bold text-cream">
+              {formatCurrency(data.projection.current_pot)}
+            </p>
+            {data.projection.pot_is_estimated && (
+              <p className="text-[9px] text-cream-muted/60 mt-0.5">estimated</p>
+            )}
+          </div>
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-0.5">Monthly in</p>
+            <p className="font-display text-xl font-bold text-green">{formatCurrency(data.total_monthly)}</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-0.5">Retirement age</p>
+            <p className="font-display text-xl font-bold text-cream">{data.projection.retirement_age}</p>
+          </div>
+        </div>
+        {!data.projection.salary_sacrifice_active && data.projection.ss_saving_monthly > 0 && (
+          <div className="bg-green-dim border border-green/20 rounded-xl p-3 text-xs text-cream">
+            <strong className="text-green">Save {formatCurrency(data.projection.ss_saving_monthly)}/month</strong> in employer NI by switching to salary sacrifice.
+            Request it when you increase your pension below.
+          </div>
+        )}
+      </div>
+
+      {/* ── Scenarios ──────────────────────────────────────── */}
+      <div className="mb-5">
+        <p className="text-xs text-cream-muted uppercase tracking-widest mb-3">
+          What could your pension be worth at {data.projection.retirement_age}?
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {data.projection.scenarios.map((s, i) => (
+            <div
+              key={s.label}
+              className={`rounded-2xl border p-4 ${
+                i === 0
+                  ? "bg-surface border-white/5"
+                  : i === 1
+                  ? "bg-coral-dim border-coral/30"
+                  : "bg-green-dim border-green/30"
+              }`}
+            >
+              <p className="text-[10px] text-cream-muted uppercase tracking-widest mb-2">
+                {s.label} ({s.employeePct}%)
+              </p>
+              <p className="font-display text-2xl font-bold text-cream mb-1">
+                {formatCurrency(s.potAtRetirement)}
+              </p>
+              <p className="text-xs text-cream-muted">
+                {formatCurrency(s.monthlyContrib)}/mo going in
+              </p>
+              {s.takeHomeImpact !== 0 && (
+                <p className="text-xs text-cream-muted mt-1">
+                  Take-home: <span className={s.takeHomeImpact < 0 ? "text-coral" : "text-green"}>{s.takeHomeImpact > 0 ? "+" : ""}{formatCurrency(s.takeHomeImpact)}</span>/mo
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Request increase ───────────────────────────────── */}
       <button
-        onClick={() => setShowAdd(true)}
+        onClick={() => setShowRequest(true)}
         className="w-full bg-coral text-white font-semibold rounded-xl py-3 text-sm hover:opacity-90 transition-opacity mb-5 flex items-center justify-center gap-2"
       >
+        Request pension increase
+      </button>
+
+      {/* ── Add personal pot ───────────────────────────────── */}
+      <button
+        onClick={() => setShowAdd(true)}
+        className="w-full border border-white/10 text-cream font-semibold rounded-xl py-3 text-sm hover:bg-surface-hover transition-colors mb-5 flex items-center justify-center gap-2"
+      >
         <Plus size={16} />
-        Add a pension pot
+        Add a personal pension pot
       </button>
 
       {/* Pots list */}
@@ -92,6 +186,12 @@ export default function PensionsClient({ data }: Props) {
         ))}
       </div>
 
+      {showRequest && (
+        <RequestIncreaseModal
+          currentPct={data.workplace.notes?.match(/^(\d+(?:\.\d+)?)%/)?.[1] ?? "5"}
+          onClose={() => setShowRequest(false)}
+        />
+      )}
       {showAdd && <AddPensionModal onClose={() => setShowAdd(false)} />}
       {valuationTarget && (
         <ValuationModal
@@ -366,6 +466,125 @@ function ValuationModal({
             {submitting ? "Saving…" : "Save new value"}
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Request increase modal with slider ───────────────────────────────────────
+
+function RequestIncreaseModal({
+  currentPct,
+  onClose,
+}: {
+  currentPct: string;
+  onClose: () => void;
+}) {
+  const basePct = Number(currentPct) || 5;
+  const [increase, setIncrease] = useState(2);
+  const newPct = basePct + increase;
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit() {
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/employee/pension-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requested_employee_pct: newPct,
+          notes: `Increase from ${basePct}% to ${newPct}% (via pension page slider)`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to submit request.");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError("Network error.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+      <div
+        className="bg-[#0F1318] border border-surface-border rounded-t-2xl sm:rounded-2xl w-full sm:max-w-sm safe-bottom"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-5 pb-4 border-b border-surface-border">
+          <h2 className="text-base font-semibold text-cream">Increase your pension</h2>
+          <button onClick={onClose} className="text-cream-muted hover:text-cream"><X size={18} /></button>
+        </div>
+
+        {submitted ? (
+          <div className="flex flex-col items-center gap-3 py-10 px-6 text-center">
+            <div className="w-12 h-12 bg-green-dim border border-green/20 rounded-full flex items-center justify-center">
+              <span className="text-green text-2xl">✓</span>
+            </div>
+            <p className="text-green font-semibold">Request submitted</p>
+            <p className="text-sm text-cream-muted">Your HR admin will review and approve.</p>
+          </div>
+        ) : (
+          <div className="p-5 space-y-5">
+            {/* Current → New */}
+            <div className="flex items-center justify-center gap-4">
+              <div className="text-center">
+                <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Current</p>
+                <p className="font-display text-3xl font-bold text-cream">{basePct}%</p>
+              </div>
+              <span className="text-cream-muted text-xl mt-4">→</span>
+              <div className="text-center">
+                <p className="text-[10px] text-coral uppercase tracking-wider font-bold mb-1">New</p>
+                <p className="font-display text-3xl font-bold text-coral">{newPct}%</p>
+              </div>
+            </div>
+
+            {/* Slider */}
+            <div>
+              <label className="block text-xs font-medium text-cream-muted mb-2">
+                Increase by <span className="text-cream font-bold">{increase}%</span>
+              </label>
+              <input
+                type="range"
+                min={1}
+                max={Math.min(20, 100 - basePct)}
+                step={1}
+                value={increase}
+                onChange={(e) => setIncrease(Number(e.target.value))}
+                className="w-full accent-coral h-2 rounded-full appearance-none bg-surface-hover"
+              />
+              <div className="flex justify-between text-[10px] text-cream-muted mt-1">
+                <span>+1%</span>
+                <span>+{Math.min(20, 100 - basePct)}%</span>
+              </div>
+            </div>
+
+            {error && (
+              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
+
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="w-full bg-coral text-white font-semibold rounded-xl py-3 text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
+            >
+              {submitting ? "Submitting…" : `Request ${newPct}% contribution`}
+            </button>
+
+            <p className="text-[10px] text-cream-muted/60 text-center">
+              Your employer will review and can approve as standard or salary sacrifice.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

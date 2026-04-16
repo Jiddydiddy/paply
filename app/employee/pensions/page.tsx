@@ -3,7 +3,14 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import PensionsClient, {
   type PensionsClientData,
   type PensionRow,
+  type PensionScenario,
 } from "@/components/employee/PensionsClient";
+import {
+  estimatedPot,
+  pensionScenarios,
+  calculateSalarySacrificeNISaving,
+  ageFromDob,
+} from "@/lib/pensionCalc";
 
 export default async function EmployeePensionsPage() {
   const supabase = createClient();
@@ -43,7 +50,7 @@ export default async function EmployeePensionsPage() {
     service
       .from("employees")
       .select(
-        "first_name, gross_salary, employee_pension_pct, employer_pension_pct, salary_sacrifice_enabled"
+        "first_name, gross_salary, employee_pension_pct, employer_pension_pct, salary_sacrifice_enabled, pension_pot_value, pension_start_date, date_of_birth, start_date"
       )
       .eq("id", employeeId)
       .single(),
@@ -67,6 +74,10 @@ export default async function EmployeePensionsPage() {
     employee_pension_pct: number | null;
     employer_pension_pct: number | null;
     salary_sacrifice_enabled: boolean | null;
+    pension_pot_value: number | null;
+    pension_start_date: string | null;
+    date_of_birth: string | null;
+    start_date: string | null;
   } | null;
 
   const org = orgRes.data as {
@@ -118,12 +129,57 @@ export default async function EmployeePensionsPage() {
     0
   );
 
+  // ── Pension projections ──────────────────────────────────────
+  const monthlySalary = grossAnnual / 12;
+  const currentAge = ageFromDob(emp?.date_of_birth ?? null);
+  const pensionStartDate =
+    emp?.pension_start_date ?? emp?.start_date ?? null;
+
+  // Use real pot value if entered, otherwise estimate from contributions
+  const currentPotValue =
+    emp?.pension_pot_value != null
+      ? Number(emp.pension_pot_value)
+      : pensionStartDate
+      ? Number(
+          estimatedPot(
+            monthlySalary,
+            empPct,
+            erPct,
+            pensionStartDate
+          ).toFixed(2)
+        )
+      : 0;
+
+  const scenarios: PensionScenario[] = pensionScenarios(
+    currentPotValue,
+    monthlySalary,
+    empPct,
+    erPct,
+    currentAge ?? 30, // default to 30 if DOB not set
+    67,
+    0.05
+  );
+
+  const ssSaving =
+    emp?.salary_sacrifice_enabled
+      ? 0
+      : calculateSalarySacrificeNISaving(monthlyEmployeeContrib);
+
   const data: PensionsClientData = {
     first_name: emp?.first_name ?? "",
     workplace,
     personal,
     total_value: Number(totalValue.toFixed(2)),
     total_monthly: Number(totalMonthly.toFixed(2)),
+    projection: {
+      current_pot: currentPotValue,
+      current_age: currentAge,
+      retirement_age: 67,
+      scenarios,
+      ss_saving_monthly: Number(ssSaving.toFixed(2)),
+      salary_sacrifice_active: !!emp?.salary_sacrifice_enabled,
+      pot_is_estimated: emp?.pension_pot_value == null,
+    },
   };
 
   return <PensionsClient data={data} />;
