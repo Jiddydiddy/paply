@@ -87,7 +87,7 @@ const jsonLd = {
       ],
       contactPoint: {
         "@type": "ContactPoint",
-        email: "jack@paply.io",
+        email: "hello@paply.io",
         contactType: "customer support",
         availableLanguage: "English",
       },

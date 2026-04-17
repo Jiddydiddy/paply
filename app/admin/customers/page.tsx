@@ -121,11 +121,34 @@ export default async function AdminCustomersPage({
     0
   );
 
+  // Load leads
+  const { data: leadsData } = await supabase
+    .from("leads")
+    .select("id, email, phone, company_name, headcount, role, industry, source, funnel_stage, created_at, calendly_clicked_at, booking_confirmed_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
+
+  const leads = (leadsData ?? []).map((l) => ({
+    id: l.id as string,
+    email: (l.email as string) ?? "",
+    phone: (l.phone as string | null) ?? null,
+    company_name: (l.company_name as string | null) ?? null,
+    headcount: (l.headcount as string | null) ?? null,
+    role: (l.role as string | null) ?? null,
+    industry: (l.industry as string | null) ?? null,
+    source: (l.source as string | null) ?? null,
+    funnel_stage: (l.funnel_stage as string | null) ?? "new",
+    created_at: (l.created_at as string) ?? "",
+    calendly_clicked: !!(l.calendly_clicked_at as string | null),
+    booking_confirmed: !!(l.booking_confirmed_at as string | null),
+  }));
+
   return (
     <CustomersClient
       customers={customers}
+      leads={leads}
       allModules={(allModules ?? []).map((m) => m.name as string)}
-      stats={{ totalCustomers, activeThisWeek, trialCustomers, mrr }}
+      stats={{ totalCustomers, activeThisWeek, trialCustomers, mrr, totalLeads: leads.length }}
     />
   );
 }

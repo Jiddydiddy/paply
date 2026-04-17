@@ -68,7 +68,7 @@ const BODY_HTML = `
     <span class="doc-meta-item">UK GDPR compliant</span>
   </div>
   <div class="intro-box">
-    <strong>Your privacy matters to us.</strong> This policy explains what data we collect, why we collect it, how we use it, and what rights you have under UK GDPR and the Data Protection Act 2018. We process personal data only to provide our services and will never sell your data to third parties. Questions? Contact us at <strong>jack@paply.io</strong>.
+    <strong>Your privacy matters to us.</strong> This policy explains what data we collect, why we collect it, how we use it, and what rights you have under UK GDPR and the Data Protection Act 2018. We process personal data only to provide our services and will never sell your data to third parties. Questions? Contact us at <strong>privacy@paply.io</strong>.
   </div>
 
   <div class="clause">
@@ -76,7 +76,7 @@ const BODY_HTML = `
     <h2>Who we are</h2>
     <p>Paply Ltd is the data controller for personal data collected through the Paply platform at paply.io. We are registered in England and Wales.</p>
     <p><strong>Data Controller:</strong> Paply Ltd</p>
-    <p><strong>Contact:</strong> jack@paply.io</p>
+    <p><strong>Contact:</strong> privacy@paply.io</p>
     <p><strong>Website:</strong> paply.io</p>
     <p>Where we process employee data on behalf of our customers (employers), the employer is the data controller and Paply acts as data processor. Our Data Processing Agreement governs this relationship.</p>
   </div>
@@ -154,7 +154,7 @@ const BODY_HTML = `
       <div class="right-card"><div class="right-title">Rights re: automated decisions</div><div class="right-desc">Request human review of any automated decisions that affect you</div></div>
       <div class="right-card"><div class="right-title">Right to withdraw consent</div><div class="right-desc">Withdraw consent at any time where processing is consent-based</div></div>
     </div>
-    <p>To exercise any right, email jack@paply.io. We will respond within 30 days. If you are unhappy with our response you have the right to complain to the ICO at ico.org.uk.</p>
+    <p>To exercise any right, email privacy@paply.io. We will respond within 30 days. If you are unhappy with our response you have the right to complain to the ICO at ico.org.uk.</p>
   </div>
 
   <div class="clause">
@@ -179,7 +179,7 @@ const BODY_HTML = `
     <h2>Contact and complaints</h2>
     <div class="contact-card">
       <h3>Data queries and subject access requests</h3>
-      <div class="contact-row"><span class="contact-label">Email</span><span class="contact-val"><a href="mailto:jack@paply.io">jack@paply.io</a></span></div>
+      <div class="contact-row"><span class="contact-label">Email</span><span class="contact-val"><a href="mailto:privacy@paply.io">privacy@paply.io</a></span></div>
       <div class="contact-row"><span class="contact-label">Response</span><span class="contact-val" style="color:rgba(244,243,239,0.5);font-size:12px;">Within 30 days for all GDPR requests</span></div>
       <div class="contact-row" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
         <span class="contact-label" style="min-width:80px;">ICO</span>

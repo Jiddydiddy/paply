@@ -249,7 +249,7 @@ const BODY_HTML = `
     <div class="disclosure-box">
       <h3>Found a security issue?</h3>
       <p>We welcome responsible disclosure of security vulnerabilities. If you discover a potential security issue in Paply, please contact us before disclosing it publicly. We will investigate promptly and work with you to address it.</p>
-      <p>Email us at <a href="mailto:jack@paply.io">jack@paply.io</a> with a description of the issue and steps to reproduce. We commit to acknowledging your report within 48 hours and keeping you updated on our progress.</p>
+      <p>Email us at <a href="mailto:hello@paply.io">hello@paply.io</a> with a description of the issue and steps to reproduce. We commit to acknowledging your report within 48 hours and keeping you updated on our progress.</p>
       <p style="margin-bottom:0;">We do not currently offer a bug bounty programme, but we deeply appreciate responsible disclosure and will acknowledge your contribution.</p>
     </div>
   </div>

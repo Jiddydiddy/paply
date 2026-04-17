@@ -113,7 +113,7 @@ export default function AboutPage() {
             </div>
             <div>
               <p className="font-display font-bold text-cream text-xl mb-1" style={{ letterSpacing: "-0.02em" }}>Jack Dewhurst</p>
-              <p className="text-sm text-cream/40 mb-5">Founder · jack@paply.io</p>
+              <p className="text-sm text-cream/40 mb-5">Founder · hello@paply.io</p>
               <div className="space-y-4 text-base text-cream/60 leading-relaxed">
                 <p>
                   I built Paply because I watched the same problem play out repeatedly: smart founders building real businesses, totally in the dark about their people costs.
@@ -173,7 +173,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <p className="mt-6 text-sm text-cream/25">
-            Or email directly: <a href="mailto:jack@paply.io" className="text-cream/40 hover:text-cream transition-colors">jack@paply.io</a>
+            Or email directly: <a href="mailto:hello@paply.io" className="text-cream/40 hover:text-cream transition-colors">hello@paply.io</a>
           </p>
         </div>
       </div>

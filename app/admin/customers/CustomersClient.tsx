@@ -18,15 +18,32 @@ interface Customer {
   payday: number | null;
 }
 
+interface Lead {
+  id: string;
+  email: string;
+  phone: string | null;
+  company_name: string | null;
+  headcount: string | null;
+  role: string | null;
+  industry: string | null;
+  source: string | null;
+  funnel_stage: string;
+  created_at: string;
+  calendly_clicked: boolean;
+  booking_confirmed: boolean;
+}
+
 interface Stats {
   totalCustomers: number;
   activeThisWeek: number;
   trialCustomers: number;
   mrr: number;
+  totalLeads: number;
 }
 
 interface Props {
   customers: Customer[];
+  leads: Lead[];
   allModules: string[];
   stats: Stats;
 }
@@ -62,7 +79,10 @@ const MODULE_META: Record<string, { affects: string }> = {
   "Accountant Portal": { affects: "Employer" },
 };
 
-export default function CustomersClient({ customers, allModules, stats }: Props) {
+type View = "customers" | "leads";
+
+export default function CustomersClient({ customers, leads, allModules, stats }: Props) {
+  const [view, setView] = useState<View>("customers");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Customer | null>(null);
   const [tab, setTab] = useState<Tab>("modules");
@@ -70,6 +90,10 @@ export default function CustomersClient({ customers, allModules, stats }: Props)
 
   const filtered = customers.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredLeads = leads.filter((l) =>
+    (l.email + (l.company_name ?? "")).toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -85,11 +109,28 @@ export default function CustomersClient({ customers, allModules, stats }: Props)
             + Onboard new customer
           </button>
         </div>
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-5 gap-4">
           <StatCard label="Total customers" value={String(stats.totalCustomers)} />
           <StatCard label="Active this week" value={String(stats.activeThisWeek)} accent="green" />
           <StatCard label="Trial (no payment)" value={String(stats.trialCustomers)} accent="yellow" />
           <StatCard label="MRR estimate" value={`£${stats.mrr.toLocaleString()}`} accent="coral" />
+          <StatCard label="Leads" value={String(stats.totalLeads)} />
+        </div>
+
+        {/* View switcher */}
+        <div className="flex gap-2 mt-4">
+          <button
+            onClick={() => { setView("customers"); setSelected(null); }}
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === "customers" ? "bg-coral text-white" : "bg-surface text-cream-muted border border-surface-border hover:text-cream"}`}
+          >
+            Customers ({stats.totalCustomers})
+          </button>
+          <button
+            onClick={() => { setView("leads"); setSelected(null); }}
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === "leads" ? "bg-coral text-white" : "bg-surface text-cream-muted border border-surface-border hover:text-cream"}`}
+          >
+            Leads ({stats.totalLeads})
+          </button>
         </div>
       </div>
 
@@ -106,37 +147,84 @@ export default function CustomersClient({ customers, allModules, stats }: Props)
             />
           </div>
           <div className="flex-1 overflow-y-auto">
-            {filtered.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => { setSelected(c); setTab("modules"); }}
-                className={`w-full text-left px-4 py-3 border-b border-surface-border/50 hover:bg-surface transition-colors ${
-                  selected?.id === c.id ? "bg-surface" : ""
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  {c.active_recently && (
-                    <span className="w-2 h-2 rounded-full bg-green flex-shrink-0" />
-                  )}
-                  <span className="text-sm font-semibold text-cream truncate">{c.name}</span>
-                  <span className={`text-[9px] font-bold uppercase rounded-full px-2 py-0.5 ml-auto flex-shrink-0 ${PLAN_COLORS[c.plan] ?? PLAN_COLORS.starter}`}>
-                    {c.plan}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-[10px] text-cream-muted">
-                  <span>{c.employee_count} employees</span>
-                  <span className={STATUS_COLORS[c.status]}>{c.status}</span>
-                  {c.pending_payroll > 0 && (
-                    <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-1.5 py-0.5">
-                      {c.pending_payroll} payroll
-                    </span>
-                  )}
-                  <span className="ml-auto">{new Date(c.joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}</span>
-                </div>
-              </button>
-            ))}
-            {filtered.length === 0 && (
-              <p className="text-sm text-cream-muted p-4 text-center">No customers match.</p>
+            {view === "customers" ? (
+              <>
+                {filtered.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => { setSelected(c); setTab("modules"); }}
+                    className={`w-full text-left px-4 py-3 border-b border-surface-border/50 hover:bg-surface transition-colors ${
+                      selected?.id === c.id ? "bg-surface" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      {c.active_recently && (
+                        <span className="w-2 h-2 rounded-full bg-green flex-shrink-0" />
+                      )}
+                      <span className="text-sm font-semibold text-cream truncate">{c.name}</span>
+                      <span className={`text-[9px] font-bold uppercase rounded-full px-2 py-0.5 ml-auto flex-shrink-0 ${PLAN_COLORS[c.plan] ?? PLAN_COLORS.starter}`}>
+                        {c.plan}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-cream-muted">
+                      <span>{c.employee_count} employees</span>
+                      <span className={STATUS_COLORS[c.status]}>{c.status}</span>
+                      {c.pending_payroll > 0 && (
+                        <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-1.5 py-0.5">
+                          {c.pending_payroll} payroll
+                        </span>
+                      )}
+                      <span className="ml-auto">{new Date(c.joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}</span>
+                    </div>
+                  </button>
+                ))}
+                {filtered.length === 0 && (
+                  <p className="text-sm text-cream-muted p-4 text-center">No customers match.</p>
+                )}
+              </>
+            ) : (
+              <>
+                {filteredLeads.map((l) => {
+                  const stageColor =
+                    l.funnel_stage === "new" ? "text-blue-400" :
+                    l.funnel_stage === "contacted" ? "text-yellow-400" :
+                    l.funnel_stage === "qualified" ? "text-green" :
+                    l.funnel_stage === "converted" ? "text-coral" :
+                    "text-cream-muted";
+                  return (
+                    <div
+                      key={l.id}
+                      className="px-4 py-3 border-b border-surface-border/50"
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-semibold text-cream truncate">{l.email}</span>
+                        {l.booking_confirmed && (
+                          <span className="text-[9px] font-bold text-green bg-green-dim border border-green/20 rounded-full px-1.5 py-0.5">booked</span>
+                        )}
+                        {!l.booking_confirmed && l.calendly_clicked && (
+                          <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-1.5 py-0.5">clicked cal</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 text-[10px] text-cream-muted">
+                        <span>{l.company_name ?? "—"}</span>
+                        <span>{l.headcount ?? "—"} people</span>
+                        <span className={stageColor}>{l.funnel_stage}</span>
+                        <span className="ml-auto">{new Date(l.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}</span>
+                      </div>
+                      {(l.role || l.industry || l.phone) && (
+                        <div className="flex items-center gap-3 text-[10px] text-cream-muted/70 mt-0.5">
+                          {l.role && <span>{l.role}</span>}
+                          {l.industry && <span>{l.industry}</span>}
+                          {l.phone && <span>{l.phone}</span>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {filteredLeads.length === 0 && (
+                  <p className="text-sm text-cream-muted p-4 text-center">No leads match.</p>
+                )}
+              </>
             )}
           </div>
         </div>
