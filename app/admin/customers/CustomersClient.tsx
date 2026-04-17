@@ -789,12 +789,24 @@ function OnboardModal({ onClose }: { onClose: () => void }) {
                   </div>
                 </div>
                 <button
-                  onClick={() => setStep(2)}
+                  onClick={() => {
+                    const trimmed = form.email.trim();
+                    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                      setError("Please enter a valid email address.");
+                      return;
+                    }
+                    setForm({ ...form, email: trimmed, companyName: form.companyName.trim() });
+                    setError("");
+                    setStep(2);
+                  }}
                   disabled={!form.companyName || !form.email}
                   className="w-full bg-coral text-white font-semibold py-2.5 rounded-lg text-sm hover:opacity-90 transition-opacity disabled:opacity-40"
                 >
                   Next — select modules
                 </button>
+                {error && step === 1 && (
+                  <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">{error}</p>
+                )}
               </>
             )}
             {step === 2 && (
