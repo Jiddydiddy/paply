@@ -1481,7 +1481,7 @@ function FooterSection() {
   const columns = [
     { label: "Product",  links: ["Dashboard", "Payroll", "Benefits", "Benchmarking", "Ada", "Olive"],        hrefs: ["#", "#", "#", "#", "#", "#"] },
     { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["/about", "#pricing", "/accountants", "/blog", "#"] },
-    { label: "Legal",    links: ["Privacy", "Terms", "GDPR", "Security"],                                     hrefs: ["/privacy", "#", "#", "#"] },
+    { label: "Legal",    links: ["Privacy", "Terms", "Security"],                                              hrefs: ["/privacy", "/terms", "/security"] },
   ];
   return (
     <footer className="border-t border-white/[0.06] py-16 px-4" style={{ backgroundColor: "#080B0F" }}>
