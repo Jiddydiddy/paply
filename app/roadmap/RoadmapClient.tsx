@@ -40,31 +40,46 @@ const PARTNER_STATUS_LABELS: Record<string, string> = {
 // ─── Roadmap data ─────────────────────────────────────────────────────────────
 
 const PHASE_1: RoadmapItem[] = [
+  // ── DONE ──
   { title: "Product live at paply.io", desc: "Full employer + employee platform deployed", status: "done", category: "Product" },
   { title: "Employer dashboard + employee app", desc: "Both sides with real data, module gating, approvals", status: "done", category: "Product" },
   { title: "Intelligence calculator with lead capture", desc: "People cost calc → early access form → Supabase", status: "done", category: "Product" },
-  { title: "Lead capture → Supabase → /admin/leads CRM", desc: "Full funnel tracking with 3 stages", status: "done", category: "Product" },
+  { title: "Lead capture → Supabase → /admin/leads CRM", desc: "Full funnel tracking with email notifications", status: "done", category: "Product" },
   { title: "Booking funnel tracking", desc: "Calendly clicked → booking confirmed tracking", status: "done", category: "Product" },
   { title: "Calendly booking section on landing page", desc: "Embedded inline widget with dark theme", status: "done", category: "Product" },
   { title: "Legal: Terms, Privacy, Security pages", desc: "Termly embed + custom security page", status: "done", category: "Legal" },
-  { title: "Email system: 10 templates + all triggers", desc: "Resend verified, invite/approval/EWA/welcome/feedback", status: "done", category: "Product" },
+  { title: "Email system: 10+ templates + all triggers", desc: "Invite/approval/EWA/pension/welcome/feedback/lead notify", status: "done", category: "Product" },
   { title: "Beta badge + 'Now in early access'", desc: "Nav pill, hero mint badge, footer line", status: "done", category: "Marketing" },
-  { title: "Branding polish + SEO + blog setup", desc: "OG image, favicon, structured data, sitemap", status: "done", category: "Marketing" },
-  { title: "Mobile optimisation + PWA manifest", desc: "Hamburger drawer, safe-area, 44px tap targets", status: "done", category: "Product" },
-  { title: "Supabase RLS on all tables", desc: "Org-scoped policies, service role full access", status: "done", category: "Product" },
-  { title: "Resend API key + domain verified", desc: "noreply@paply.io sending live", status: "done", category: "Product" },
+  { title: "Branding polish + SEO + blog setup", desc: "Dynamic OG image, favicon, structured data, sitemap", status: "done", category: "Marketing" },
+  { title: "Mobile optimisation + PWA manifest", desc: "Hamburger drawer, safe-area, 44px tap targets, standalone PWA", status: "done", category: "Product" },
+  { title: "Supabase RLS on all tables", desc: "Org-scoped policies on 15+ tables, service role full access", status: "done", category: "Product" },
+  { title: "Resend API key + domain verified", desc: "noreply@paply.io sending live, jack@paply.io lead alerts", status: "done", category: "Product" },
   { title: "getpaply.com purchased + Smartlead warmup", desc: "Cold outreach domain warming up", status: "done", category: "Sales" },
-  { title: "Google Workspace email aliases set up", desc: "hello@, billing@, privacy@, noreply@ on paply.io", status: "done", category: "Product" },
+  { title: "Google Workspace email aliases", desc: "hello@, billing@, privacy@, noreply@ on paply.io", status: "done", category: "Product" },
   { title: "Pitch deck (10 slides)", desc: "Problem → Solution → Market → Traction → Ask", status: "done", category: "Sales" },
   { title: "Sales script (5-phase demo guide)", desc: "Discovery → demo → pricing → close → follow-up", status: "done", category: "Sales" },
   { title: "Business plan Phase 1-3", desc: "Revenue model, unit economics, GTM strategy", status: "done", category: "Strategy" },
   { title: "Competitive analysis vs Shapes.co", desc: "Feature comparison + positioning", status: "done", category: "Sales" },
-  { title: "Stripe billing live", desc: "Checkout, webhook, customer portal", status: "in_progress", category: "Product" },
-  { title: "Employee side real data", desc: "Replacing hardcoded stubs with live DB reads", status: "in_progress", category: "Product" },
-  { title: "Pension + EWA + payroll report", desc: "Approval routing, provider reports, NMW checker", status: "in_progress", category: "Product" },
+  { title: "Stripe billing (test mode)", desc: "Checkout, webhooks, payment links, customer portal wiring", status: "done", category: "Product" },
+  { title: "Employee side real data", desc: "Pay, pensions, EWA, health score — all from live DB", status: "done", category: "Product" },
+  { title: "Pension + EWA approval system", desc: "8-phase build: requests, approvals, NMW checker, payroll report, CSV export", status: "done", category: "Product" },
+  { title: "Pension provider report", desc: "NEST/People's Pension CSV export with submission tracking", status: "done", category: "Product" },
+  { title: "NMW compliance checker", desc: "Apr 2026 rates, blocks salary sacrifice below floor, override with acknowledgement", status: "done", category: "Product" },
+  { title: "Magic-link employee invites", desc: "Auto-invite on add, Resend email, admin copy-link fallback", status: "done", category: "Product" },
+  { title: "Employee pension tracker + projections", desc: "Workplace + personal pots, DOB input, retirement age slider, 2% growth chart", status: "done", category: "Product" },
+  { title: "Employee discounts page", desc: "16 UK brands, search + category filter, click tracking", status: "done", category: "Product" },
+  { title: "Benefits CRUD + click tracking", desc: "Admins add custom benefits, engagement snapshot with click-through reporting", status: "done", category: "Product" },
+  { title: "Super-admin customer tool", desc: "/admin/customers — module toggles, onboarding, payroll alerts, notes, activity", status: "done", category: "Product" },
+  { title: "Feedback widget", desc: "Floating button on all pages, 4 categories, emails hello@paply.io", status: "done", category: "Product" },
+  { title: "Financial health scoring", desc: "0-80 score: pension + SS + EWA usage. Olive nudge if score < 50", status: "done", category: "Product" },
+  { title: "Portal picker (/choose)", desc: "Employer Dashboard / My Paply dual-role landing page", status: "done", category: "Product" },
+  { title: "Google Search Console verified", desc: "Site verification meta tag deployed", status: "done", category: "Marketing" },
+  { title: "Internal roadmap page", desc: "Live stats, 3-phase columns, partner tracker, founder notes", status: "done", category: "Product" },
+  // ── IN PROGRESS ──
   { title: "ICO registration", desc: "Data protection registration", status: "in_progress", category: "Legal" },
   { title: "Send paply.io to 5 warm contacts", desc: "Initial beta outreach", status: "in_progress", category: "Sales" },
-  { title: "Module toggles + employee types", desc: "Super-admin customer tool built", status: "up_next", category: "Product" },
+  { title: "Stripe live mode activation", desc: "Business verification + live keys swap", status: "in_progress", category: "Product" },
+  // ── UP NEXT ──
   { title: "Dashboard £0 bug fix", desc: "Real NI calculations on dashboard metrics", status: "up_next", category: "Product" },
   { title: "First paying customer", desc: "Target: this month", status: "up_next", category: "Sales" },
   { title: "Clay ICP search built + scored", desc: "UK SMEs 10-250 employees", status: "up_next", category: "Sales" },
@@ -179,6 +194,9 @@ export default function RoadmapClient({ initialStats, partners: initPartners, fo
           </ol>
         </div>
 
+        {/* Completed summary */}
+        <CompletedSummary items={[...PHASE_1, ...PHASE_2, ...PHASE_3]} />
+
         {/* Three phase columns */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <PhaseColumn title="Phase 1 — Foundation" color="coral" items={PHASE_1} />
@@ -243,6 +261,73 @@ export default function RoadmapClient({ initialStats, partners: initPartners, fo
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
+
+function CompletedSummary({ items }: { items: RoadmapItem[] }) {
+  const done = items.filter((i) => i.status === "done");
+  const inProgress = items.filter((i) => i.status === "in_progress");
+  const total = items.length;
+  const [expanded, setExpanded] = useState(false);
+
+  const byCategory = new Map<Category, number>();
+  for (const i of done) {
+    byCategory.set(i.category, (byCategory.get(i.category) ?? 0) + 1);
+  }
+
+  return (
+    <div className="bg-surface border border-surface-border rounded-xl overflow-hidden">
+      <button
+        onClick={() => setExpanded((v) => !v)}
+        className="w-full flex items-center justify-between px-5 py-4 hover:bg-surface-hover transition-colors"
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="font-display text-2xl font-bold text-green">{done.length}</span>
+            <span className="text-xs text-cream-muted">completed</span>
+          </div>
+          <span className="text-cream-muted/40">·</span>
+          <div className="flex items-center gap-2">
+            <span className="font-display text-2xl font-bold text-yellow-400">{inProgress.length}</span>
+            <span className="text-xs text-cream-muted">in progress</span>
+          </div>
+          <span className="text-cream-muted/40">·</span>
+          <div className="flex items-center gap-2">
+            <span className="font-display text-2xl font-bold text-cream-muted">{total - done.length - inProgress.length}</span>
+            <span className="text-xs text-cream-muted">remaining</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="w-32 h-2 bg-surface-hover rounded-full overflow-hidden">
+            <div className="h-full bg-green rounded-full" style={{ width: `${(done.length / total) * 100}%` }} />
+          </div>
+          <span className="text-xs text-cream-muted">{Math.round((done.length / total) * 100)}%</span>
+          <span className="text-cream-muted text-xs">{expanded ? "▲" : "▼"}</span>
+        </div>
+      </button>
+      {expanded && (
+        <div className="border-t border-surface-border px-5 py-4">
+          <div className="flex flex-wrap gap-3 mb-4">
+            {Array.from(byCategory.entries()).sort((a, b) => b[1] - a[1]).map(([cat, count]) => (
+              <span key={cat} className={`text-[10px] font-semibold ${CAT_COLORS[cat]}`}>
+                {cat}: {count}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            {done.map((item) => (
+              <div key={item.title} className="flex items-start gap-2 py-1.5">
+                <span className="text-green text-xs mt-0.5">✓</span>
+                <div className="min-w-0">
+                  <p className="text-xs text-cream truncate">{item.title}</p>
+                  <p className={`text-[9px] ${CAT_COLORS[item.category]}`}>{item.category}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   const color = accent === "coral" ? "text-coral" : accent === "green" ? "text-green" : "text-cream";
