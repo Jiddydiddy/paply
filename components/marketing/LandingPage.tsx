@@ -221,6 +221,18 @@ function EarlyAccessModal({
         calc_turnover_cost: prefill?.calcResult?.turnoverCost ?? null,
         calc_ni_saving: prefill?.calcResult?.niSavingOpportunity ?? null,
       });
+      fetch("/api/leads/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email,
+          company_name: form.companyName,
+          headcount: form.headcount,
+          role: form.role,
+          industry: form.industry,
+          phone: form.phone,
+        }),
+      }).catch(() => {});
     } catch {
       // Continue to step 2 even if insert fails
     }
