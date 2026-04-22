@@ -32,11 +32,14 @@ interface Props {
   logoUrl: string | null;
   companyUpdates: CompanyUpdate[];
   pay: {
-    next_pay_date: string; // ISO
+    next_pay_date: string;
     monthly_gross: number;
     financial_health_score: number | null;
     pending_requests_count: number;
     unread_notifications_count: number;
+    pension_monthly: number;
+    salary_sacrifice_active: boolean;
+    salary_sacrifice_saving: number;
   };
 }
 
@@ -378,6 +381,35 @@ export default function HomeClient({
           </Link>
         ))}
       </div>
+
+      {/* Pension summary widget */}
+      {pay.pension_monthly > 0 && (
+        <Link
+          href="/employee/pensions"
+          className="block bg-surface rounded-2xl border border-white/5 p-4 mb-6 hover:border-coral/30 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-coral-dim border border-coral/30 flex items-center justify-center flex-shrink-0">
+              <span className="text-lg">🏦</span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-cream">
+                Your pension — £{pay.pension_monthly.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/month going in
+              </p>
+              {!pay.salary_sacrifice_active && pay.salary_sacrifice_saving > 0 ? (
+                <p className="text-xs text-green mt-0.5">
+                  Save £{pay.salary_sacrifice_saving.toFixed(2)} via salary sacrifice →
+                </p>
+              ) : (
+                <p className="text-xs text-cream-muted mt-0.5">
+                  View your pots and projections →
+                </p>
+              )}
+            </div>
+            <ArrowRight size={16} className="text-cream-muted flex-shrink-0" strokeWidth={1.75} />
+          </div>
+        </Link>
+      )}
 
       {/* Company feed */}
       <div className="mb-6">

@@ -62,7 +62,7 @@ export default async function EmployeeHomePage() {
       employeeId
         ? service
             .from("employees")
-            .select("gross_salary, financial_health_score")
+            .select("gross_salary, financial_health_score, employee_pension_pct, employer_pension_pct, salary_sacrifice_enabled")
             .eq("id", employeeId)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -94,6 +94,9 @@ export default async function EmployeeHomePage() {
   const emp = empRes.data as {
     gross_salary: number | null;
     financial_health_score: number | null;
+    employee_pension_pct: number | null;
+    employer_pension_pct: number | null;
+    salary_sacrifice_enabled: boolean | null;
   } | null;
 
   // Monthly gross + next pay date
@@ -132,6 +135,15 @@ export default async function EmployeeHomePage() {
         financial_health_score: emp?.financial_health_score ?? null,
         pending_requests_count: pendingCount,
         unread_notifications_count: unreadNotifRes.count ?? 0,
+        pension_monthly: Number(
+          ((grossAnnual * (Number(emp?.employee_pension_pct ?? 0) + Number(emp?.employer_pension_pct ?? 0))) / 100 / 12).toFixed(2)
+        ),
+        salary_sacrifice_active: !!emp?.salary_sacrifice_enabled,
+        salary_sacrifice_saving: !emp?.salary_sacrifice_enabled
+          ? Number(
+              ((grossAnnual * Number(emp?.employee_pension_pct ?? 0)) / 100 / 12 * 0.138).toFixed(2)
+            )
+          : 0,
       }}
     />
   );

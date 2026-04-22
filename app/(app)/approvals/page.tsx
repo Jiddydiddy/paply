@@ -142,10 +142,56 @@ export default async function ApprovalsPage() {
     };
   });
 
+  // Team risk: EWA usage by department in last 90 days
+  const ninetyDaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+  const [ewaUsageRes, empDeptRes, orgSettingsRes] = await Promise.all([
+    service
+      .from("ewa_requests")
+      .select("employee_id, status")
+      .eq("organisation_id", orgId)
+      .eq("status", "paid")
+      .gte("created_at", ninetyDaysAgo),
+    service
+      .from("employees")
+      .select("id, department, status")
+      .eq("organisation_id", orgId),
+    service
+      .from("organisations")
+      .select("ewa_enabled")
+      .eq("id", orgId)
+      .single(),
+  ]);
+
+  const deptMap = new Map<string, { total: number; using: number }>();
+  const ewaUserIds = new Set(
+    (ewaUsageRes.data ?? []).map((r) => r.employee_id as string)
+  );
+  for (const e of empDeptRes.data ?? []) {
+    if ((e.status as string | null) === "inactive") continue;
+    const dept = (e.department as string | null) ?? "Uncategorised";
+    const entry = deptMap.get(dept) ?? { total: 0, using: 0 };
+    entry.total += 1;
+    if (ewaUserIds.has(e.id as string)) entry.using += 1;
+    deptMap.set(dept, entry);
+  }
+
+  const teamRisk = Array.from(deptMap.entries())
+    .map(([dept, { total, using }]) => ({
+      department: dept,
+      total,
+      using,
+      pct: total > 0 ? Math.round((using / total) * 100) : 0,
+      risk: (using / Math.max(total, 1)) > 0.5 ? "high" as const : (using / Math.max(total, 1)) > 0.2 ? "medium" as const : "low" as const,
+    }))
+    .sort((a, b) => b.pct - a.pct);
+
   return (
     <ApprovalsClient
       pensionRequests={pensionRequests}
       ewaRequests={ewaRequests}
+      teamRisk={teamRisk}
+      ewaAutoApproveEnabled={!!(orgSettingsRes.data?.ewa_enabled as boolean | null)}
+      orgId={orgId}
     />
   );
 }

@@ -32,9 +32,20 @@ interface EWARequest {
   nmwWarning: NmwWarning | null;
 }
 
+interface TeamRiskRow {
+  department: string;
+  total: number;
+  using: number;
+  pct: number;
+  risk: "low" | "medium" | "high";
+}
+
 interface Props {
   pensionRequests: PensionRequest[];
   ewaRequests: EWARequest[];
+  teamRisk?: TeamRiskRow[];
+  ewaAutoApproveEnabled?: boolean;
+  orgId?: string;
 }
 
 type Tab = "pension" | "ewa";
@@ -42,6 +53,9 @@ type Tab = "pension" | "ewa";
 export default function ApprovalsClient({
   pensionRequests,
   ewaRequests,
+  teamRisk = [],
+  ewaAutoApproveEnabled = false,
+  orgId,
 }: Props) {
   const [tab, setTab] = useState<Tab>(
     pensionRequests.length > 0 ? "pension" : "ewa"
@@ -289,6 +303,76 @@ export default function ApprovalsClient({
           )}
         </div>
       )}
+
+      {/* Team EWA risk table */}
+      {teamRisk.length > 0 && (
+        <div className="mt-2">
+          <h2 className="text-sm font-semibold text-cream mb-3">Team EWA risk</h2>
+          <Card noPadding>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-surface-border">
+                    {["Department", "Headcount", "Using EWA", "Usage %", "Risk"].map((h) => (
+                      <th key={h} className="px-4 py-2.5 text-left text-[10px] font-medium text-cream-muted uppercase tracking-wider">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {teamRisk.map((row) => (
+                    <tr key={row.department} className="border-b border-surface-border/50 last:border-0">
+                      <td className="px-4 py-2.5 text-cream">{row.department}</td>
+                      <td className="px-4 py-2.5 text-cream-muted font-mono">{row.total}</td>
+                      <td className="px-4 py-2.5 text-cream-muted font-mono">{row.using}</td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-16 h-1.5 bg-surface-hover rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${row.risk === "high" ? "bg-red-400" : row.risk === "medium" ? "bg-yellow-400" : "bg-green"}`}
+                              style={{ width: `${Math.min(row.pct, 100)}%` }}
+                            />
+                          </div>
+                          <span className="text-xs text-cream-muted font-mono">{row.pct}%</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span className={`text-[10px] font-bold uppercase rounded-full px-2 py-0.5 ${
+                          row.risk === "high" ? "bg-red-500/10 text-red-400 border border-red-500/20" :
+                          row.risk === "medium" ? "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20" :
+                          "bg-green-dim text-green border border-green/20"
+                        }`}>
+                          {row.risk}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* EWA auto-approve toggle */}
+      <div className="mt-2 bg-surface border border-surface-border rounded-xl p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-cream">EWA auto-approve</p>
+            <p className="text-[11px] text-cream-muted mt-0.5">
+              {ewaAutoApproveEnabled
+                ? "EWA requests within the employee's available balance are approved instantly."
+                : "EWA requests require manual approval. Enable in Settings → Payroll & pension."}
+            </p>
+          </div>
+          <span className={`text-[10px] font-bold uppercase rounded-full px-2.5 py-1 ${
+            ewaAutoApproveEnabled
+              ? "bg-green-dim text-green border border-green/20"
+              : "bg-surface-hover text-cream-muted border border-surface-border"
+          }`}>
+            {ewaAutoApproveEnabled ? "On" : "Off"}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

@@ -222,6 +222,8 @@ function PayrollSection() {
   const [provider, setProvider] = useState("");
   const [providerRef, setProviderRef] = useState("");
   const [providerEmail, setProviderEmail] = useState("");
+  const [salarySacrificeEnabled, setSalarySacrificeEnabled] = useState(false);
+  const [ewaEnabled, setEwaEnabled] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -236,7 +238,7 @@ function PayrollSection() {
       }
       const { data: org } = await supabase
         .from("organisations")
-        .select("payroll_frequency, payday, pension_provider, pension_provider_ref, pension_provider_email")
+        .select("payroll_frequency, payday, pension_provider, pension_provider_ref, pension_provider_email, salary_sacrifice_enabled, ewa_enabled")
         .eq("id", orgId)
         .single();
       if (org) {
@@ -245,6 +247,8 @@ function PayrollSection() {
         setProvider((org.pension_provider as string | null) ?? "");
         setProviderRef((org.pension_provider_ref as string | null) ?? "");
         setProviderEmail((org.pension_provider_email as string | null) ?? "");
+        setSalarySacrificeEnabled(!!(org.salary_sacrifice_enabled as boolean | null));
+        setEwaEnabled(!!(org.ewa_enabled as boolean | null));
       }
       setLoading(false);
     })();
@@ -263,6 +267,8 @@ function PayrollSection() {
           pension_provider: provider || null,
           pension_provider_ref: providerRef || null,
           pension_provider_email: providerEmail || null,
+          salary_sacrifice_enabled: salarySacrificeEnabled,
+          ewa_enabled: ewaEnabled,
         }),
       });
       const data = await res.json();
@@ -363,6 +369,37 @@ function PayrollSection() {
           <p className="text-[11px] text-cream-muted/70 mt-1">
             If set, you'll be able to email pension reports directly from Paply.
           </p>
+        </div>
+
+        {/* Toggles */}
+        <div className="border-t border-surface-border pt-4 space-y-3">
+          <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest">Feature toggles</p>
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <p className="text-sm text-cream">Salary sacrifice</p>
+              <p className="text-[11px] text-cream-muted/70">Allow employees to request pension contributions via salary sacrifice</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSalarySacrificeEnabled((v) => !v)}
+              className={`w-10 h-5 rounded-full relative transition-colors flex-shrink-0 ${salarySacrificeEnabled ? "bg-green" : "bg-surface-hover border border-surface-border"}`}
+            >
+              <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${salarySacrificeEnabled ? "left-[22px]" : "left-0.5"}`} />
+            </button>
+          </label>
+          <label className="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <p className="text-sm text-cream">Earned wage access</p>
+              <p className="text-[11px] text-cream-muted/70">Let employees draw up to 50% of earned salary before payday</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEwaEnabled((v) => !v)}
+              className={`w-10 h-5 rounded-full relative transition-colors flex-shrink-0 ${ewaEnabled ? "bg-green" : "bg-surface-hover border border-surface-border"}`}
+            >
+              <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${ewaEnabled ? "left-[22px]" : "left-0.5"}`} />
+            </button>
+          </label>
         </div>
 
         {error && (
