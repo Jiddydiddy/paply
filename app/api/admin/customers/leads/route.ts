@@ -26,11 +26,15 @@ export async function PATCH(request: NextRequest) {
 
     // Log stage changes to activity timeline
     if (body.pipeline_stage !== undefined) {
-      await supabase.from("lead_activity").insert({
-        lead_id: id,
-        type: "stage_changed",
-        detail: `Pipeline stage → ${body.pipeline_stage}`,
-      }).catch(() => {});
+      try {
+        await supabase.from("lead_activity").insert({
+          lead_id: id,
+          type: "stage_changed",
+          detail: `Pipeline stage → ${body.pipeline_stage}`,
+        });
+      } catch {
+        // silent
+      }
     }
 
     return NextResponse.json({ success: true });
