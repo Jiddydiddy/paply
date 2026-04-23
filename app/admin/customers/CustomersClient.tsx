@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { toggleModule, applyModuleTemplate, addNote, onboardCustomer, generateMagicLink } from "./api";
 
 interface Customer {
@@ -28,10 +28,28 @@ interface Lead {
   industry: string | null;
   source: string | null;
   funnel_stage: string;
+  pipeline_stage: string;
+  deal_value: number | null;
+  notes: string | null;
+  last_contacted_at: string | null;
+  converted_at: string | null;
+  lost_reason: string | null;
   created_at: string;
   calendly_clicked: boolean;
   booking_confirmed: boolean;
 }
+
+const PIPELINE_STAGES = [
+  { value: "new", label: "New", color: "text-blue-400" },
+  { value: "contacted", label: "Contacted", color: "text-yellow-400" },
+  { value: "demo_booked", label: "Demo booked", color: "text-purple-400" },
+  { value: "demo_done", label: "Demo done", color: "text-coral" },
+  { value: "proposal_sent", label: "Proposal sent", color: "text-amber-400" },
+  { value: "negotiating", label: "Negotiating", color: "text-orange-400" },
+  { value: "won", label: "Won ✓", color: "text-green" },
+  { value: "lost", label: "Lost", color: "text-red-400" },
+  { value: "nurture", label: "Nurture", color: "text-cream-muted" },
+] as const;
 
 interface Stats {
   totalCustomers: number;
@@ -85,6 +103,8 @@ export default function CustomersClient({ customers, leads, allModules, stats }:
   const [view, setView] = useState<View>("customers");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Customer | null>(null);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [localLeads, setLocalLeads] = useState(leads);
   const [tab, setTab] = useState<Tab>("modules");
   const [showOnboard, setShowOnboard] = useState(false);
 
@@ -92,7 +112,7 @@ export default function CustomersClient({ customers, leads, allModules, stats }:
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const filteredLeads = leads.filter((l) =>
+  const filteredLeads = localLeads.filter((l) =>
     (l.email + (l.company_name ?? "")).toLowerCase().includes(search.toLowerCase())
   );
 
@@ -185,40 +205,28 @@ export default function CustomersClient({ customers, leads, allModules, stats }:
             ) : (
               <>
                 {filteredLeads.map((l) => {
-                  const stageColor =
-                    l.funnel_stage === "new" ? "text-blue-400" :
-                    l.funnel_stage === "contacted" ? "text-yellow-400" :
-                    l.funnel_stage === "qualified" ? "text-green" :
-                    l.funnel_stage === "converted" ? "text-coral" :
-                    "text-cream-muted";
+                  const stage = PIPELINE_STAGES.find((s) => s.value === l.pipeline_stage) ?? PIPELINE_STAGES[0];
                   return (
-                    <div
+                    <button
                       key={l.id}
-                      className="px-4 py-3 border-b border-surface-border/50"
+                      onClick={() => { setSelectedLead(l); setSelected(null); }}
+                      className={`w-full text-left px-4 py-3 border-b border-surface-border/50 hover:bg-surface transition-colors ${selectedLead?.id === l.id ? "bg-surface" : ""}`}
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-sm font-semibold text-cream truncate">{l.email}</span>
-                        {l.booking_confirmed && (
-                          <span className="text-[9px] font-bold text-green bg-green-dim border border-green/20 rounded-full px-1.5 py-0.5">booked</span>
-                        )}
-                        {!l.booking_confirmed && l.calendly_clicked && (
-                          <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-1.5 py-0.5">clicked cal</span>
+                        <span className={`text-[9px] font-bold uppercase rounded-full px-1.5 py-0.5 ${stage.color} bg-surface-hover border border-surface-border`}>
+                          {stage.label}
+                        </span>
+                        {l.deal_value != null && (
+                          <span className="text-[9px] font-mono text-green ml-auto">£{l.deal_value.toLocaleString()}</span>
                         )}
                       </div>
                       <div className="flex items-center gap-3 text-[10px] text-cream-muted">
                         <span>{l.company_name ?? "—"}</span>
                         <span>{l.headcount ?? "—"} people</span>
-                        <span className={stageColor}>{l.funnel_stage}</span>
                         <span className="ml-auto">{new Date(l.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}</span>
                       </div>
-                      {(l.role || l.industry || l.phone) && (
-                        <div className="flex items-center gap-3 text-[10px] text-cream-muted/70 mt-0.5">
-                          {l.role && <span>{l.role}</span>}
-                          {l.industry && <span>{l.industry}</span>}
-                          {l.phone && <span>{l.phone}</span>}
-                        </div>
-                      )}
-                    </div>
+                    </button>
                   );
                 })}
                 {filteredLeads.length === 0 && (
@@ -231,18 +239,26 @@ export default function CustomersClient({ customers, leads, allModules, stats }:
 
         {/* Right panel — detail */}
         <div className="flex-1 overflow-y-auto">
-          {!selected ? (
+          {!selected && !selectedLead ? (
             <div className="flex items-center justify-center h-full text-cream-muted text-sm">
-              Select a customer from the list
+              Select a customer or lead from the list
             </div>
-          ) : (
+          ) : selectedLead ? (
+            <LeadDetail
+              lead={selectedLead}
+              onUpdate={(updated) => {
+                setSelectedLead(updated);
+                setLocalLeads((prev) => prev.map((l) => l.id === updated.id ? updated : l));
+              }}
+            />
+          ) : selected ? (
             <CustomerDetail
               customer={selected}
               allModules={allModules}
               tab={tab}
               setTab={setTab}
             />
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -715,6 +731,176 @@ function NotesTab({ orgId }: { orgId: string }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Lead detail panel ────────────────────────────────────────────────────────
+
+function LeadDetail({ lead, onUpdate }: { lead: Lead; onUpdate: (l: Lead) => void }) {
+  const [saving, setSaving] = useState(false);
+  const [notes, setNotes] = useState(lead.notes ?? "");
+  const [dealValue, setDealValue] = useState(lead.deal_value?.toString() ?? "");
+  const [notesSaved, setNotesSaved] = useState(true);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Reset when lead changes
+  useEffect(() => {
+    setNotes(lead.notes ?? "");
+    setDealValue(lead.deal_value?.toString() ?? "");
+    setNotesSaved(true);
+  }, [lead.id, lead.notes, lead.deal_value]);
+
+  async function updateField(field: string, value: unknown) {
+    setSaving(true);
+    await fetch("/api/admin/customers/leads", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: lead.id, [field]: value }),
+    });
+    onUpdate({ ...lead, [field]: value } as Lead);
+    setSaving(false);
+  }
+
+  function autoSaveNotes(content: string) {
+    setNotesSaved(false);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      fetch("/api/admin/customers/leads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, notes: content }),
+      }).then(() => {
+        setNotesSaved(true);
+        onUpdate({ ...lead, notes: content });
+      });
+    }, 1500);
+  }
+
+  const currentStage = PIPELINE_STAGES.find((s) => s.value === lead.pipeline_stage) ?? PIPELINE_STAGES[0];
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div>
+        <h2 className="text-xl font-bold text-cream mb-1">{lead.company_name ?? lead.email}</h2>
+        <p className="text-xs text-cream-muted">{lead.email}{lead.phone ? ` · ${lead.phone}` : ""}</p>
+        <div className="flex items-center gap-3 mt-2 text-xs text-cream-muted">
+          {lead.role && <span>{lead.role}</span>}
+          {lead.industry && <span>· {lead.industry}</span>}
+          {lead.headcount && <span>· {lead.headcount} people</span>}
+          <span>· {new Date(lead.created_at).toLocaleDateString("en-GB")}</span>
+        </div>
+      </div>
+
+      {/* Pipeline stage */}
+      <div>
+        <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest mb-2">Pipeline stage</p>
+        <div className="flex flex-wrap gap-2">
+          {PIPELINE_STAGES.map((s) => (
+            <button
+              key={s.value}
+              onClick={() => updateField("pipeline_stage", s.value)}
+              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+                lead.pipeline_stage === s.value
+                  ? `${s.color} bg-surface border-current`
+                  : "text-cream-muted bg-surface-hover border-surface-border hover:text-cream"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        {saving && <span className="text-[10px] text-cream-muted mt-1 inline-block">Saving…</span>}
+      </div>
+
+      {/* Deal value */}
+      <div>
+        <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest mb-2">Deal value (MRR)</p>
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-cream-muted text-sm">£</span>
+            <input
+              type="number"
+              value={dealValue}
+              onChange={(e) => setDealValue(e.target.value)}
+              placeholder="e.g. 199"
+              className="w-full bg-surface border border-surface-border rounded-lg pl-7 pr-3 py-2 text-cream text-sm outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
+            />
+          </div>
+          <button
+            onClick={() => updateField("deal_value", dealValue ? Number(dealValue) : null)}
+            className="bg-coral text-white px-3 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity"
+          >
+            Save
+          </button>
+        </div>
+        <p className="text-[10px] text-cream-muted/70 mt-1">Monthly recurring revenue if they convert</p>
+      </div>
+
+      {/* Quick actions */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => updateField("last_contacted_at", new Date().toISOString())}
+          className="text-xs bg-surface border border-surface-border text-cream px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-colors"
+        >
+          Mark contacted now
+        </button>
+        {lead.pipeline_stage !== "won" && (
+          <button
+            onClick={() => {
+              updateField("pipeline_stage", "won");
+              updateField("converted_at", new Date().toISOString());
+            }}
+            className="text-xs bg-green-dim border border-green/20 text-green px-3 py-1.5 rounded-lg hover:bg-green/20 transition-colors"
+          >
+            Mark as won ✓
+          </button>
+        )}
+        {lead.pipeline_stage !== "lost" && (
+          <button
+            onClick={() => updateField("pipeline_stage", "lost")}
+            className="text-xs bg-red-500/10 border border-red-500/20 text-red-400 px-3 py-1.5 rounded-lg hover:bg-red-500/20 transition-colors"
+          >
+            Mark as lost
+          </button>
+        )}
+      </div>
+
+      {/* Info cards */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Source</p>
+          <p className="text-xs text-cream">{lead.source ?? "—"}</p>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Calendly</p>
+          <p className="text-xs text-cream">{lead.booking_confirmed ? "Booked ✓" : lead.calendly_clicked ? "Clicked" : "—"}</p>
+        </div>
+        <div className="bg-surface border border-surface-border rounded-xl p-3">
+          <p className="text-[10px] text-cream-muted uppercase tracking-wider mb-1">Last contacted</p>
+          <p className="text-xs text-cream">
+            {lead.last_contacted_at
+              ? new Date(lead.last_contacted_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+              : "Never"}
+          </p>
+        </div>
+      </div>
+
+      {/* Notes */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest">Notes</p>
+          <span className="text-[10px] text-cream-muted">{notesSaved ? "Saved" : "Saving…"}</span>
+        </div>
+        <textarea
+          value={notes}
+          onChange={(e) => { setNotes(e.target.value); autoSaveNotes(e.target.value); }}
+          rows={5}
+          placeholder="Log calls, next steps, feedback from demos…"
+          className="w-full bg-surface border border-surface-border rounded-xl px-4 py-3 text-sm text-cream resize-y outline-none focus:border-coral/40 placeholder:text-cream-muted/50 leading-relaxed"
+        />
+      </div>
     </div>
   );
 }

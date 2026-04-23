@@ -124,7 +124,7 @@ export default async function AdminCustomersPage({
   // Load leads
   const { data: leadsData } = await supabase
     .from("leads")
-    .select("id, email, phone, company_name, headcount, role, industry, source, funnel_stage, created_at, calendly_clicked_at, booking_confirmed_at")
+    .select("id, email, phone, company_name, headcount, role, industry, source, funnel_stage, pipeline_stage, deal_value, notes, last_contacted_at, converted_at, lost_reason, created_at, calendly_clicked_at, booking_confirmed_at")
     .order("created_at", { ascending: false })
     .limit(200);
 
@@ -138,6 +138,12 @@ export default async function AdminCustomersPage({
     industry: (l.industry as string | null) ?? null,
     source: (l.source as string | null) ?? null,
     funnel_stage: (l.funnel_stage as string | null) ?? "new",
+    pipeline_stage: (l.pipeline_stage as string | null) ?? "new",
+    deal_value: l.deal_value != null ? Number(l.deal_value) : null,
+    notes: (l.notes as string | null) ?? null,
+    last_contacted_at: (l.last_contacted_at as string | null) ?? null,
+    converted_at: (l.converted_at as string | null) ?? null,
+    lost_reason: (l.lost_reason as string | null) ?? null,
     created_at: (l.created_at as string) ?? "",
     calendly_clicked: !!(l.calendly_clicked_at as string | null),
     booking_confirmed: !!(l.booking_confirmed_at as string | null),
