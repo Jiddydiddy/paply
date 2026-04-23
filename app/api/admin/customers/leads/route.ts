@@ -23,6 +23,16 @@ export async function PATCH(request: NextRequest) {
     }
 
     await supabase.from("leads").update(updates).eq("id", id);
+
+    // Log stage changes to activity timeline
+    if (body.pipeline_stage !== undefined) {
+      await supabase.from("lead_activity").insert({
+        lead_id: id,
+        type: "stage_changed",
+        detail: `Pipeline stage → ${body.pipeline_stage}`,
+      }).catch(() => {});
+    }
+
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

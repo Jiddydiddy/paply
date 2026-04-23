@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resend } from "@/lib/resend";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,6 +34,27 @@ export async function POST(request: NextRequest) {
         </div>
       `,
     });
+
+    // Log activity on the lead
+    try {
+      const supabase = createAdminClient();
+      const { data: lead } = await supabase
+        .from("leads")
+        .select("id")
+        .eq("email", email)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lead) {
+        await supabase.from("lead_activity").insert({
+          lead_id: lead.id,
+          type: "lead_captured",
+          detail: `New lead from ${body.source ?? "landing page"}`,
+        });
+      }
+    } catch {
+      // silent
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {

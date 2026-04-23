@@ -737,18 +737,35 @@ function NotesTab({ orgId }: { orgId: string }) {
 
 // ─── Lead detail panel ────────────────────────────────────────────────────────
 
+interface LeadActivityItem {
+  id: string;
+  type: string;
+  detail: string | null;
+  email_subject: string | null;
+  email_to: string | null;
+  created_at: string;
+}
+
 function LeadDetail({ lead, onUpdate }: { lead: Lead; onUpdate: (l: Lead) => void }) {
   const [saving, setSaving] = useState(false);
   const [notes, setNotes] = useState(lead.notes ?? "");
   const [dealValue, setDealValue] = useState(lead.deal_value?.toString() ?? "");
   const [notesSaved, setNotesSaved] = useState(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showEmailCompose, setShowEmailCompose] = useState(false);
+  const [activity, setActivity] = useState<LeadActivityItem[] | null>(null);
 
   // Reset when lead changes
   useEffect(() => {
     setNotes(lead.notes ?? "");
     setDealValue(lead.deal_value?.toString() ?? "");
     setNotesSaved(true);
+    setShowEmailCompose(false);
+    // Load activity
+    fetch(`/api/admin/customers/leads/activity?leadId=${lead.id}`)
+      .then((r) => r.json())
+      .then((d) => setActivity(d.activity ?? []))
+      .catch(() => setActivity([]));
   }, [lead.id, lead.notes, lead.deal_value]);
 
   async function updateField(field: string, value: unknown) {
@@ -887,6 +904,69 @@ function LeadDetail({ lead, onUpdate }: { lead: Lead; onUpdate: (l: Lead) => voi
         </div>
       </div>
 
+      {/* Email compose */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest">Email</p>
+          <button
+            onClick={() => setShowEmailCompose((v) => !v)}
+            className="text-xs text-coral font-semibold hover:underline"
+          >
+            {showEmailCompose ? "Cancel" : "Compose email →"}
+          </button>
+        </div>
+        {showEmailCompose && (
+          <EmailCompose
+            leadId={lead.id}
+            to={lead.email}
+            companyName={lead.company_name}
+            onSent={() => {
+              setShowEmailCompose(false);
+              onUpdate({ ...lead, last_contacted_at: new Date().toISOString() });
+              fetch(`/api/admin/customers/leads/activity?leadId=${lead.id}`)
+                .then((r) => r.json())
+                .then((d) => setActivity(d.activity ?? []));
+            }}
+          />
+        )}
+      </div>
+
+      {/* Activity timeline */}
+      <div>
+        <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest mb-2">Activity</p>
+        {activity === null ? (
+          <p className="text-xs text-cream-muted">Loading…</p>
+        ) : activity.length === 0 ? (
+          <p className="text-xs text-cream-muted">No activity yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {activity.map((a) => {
+              const icon = a.type === "email_sent" ? "📧" : a.type === "lead_captured" ? "🎯" : a.type === "stage_changed" ? "📋" : "📝";
+              return (
+                <div key={a.id} className="flex items-start gap-3 bg-surface border border-surface-border rounded-xl px-3 py-2.5">
+                  <span className="text-sm mt-0.5">{icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-cream">
+                      {a.type === "email_sent" ? (
+                        <>Sent: <strong>{a.email_subject}</strong> to {a.email_to}</>
+                      ) : (
+                        a.detail ?? a.type
+                      )}
+                    </p>
+                    {a.type === "email_sent" && a.detail && (
+                      <p className="text-[10px] text-cream-muted mt-0.5 truncate">{a.detail}</p>
+                    )}
+                    <p className="text-[10px] text-cream-muted/70 mt-0.5">
+                      {new Date(a.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {/* Notes */}
       <div>
         <div className="flex items-center justify-between mb-2">
@@ -901,6 +981,80 @@ function LeadDetail({ lead, onUpdate }: { lead: Lead; onUpdate: (l: Lead) => voi
           className="w-full bg-surface border border-surface-border rounded-xl px-4 py-3 text-sm text-cream resize-y outline-none focus:border-coral/40 placeholder:text-cream-muted/50 leading-relaxed"
         />
       </div>
+    </div>
+  );
+}
+
+// ─── Email compose ────────────────────────────────────────────────────────────
+
+function EmailCompose({
+  leadId,
+  to,
+  companyName,
+  onSent,
+}: {
+  leadId: string;
+  to: string;
+  companyName: string | null;
+  onSent: () => void;
+}) {
+  const [subject, setSubject] = useState(`Quick intro — Paply for ${companyName ?? "your team"}`);
+  const [message, setMessage] = useState(
+    `Hi there,\n\nI noticed ${companyName ?? "your company"} came through our site — I'd love to show you what Paply can do for your team.\n\nWe help UK SMEs see exactly what their people cost, benchmark salaries, and save on NI through salary sacrifice — all in one platform.\n\nWould you be free for a quick 15-min call this week?\n\nBest,\nJack`
+  );
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSend() {
+    if (!subject.trim() || !message.trim()) return;
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/customers/leads/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lead_id: leadId, to, subject, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to send.");
+        return;
+      }
+      onSent();
+    } catch {
+      setError("Network error.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="bg-surface border border-surface-border rounded-xl p-4 space-y-3">
+      <div>
+        <p className="text-[10px] text-cream-muted mb-1">To: <span className="text-cream">{to}</span></p>
+        <input
+          type="text"
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="Subject"
+          className="w-full bg-background border border-surface-border rounded-lg px-3 py-2 text-sm text-cream outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
+        />
+      </div>
+      <textarea
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        rows={8}
+        className="w-full bg-background border border-surface-border rounded-lg px-3 py-2 text-sm text-cream outline-none focus:border-coral/40 resize-y leading-relaxed"
+      />
+      <p className="text-[10px] text-cream-muted/70">Sent from: Jack Dewhurst &lt;jack@paply.io&gt; with your signature</p>
+      {error && <p className="text-xs text-red-400">{error}</p>}
+      <button
+        onClick={handleSend}
+        disabled={sending}
+        className="bg-coral text-white px-4 py-2 rounded-lg text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-40"
+      >
+        {sending ? "Sending…" : "Send email"}
+      </button>
     </div>
   );
 }
