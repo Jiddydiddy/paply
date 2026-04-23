@@ -70,6 +70,10 @@ export interface Employee {
   // Invite fields (added via migration 20260407)
   auth_user_id?: string | null;
   invite_status?: "not_invited" | "invited" | "active";
+  // Pension fields (added via migration 20260411)
+  employee_pension_pct?: number | null;
+  employer_pension_pct?: number | null;
+  salary_sacrifice_enabled?: boolean;
 }
 
 export type InviteStatus = "not_invited" | "invited" | "active";

@@ -57,6 +57,39 @@ export function calculateTotalPeopleCost(annualGross: number): number {
 }
 
 /**
+ * Calculate full annual employer cost for a single employee:
+ * gross salary + employer NI + employer pension contribution.
+ *
+ * When salary sacrifice is enabled the employee's pension contribution
+ * is deducted from gross before NI is calculated, saving the employer
+ * NI on the sacrificed amount.  The employer pension contribution is
+ * still calculated on the original gross.
+ */
+export function calculateEmployerCost(employee: {
+  gross_salary: number;
+  employee_pension_pct?: number | null;
+  employer_pension_pct?: number | null;
+  salary_sacrifice_enabled?: boolean;
+}): number {
+  const gross = employee.gross_salary;
+  const employeePensionPct = employee.employee_pension_pct ?? 0;
+  const employerPensionPct = employee.employer_pension_pct ?? 0;
+  const isSalarySacrifice = employee.salary_sacrifice_enabled ?? false;
+
+  const employerPension = gross * (employerPensionPct / 100);
+
+  // For salary sacrifice, employer NI is calculated on the reduced gross
+  // (gross minus the employee's pension contribution).
+  const niableGross = isSalarySacrifice
+    ? gross - gross * (employeePensionPct / 100)
+    : gross;
+
+  const employerNI = calculateEmployerNI(niableGross);
+
+  return gross + employerNI + employerPension;
+}
+
+/**
  * Validate UK National Insurance number format.
  * Format: two letters, six digits, one letter (A-D).
  */

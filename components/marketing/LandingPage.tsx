@@ -680,7 +680,7 @@ function HeroDashboard() {
 
 // ─── HERO ─────────────────────────────────────────────────────────────────────
 
-function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
+function HeroSection() {
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-4 overflow-hidden" style={{ backgroundColor: "#080B0F" }}>
       <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 70% 50% at 50% -10%, rgba(255,77,61,0.08) 0%, transparent 70%)" }} />
@@ -710,14 +710,14 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
           className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-8 px-4 sm:px-0 max-w-md sm:max-w-none mx-auto">
-          <button onClick={onCtaClick}
-            className="w-full sm:w-auto min-h-[52px] text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
+          <Link href="/signup"
+            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
             style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.25)" }}>
-            Get early access
-          </button>
-          <Link href="#features"
+            Try Paply free
+          </Link>
+          <Link href="#book-demo"
             className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
-            See how it works →
+            Book a demo →
           </Link>
         </motion.div>
 
@@ -1673,7 +1673,7 @@ export default function LandingPage() {
   return (
     <div className="font-sans" style={{ backgroundColor: "#080B0F" }}>
       <NavBar onCtaClick={() => openModal()} />
-      <HeroSection onCtaClick={() => openModal()} />
+      <HeroSection />
       <SocialProofBar />
       <ProblemSection />
       <FeaturesSection onCtaClick={() => openModal()} />

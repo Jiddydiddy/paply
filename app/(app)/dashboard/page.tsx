@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { calculateEmployerNI } from "@/lib/utils";
+import { calculateEmployerCost } from "@/lib/utils";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import type { Employee, CostSnapshot } from "@/types";
 
@@ -33,7 +33,7 @@ export default async function DashboardPage() {
   const { employees, snapshots, activeModuleCount, org, hasSentUpdate } = await getDashboardData(orgId);
 
   const totalMonthlyCost = employees.reduce((sum, emp) => {
-    return sum + emp.gross_salary / 12 + calculateEmployerNI(emp.gross_salary) / 12;
+    return sum + calculateEmployerCost(emp) / 12;
   }, 0);
 
   const deptMap = new Map<string, { total: number; count: number }>();
