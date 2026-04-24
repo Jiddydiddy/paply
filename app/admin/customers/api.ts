@@ -240,7 +240,7 @@ export async function onboardCustomer(data: {
             &nbsp;|&nbsp;
             <a href="https://calendly.com/jack-paply/paply-demo" style="color:#FF4D3D;text-decoration:none;">Book a demo</a>
           </p>
-          <p style="margin:4px 0 0;font-size:10px;color:#bbb;font-style:italic;">The financial OS for your people — finally know what your team costs.</p>
+          <p style="margin:4px 0 0;font-size:10px;color:#bbb;font-style:italic;">Finally know what your people cost.</p>
         </td>
       </tr>
     </table>

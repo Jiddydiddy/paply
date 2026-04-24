@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Paply — Financial OS for your people",
+    default: "Paply — Finally know what your people cost",
     template: "%s | Paply",
   },
   description:
@@ -43,15 +43,15 @@ export const metadata: Metadata = {
     locale: "en_GB",
     url: SITE_URL,
     siteName: "Paply",
-    title: "Paply — Financial OS for your people",
+    title: "Paply — Finally know what your people cost",
     description:
-      "Stop guessing what your people cost. Paply gives UK small businesses payroll, benchmarking, benefits, and AI-powered HR in one flat-fee platform.",
+      "Paply shows UK founders what their people actually cost — and where the savings are. Payroll, benefits, benchmarking, and AI in one flat-fee platform.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Paply — Financial OS for your people",
+    title: "Paply — Finally know what your people cost",
     description:
-      "Stop guessing what your people cost. Paply gives UK small businesses payroll, benchmarking, benefits, and AI-powered HR in one flat-fee platform.",
+      "Paply shows UK founders what their people actually cost — and where the savings are. Payroll, benefits, benchmarking, and AI in one flat-fee platform.",
     creator: "@paplyio",
   },
   alternates: {

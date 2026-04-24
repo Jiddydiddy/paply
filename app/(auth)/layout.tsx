@@ -18,12 +18,12 @@ export default function AuthLayout({
 
         <div className="space-y-6">
           <h1 className="text-4xl font-bold text-cream leading-tight">
-            The financial OS<br />
-            for your people
+            Finally know what<br />
+            your people cost.
           </h1>
           <p className="text-cream-muted text-lg leading-relaxed max-w-md">
-            See what your people actually cost, whether salaries are competitive,
-            and what levers you can pull — all in one place.
+            Payroll, benefits, benchmarking, and AI — in one flat-fee
+            platform for UK small businesses.
           </p>
 
           <div className="space-y-4 pt-4">

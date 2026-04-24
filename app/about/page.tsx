@@ -141,7 +141,7 @@ export default function AboutPage() {
               { title: "Simple over clever", body: "If it needs a 30-page user guide, we've failed. Every feature in Paply should be obvious within 30 seconds." },
               { title: "Flat fee, always", body: "Per-employee pricing punishes success. We grow when you grow — not by charging you more for every hire." },
               { title: "Built for the UK", body: "HMRC, auto enrolment, ONS salary data, UK employment law — we're not adapting a US product. We built for Britain." },
-              { title: "Honest about what we're not", body: "We're not an enterprise HRIS. We're not a legal firm. We're the simplest, smartest financial OS for your people — and we're very good at that." },
+              { title: "Honest about what we're not", body: "We're not an enterprise HRIS. We're not a legal firm. We show you what your people cost and where the savings are — and we're very good at that." },
             ].map((v) => (
               <div key={v.title} className="border-l-2 border-white/[0.07] pl-6">
                 <h3 className="font-display font-bold text-cream text-lg mb-2" style={{ letterSpacing: "-0.02em" }}>{v.title}</h3>

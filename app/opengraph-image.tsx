@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Paply — Financial OS for your people";
+export const alt = "Paply — Finally know what your people cost";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -94,7 +94,7 @@ export default function OgImage() {
             paply.io
           </span>
           <span style={{ fontSize: 14, color: "rgba(244,243,239,0.35)" }}>
-            · The financial OS for your people
+            · Finally know what your people cost
           </span>
         </div>
       </div>

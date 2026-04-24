@@ -9,7 +9,7 @@ export async function sendWelcomeEmail(to: string, orgName: string) {
   return resend.emails.send({
     from: FROM,
     to,
-    subject: "Welcome to Paply — your financial OS for people",
+    subject: "Welcome to Paply — finally know what your people cost",
     html: `
       <div style="font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto; color: #1a1a1a;">
         <h1 style="color: #FF4D3D;">Welcome to Paply</h1>

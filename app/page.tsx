@@ -1,9 +1,9 @@
 import LandingPage from "@/components/marketing/LandingPage";
 
 export const metadata = {
-  title: "Paply — The financial OS for your people",
+  title: "Paply — Finally know what your people cost",
   description:
-    "See what your people actually cost, whether salaries are competitive, and what levers you can pull — all in one place. Built for UK founders.",
+    "Paply shows UK founders what their people actually cost — and where the savings are. Payroll, benefits, benchmarking, and AI in one flat-fee platform.",
 };
 
 export default function HomePage() {

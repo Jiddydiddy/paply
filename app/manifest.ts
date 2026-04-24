@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Paply",
     short_name: "Paply",
-    description: "The financial OS for your people",
+    description: "Finally know what your people cost",
     start_url: "/",
     display: "standalone",
     background_color: "#080B0F",
