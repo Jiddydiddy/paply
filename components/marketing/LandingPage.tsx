@@ -1492,7 +1492,7 @@ function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
 function FooterSection() {
   const columns = [
     { label: "Product",  links: ["Dashboard", "Payroll", "Benefits", "Benchmarking", "Ada", "Olive"],        hrefs: ["#", "#", "#", "#", "#", "#"] },
-    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["/about", "#pricing", "/accountants", "/blog", "#"] },
+    { label: "Company",  links: ["About", "Pricing", "For Accountants", "Blog", "Careers"],                  hrefs: ["/about", "#pricing", "/accountants", "/blog", "/careers"] },
     { label: "Legal",    links: ["Privacy", "Terms", "Security"],                                              hrefs: ["/privacy", "/terms", "/security"] },
   ];
   return (
