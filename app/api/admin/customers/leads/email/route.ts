@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/resend";
+import crypto from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,6 +14,11 @@ export async function POST(request: NextRequest) {
     if (!leadId || !to || !subject || !message) {
       return NextResponse.json({ error: "lead_id, to, subject, message required." }, { status: 400 });
     }
+
+    // Create tracking pixel
+    const pixelId = crypto.randomBytes(16).toString("hex");
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://paply.io";
+    const trackingPixel = `<img src="${appUrl}/api/track/open?id=${pixelId}" width="1" height="1" style="display:none" />`;
 
     await resend.emails.send({
       from: "Jack Dewhurst <jack@paply.io>",
@@ -42,24 +48,32 @@ export async function POST(request: NextRequest) {
               </td>
             </tr>
           </table>
+          ${trackingPixel}
         </div>
       `,
     });
 
-    // Log activity
+    // Log activity + email tracking
     const supabase = createAdminClient();
-    await supabase.from("lead_activity").insert({
-      lead_id: leadId,
-      type: "email_sent",
-      detail: message.slice(0, 200),
-      email_subject: subject,
-      email_to: to,
-    });
-
-    // Update last_contacted_at
-    await supabase.from("leads").update({
-      last_contacted_at: new Date().toISOString(),
-    }).eq("id", leadId);
+    await Promise.all([
+      supabase.from("lead_activity").insert({
+        lead_id: leadId,
+        type: "email_sent",
+        detail: message.slice(0, 200),
+        email_subject: subject,
+        email_to: to,
+      }),
+      supabase.from("email_tracking").insert({
+        lead_id: leadId,
+        subject,
+        to_email: to,
+        tracking_pixel_id: pixelId,
+        status: "sent",
+      }),
+      supabase.from("leads").update({
+        last_contacted_at: new Date().toISOString(),
+      }).eq("id", leadId),
+    ]);
 
     return NextResponse.json({ success: true });
   } catch (err) {

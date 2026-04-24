@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { Check, ArrowRight } from "lucide-react";
 
-export default function WaitlistClient() {
+function WaitlistInner() {
+  const searchParams = useSearchParams();
+  const utmSource = searchParams.get("utm_source") ?? null;
+  const utmMedium = searchParams.get("utm_medium") ?? null;
+  const utmCampaign = searchParams.get("utm_campaign") ?? null;
+  const referredBy = searchParams.get("ref") ?? null;
+
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,8 +38,12 @@ export default function WaitlistClient() {
       const supabase = createClient();
       await supabase.from("leads").insert({
         email: email.trim().toLowerCase(),
-        source: "waitlist",
+        source: referredBy ? `waitlist_ref_${referredBy}` : "waitlist",
         funnel_stage: "new",
+        utm_source: utmSource,
+        utm_medium: utmMedium,
+        utm_campaign: utmCampaign,
+        referred_by: referredBy,
       });
       fetch("/api/leads/notify", {
         method: "POST",
@@ -357,5 +368,13 @@ export default function WaitlistClient() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function WaitlistClient() {
+  return (
+    <Suspense fallback={null}>
+      <WaitlistInner />
+    </Suspense>
   );
 }

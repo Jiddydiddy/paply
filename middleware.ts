@@ -11,6 +11,8 @@ export async function middleware(request: NextRequest) {
     pathname === "/signup" ||
     pathname === "/login" ||
     pathname === "/waitlist" ||
+    pathname.startsWith("/for/") ||
+    pathname.startsWith("/api/track/") ||
     pathname.startsWith("/intelligence") ||
     pathname.startsWith("/accountants") ||
     pathname.startsWith("/privacy") ||
