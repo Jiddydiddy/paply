@@ -261,6 +261,134 @@ export default function WaitlistClient() {
         </div>
       </section>
 
+      {/* ── Pricing ──────────────────────────────────────── */}
+      <section className="px-6 md:px-12 pb-16">
+        <div className="max-w-[1100px] mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <p
+              className="mb-2"
+              style={{
+                fontFamily: "'Playfair Display', serif",
+                fontWeight: 700,
+                fontStyle: "italic",
+                fontSize: "clamp(24px, 3vw, 36px)",
+                color: "#0A0A0A",
+              }}
+            >
+              Simple pricing. No per-employee charges.
+            </p>
+            <p className="mb-10" style={{ fontSize: 16, color: "rgba(10,10,10,0.55)", maxWidth: 480 }}>
+              One flat fee. Everything included. Cancel anytime.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  name: "Starter",
+                  price: "99",
+                  employees: "Up to 10 employees",
+                  features: ["Full payroll", "Employee portal", "Ada AI assistant", "Pension tracking"],
+                  href: "https://buy.stripe.com/test_dRmdRa4H503k4E02U89Zm01",
+                  popular: false,
+                },
+                {
+                  name: "Growth",
+                  price: "199",
+                  employees: "Up to 50 employees",
+                  features: ["Everything in Starter", "Benefits marketplace", "Salary sacrifice", "Benchmarking", "EWA"],
+                  href: "https://buy.stripe.com/test_8x2dRa2yX8zQ7QcdyM9Zm02",
+                  popular: true,
+                },
+                {
+                  name: "Scale",
+                  price: "399",
+                  employees: "Up to 250 employees",
+                  features: ["Everything in Growth", "Advanced reporting", "Accountant portal", "Priority support"],
+                  href: "https://buy.stripe.com/test_6oUfZiddB17o1rO7ao9Zm03",
+                  popular: false,
+                },
+              ].map((plan) => (
+                <div
+                  key={plan.name}
+                  className="relative rounded-lg p-7 flex flex-col"
+                  style={{
+                    backgroundColor: plan.popular ? "#0A0A0A" : "rgba(10,10,10,0.04)",
+                    border: plan.popular ? "none" : "1px solid rgba(10,10,10,0.08)",
+                  }}
+                >
+                  {plan.popular && (
+                    <span
+                      className="absolute -top-3 left-6 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full"
+                      style={{ backgroundColor: "#FF4D3D", color: "#F1EDE4" }}
+                    >
+                      Most popular
+                    </span>
+                  )}
+                  <p
+                    className="mb-1"
+                    style={{
+                      fontFamily: "'Playfair Display', serif",
+                      fontWeight: 700,
+                      fontSize: 20,
+                      color: plan.popular ? "#F1EDE4" : "#0A0A0A",
+                    }}
+                  >
+                    {plan.name}
+                  </p>
+                  <p className="mb-1" style={{ fontSize: 12, color: plan.popular ? "rgba(241,237,228,0.5)" : "rgba(10,10,10,0.45)" }}>
+                    {plan.employees}
+                  </p>
+                  <div className="flex items-end gap-1 mb-5">
+                    <span
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        fontWeight: 900,
+                        fontSize: 40,
+                        lineHeight: 1,
+                        color: plan.popular ? "#F1EDE4" : "#0A0A0A",
+                      }}
+                    >
+                      £{plan.price}
+                    </span>
+                    <span style={{ fontSize: 14, color: plan.popular ? "rgba(241,237,228,0.45)" : "rgba(10,10,10,0.4)", marginBottom: 4 }}>
+                      /mo
+                    </span>
+                  </div>
+                  <ul className="space-y-2 flex-1 mb-6">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm" style={{ color: plan.popular ? "rgba(241,237,228,0.7)" : "rgba(10,10,10,0.6)" }}>
+                        <span style={{ color: plan.popular ? "#FF4D3D" : "#FF4D3D", marginTop: 2 }}>✓</span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={plan.href}
+                    className="block text-center rounded py-3 text-sm font-medium transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: plan.popular ? "#FF4D3D" : "#0A0A0A",
+                      color: "#F1EDE4",
+                      borderRadius: 4,
+                    }}
+                  >
+                    Get started →
+                  </a>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-6 text-center" style={{ fontSize: 13, color: "rgba(10,10,10,0.4)" }}>
+              All plans include a 14-day money-back guarantee. No credit card required for the waiting list.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── What you get ──────────────────────────────────── */}
       <section className="px-6 md:px-12 pb-24">
         <div className="max-w-[1100px] mx-auto">
