@@ -235,7 +235,7 @@ export default function WaitlistClient() {
                   founding: 49,
                   employees: "Up to 10 employees",
                   features: ["Full payroll", "Employee portal", "Ada AI assistant", "Pension tracking"],
-                  href: "https://buy.stripe.com/test_dRmdRa4H503k4E02U89Zm01",
+                  href: "https://buy.stripe.com/7sY4gAddBbM2fiE8es9Zm00",
                   popular: false,
                 },
                 {
@@ -244,7 +244,7 @@ export default function WaitlistClient() {
                   founding: 99,
                   employees: "Up to 50 employees",
                   features: ["Everything in Starter", "Benefits marketplace", "Salary sacrifice", "Benchmarking", "Earned wage access"],
-                  href: "https://buy.stripe.com/test_8x2dRa2yX8zQ7QcdyM9Zm02",
+                  href: "https://buy.stripe.com/dRmdRa4H503k4E02U89Zm01",
                   popular: true,
                 },
                 {
@@ -253,7 +253,7 @@ export default function WaitlistClient() {
                   founding: 199,
                   employees: "Up to 250 employees",
                   features: ["Everything in Growth", "Advanced reporting", "Accountant portal", "Priority support", "Dedicated onboarding"],
-                  href: "https://buy.stripe.com/test_6oUfZiddB17o1rO7ao9Zm03",
+                  href: "https://buy.stripe.com/8x2dRa2yX8zQ7QcdyM9Zm02",
                   popular: false,
                 },
               ].map((plan) => (
