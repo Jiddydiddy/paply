@@ -523,13 +523,13 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
               <Link href="/login" className="text-sm text-cream/70 hover:text-cream transition-colors px-4 py-2">
                 Sign in
               </Link>
-              <button
-                onClick={onCtaClick}
-                className="text-sm font-semibold bg-coral text-white px-5 py-2 rounded-full hover:opacity-90 transition-opacity"
+              <Link
+                href="/waitlist"
+                className="text-sm font-semibold bg-coral text-white px-5 py-2.5 rounded-full hover:opacity-90 transition-opacity"
                 style={{ boxShadow: "0 4px 16px rgba(255,77,61,0.25)" }}
               >
-                Get early access
-              </button>
+                Join founding 100
+              </Link>
             </div>
 
             <button className="md:hidden p-2 text-cream/60 hover:text-cream transition-colors"
@@ -561,11 +561,11 @@ function NavBar({ onCtaClick }: { onCtaClick: () => void }) {
                 <Link href="/login" className="block text-center py-2.5 text-cream/70 border border-white/10 rounded-full">
                   Sign in
                 </Link>
-                <button onClick={() => { setMobileOpen(false); onCtaClick(); }}
-                  className="w-full py-2.5 font-semibold bg-coral text-white rounded-full"
+                <Link href="/waitlist" onClick={() => setMobileOpen(false)}
+                  className="block text-center w-full py-2.5 font-semibold bg-coral text-white rounded-full"
                   style={{ boxShadow: "0 4px 16px rgba(255,77,61,0.25)" }}>
-                  Get early access
-                </button>
+                  Join founding 100
+                </Link>
               </div>
             </div>
           </motion.div>
@@ -687,14 +687,14 @@ function HeroSection() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none" style={{ background: "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255,77,61,0.06) 0%, transparent 70%)" }} />
 
       <div className="relative z-10 max-w-7xl mx-auto w-full">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex justify-center mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5" style={{ backgroundColor: "#E5FFFA", fontFamily: "'DM Mono', monospace" }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green animate-pulse" />
-            <span className="text-[10px] font-bold" style={{ color: "#081B50" }}>Now in early access</span>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex justify-center mb-6">
+          <div className="inline-flex items-center gap-2.5 rounded-full px-5 py-2 border border-coral/30" style={{ backgroundColor: "rgba(255,77,61,0.08)" }}>
+            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
+            <span className="text-xs font-semibold text-coral tracking-wide">Now in early access — first 100 founders get 50% off for life</span>
           </div>
         </motion.div>
 
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: [0.21, 0.47, 0.32, 0.98] }}
             className="font-display font-bold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(36px, 8vw, 88px)" }}>
             <span className="text-cream">Finally know what</span><br />
@@ -703,30 +703,30 @@ function HeroSection() {
         </div>
 
         <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.2 }}
-          className="text-center mx-auto mb-10 leading-relaxed px-4"
-          style={{ maxWidth: 540, fontSize: 16, color: "rgba(244,243,239,0.55)", lineHeight: 1.65 }}>
-          See what your people actually cost, whether salaries are competitive, and what levers you can pull — all in one place.
+          className="text-center mx-auto mb-8 leading-relaxed px-4"
+          style={{ maxWidth: 560, fontSize: 18, color: "rgba(244,243,239,0.7)", lineHeight: 1.65 }}>
+          Payroll, benefits, benchmarking, and AI — in one flat-fee platform for UK small businesses.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-8 px-4 sm:px-0 max-w-md sm:max-w-none mx-auto">
-          <Link href="/signup"
-            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center font-semibold bg-coral text-white px-7 py-3.5 rounded-full text-base hover:opacity-90 transition-opacity"
-            style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.25)" }}>
-            Try Paply free
+          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 mb-6 px-4 sm:px-0 max-w-md sm:max-w-none mx-auto">
+          <Link href="/waitlist"
+            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:opacity-90 transition-opacity"
+            style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.3)" }}>
+            Join the founding 100 →
           </Link>
           <Link href="#book-demo"
-            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center border border-white/[0.12] text-cream/70 px-7 py-3.5 rounded-full text-base hover:border-white/25 hover:text-cream transition-all">
-            Book a demo →
+            className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center text-center border border-white/[0.15] text-cream/80 px-8 py-4 rounded-full text-base hover:border-white/30 hover:text-cream transition-all">
+            Book a 15-min demo
           </Link>
         </motion.div>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-16">
-          {["HMRC compliant", "Flat fee pricing", "Cancel anytime"].map((badge, i) => (
-            <span key={badge} className="flex items-center gap-3 text-xs text-cream/35">
-              {i > 0 && <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-cream/20" />}
-              <span className="flex items-center gap-1.5"><Check size={11} className="text-green" />{badge}</span>
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 mb-14">
+          {["HMRC compliant", "Flat fee — no per-employee charges", "Cancel anytime"].map((badge, i) => (
+            <span key={badge} className="flex items-center gap-2 text-sm text-cream/50">
+              {i > 0 && <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-cream/25" />}
+              <span className="flex items-center gap-1.5"><Check size={13} className="text-green" />{badge}</span>
             </span>
           ))}
         </motion.div>
@@ -763,18 +763,18 @@ function SocialProofBar() {
   // Duplicate for seamless loop
   const doubled = [...ALL_SECTORS, ...ALL_SECTORS];
   return (
-    <section className="py-10 border-y border-white/[0.06] overflow-hidden" style={{ backgroundColor: "#111418" }}>
+    <section className="py-10 border-y border-white/[0.08] overflow-hidden" style={{ backgroundColor: "#0D1117" }}>
       <FadeSection>
-        <p className="text-center text-xs font-medium text-cream/30 uppercase tracking-widest mb-6">
+        <p className="text-center text-xs font-semibold text-cream/45 uppercase tracking-widest mb-6">
           Built for founders across 12 sectors
         </p>
       </FadeSection>
       <div className="marquee-wrapper overflow-hidden">
         <div className="marquee-track flex gap-3 w-max">
           {doubled.map(({ icon: Icon, label }, i) => (
-            <div key={i} className="flex items-center gap-2 border border-white/[0.07] rounded-full px-4 py-2 flex-shrink-0" style={{ backgroundColor: "rgba(255,255,255,0.02)" }}>
-              <Icon size={13} className="text-cream/35" />
-              <span className="text-sm text-cream/50 whitespace-nowrap">{label}</span>
+            <div key={i} className="flex items-center gap-2.5 border border-white/[0.10] rounded-full px-5 py-2.5 flex-shrink-0" style={{ backgroundColor: "rgba(255,255,255,0.03)" }}>
+              <Icon size={14} className="text-cream/50" />
+              <span className="text-sm text-cream/65 whitespace-nowrap font-medium">{label}</span>
             </div>
           ))}
         </div>
