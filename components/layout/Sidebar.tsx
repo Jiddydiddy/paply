@@ -87,6 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Tools",
     items: [
       { label: "AI Assistant", href: "/ai", icon: Bot, moduleKey: "AI Assistant" },
+      { label: "Roadmap", href: "/roadmap", icon: BarChart2 },
       { label: "Settings", href: "/settings", icon: Settings },
     ],
   },
