@@ -34,18 +34,19 @@ export async function GET(request: NextRequest) {
         .update({
           stripe_customer_id: (session.customer as string) ?? null,
           stripe_subscription_id: (session.subscription as string) ?? null,
+          onboarding_status: "live",
           ...(planTier && { plan_tier: planTier }),
         })
         .eq("id", orgId);
     }
 
     return NextResponse.redirect(
-      new URL("/onboarding/company?checkout=success", appUrl)
+      new URL("/dashboard?welcome=true", appUrl)
     );
   } catch (err) {
     console.error("[stripe/checkout/complete] error:", err);
     return NextResponse.redirect(
-      new URL("/onboarding/company?checkout=success", appUrl)
+      new URL("/dashboard?welcome=true", appUrl)
     );
   }
 }

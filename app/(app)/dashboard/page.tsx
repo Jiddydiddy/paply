@@ -51,19 +51,97 @@ export default async function DashboardPage() {
   const now = new Date();
   const nextPayrollDate = new Date(now.getFullYear(), now.getMonth() + 1, 28).toISOString();
 
+  const setupChecklist = {
+    hasEmployees: employees.length > 0,
+    hasCompanyDetails: !!org?.companies_house_number,
+    activeModules: activeModuleCount,
+  };
+
   return (
-    <DashboardClient
-      totalMonthlyCost={totalMonthlyCost}
-      headcount={employees.length}
-      nextPayrollDate={nextPayrollDate}
-      activeModuleCount={activeModuleCount}
-      orgName={org?.name ?? "Your organisation"}
-      orgId={orgId}
-      isPayrunConfigured={!!org?.payrun_employer_id}
-      snapshots={snapshots}
-      departments={departments}
-      hasCompanyDetails={!!org?.companies_house_number}
-      hasSentUpdate={hasSentUpdate}
-    />
+    <>
+      {(employees.length === 0 || !org?.companies_house_number) && (
+        <GettingStartedBanner
+          orgName={org?.name ?? "Your organisation"}
+          checklist={setupChecklist}
+        />
+      )}
+      <DashboardClient
+        totalMonthlyCost={totalMonthlyCost}
+        headcount={employees.length}
+        nextPayrollDate={nextPayrollDate}
+        activeModuleCount={activeModuleCount}
+        orgName={org?.name ?? "Your organisation"}
+        orgId={orgId}
+        isPayrunConfigured={!!org?.payrun_employer_id}
+        snapshots={snapshots}
+        departments={departments}
+        hasCompanyDetails={!!org?.companies_house_number}
+        hasSentUpdate={hasSentUpdate}
+      />
+    </>
+  );
+}
+
+function GettingStartedBanner({
+  orgName,
+  checklist,
+}: {
+  orgName: string;
+  checklist: { hasEmployees: boolean; hasCompanyDetails: boolean; activeModules: number };
+}) {
+  const steps = [
+    { done: true, label: "Create your account", href: "#" },
+    { done: checklist.hasCompanyDetails, label: "Add company details", href: "/settings" },
+    { done: checklist.hasEmployees, label: "Add your first employee", href: "/employees" },
+    { done: checklist.activeModules > 3, label: "Choose your modules", href: "/settings" },
+  ];
+  const completed = steps.filter((s) => s.done).length;
+
+  return (
+    <div className="mb-6 bg-surface border border-surface-border rounded-2xl p-6">
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h2 className="text-lg font-bold text-cream mb-1">
+            Welcome to Paply, {orgName} 🎉
+          </h2>
+          <p className="text-sm text-cream-muted">
+            Complete these steps to get the most out of your platform.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="w-20 h-2 bg-surface-hover rounded-full overflow-hidden">
+            <div
+              className="h-full bg-green rounded-full transition-all"
+              style={{ width: `${(completed / steps.length) * 100}%` }}
+            />
+          </div>
+          <span className="text-xs text-cream-muted">{completed}/{steps.length}</span>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {steps.map((step) => (
+          <a
+            key={step.label}
+            href={step.done ? undefined : step.href}
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-colors ${
+              step.done
+                ? "bg-green-dim/30 border border-green/10"
+                : "bg-surface-hover border border-surface-border hover:border-coral/30 cursor-pointer"
+            }`}
+          >
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0 ${
+              step.done
+                ? "bg-green text-background font-bold"
+                : "border-2 border-cream-muted/30"
+            }`}>
+              {step.done ? "✓" : ""}
+            </span>
+            <span className={`text-sm ${step.done ? "text-cream/60 line-through" : "text-cream font-medium"}`}>
+              {step.label}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }

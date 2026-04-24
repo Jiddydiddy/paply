@@ -29,6 +29,7 @@ type SectionKey =
   | "organisation"
   | "branding"
   | "payroll"
+  | "modules"
   | "teams"
   | "integrations"
   | "notifications"
@@ -56,6 +57,7 @@ const NAV_ITEMS: { key: SectionKey; label: string }[] = [
   { key: "organisation", label: "Organisation" },
   { key: "branding", label: "Branding" },
   { key: "payroll", label: "Payroll settings" },
+  { key: "modules", label: "Modules" },
   { key: "teams", label: "Team management" },
   { key: "integrations", label: "Integrations" },
   { key: "notifications", label: "Notifications" },
@@ -415,6 +417,158 @@ function PayrollSection() {
         >
           {saving ? "Saving…" : saved ? "Saved!" : "Save changes"}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Section: Modules ─────────────────────────────────────────────────────────
+
+const MODULE_LIST: { name: string; desc: string; comingSoon?: boolean }[] = [
+  { name: "Benefits Marketplace", desc: "Health insurance, dental, wellbeing perks" },
+  { name: "Salary Sacrifice", desc: "Cycle-to-work, EV, tech schemes" },
+  { name: "Earned Wage Access", desc: "Employees draw earned wages before payday" },
+  { name: "Discounts", desc: "Curated UK employee discount marketplace" },
+  { name: "Rewards & Recognition", desc: "Peer recognition and reward points" },
+  { name: "Employee Happiness", desc: "Pulse surveys and happiness tracking" },
+  { name: "Benchmarking", desc: "Salary benchmarking by role, region, industry" },
+  { name: "AI Assistant", desc: "Ada answers UK HR, payroll, and compliance questions" },
+  { name: "Advanced Reporting", desc: "Custom reports and board packs" },
+  { name: "Candidate Management", desc: "Job postings and applicant tracking", comingSoon: true },
+  { name: "Time Management", desc: "Holiday requests, absence, clock-in/out", comingSoon: true },
+  { name: "Accountant Portal", desc: "White-label portal for your accountant", comingSoon: true },
+];
+
+function ModulesSection() {
+  const [loading, setLoading] = useState(true);
+  const [activeModules, setActiveModules] = useState<Set<string>>(new Set());
+  const [orgId, setOrgId] = useState<string | null>(null);
+  const [toggling, setToggling] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      const oid = user?.app_metadata?.organisation_id as string | undefined;
+      if (!oid) { setLoading(false); return; }
+      setOrgId(oid);
+
+      const { data } = await supabase
+        .from("organisation_modules")
+        .select("modules!inner(name)")
+        .eq("organisation_id", oid);
+
+      const names = new Set(
+        (data ?? []).map((row: { modules: { name: string } | { name: string }[] }) => {
+          const mod = Array.isArray(row.modules) ? row.modules[0] : row.modules;
+          return mod.name;
+        })
+      );
+      setActiveModules(names);
+      setLoading(false);
+    })();
+  }, []);
+
+  async function handleToggle(moduleName: string) {
+    if (!orgId) return;
+    const enabling = !activeModules.has(moduleName);
+    setToggling(moduleName);
+
+    const next = new Set(activeModules);
+    if (enabling) next.add(moduleName); else next.delete(moduleName);
+    setActiveModules(next);
+
+    try {
+      const supabase = createClient();
+      if (enabling) {
+        // Need module id
+        const { data: mod } = await supabase
+          .from("modules")
+          .select("id")
+          .eq("name", moduleName)
+          .single();
+        if (mod) {
+          const { data: { user } } = await supabase.auth.getUser();
+          await supabase.from("organisation_modules").upsert({
+            organisation_id: orgId,
+            module_id: mod.id,
+            activated_by: user?.id ?? null,
+          }, { onConflict: "organisation_id,module_id" });
+        }
+      } else {
+        const { data: mod } = await supabase
+          .from("modules")
+          .select("id")
+          .eq("name", moduleName)
+          .single();
+        if (mod) {
+          await supabase
+            .from("organisation_modules")
+            .delete()
+            .eq("organisation_id", orgId)
+            .eq("module_id", mod.id);
+        }
+      }
+    } catch {
+      // revert on failure
+      const revert = new Set(activeModules);
+      if (enabling) revert.delete(moduleName); else revert.add(moduleName);
+      setActiveModules(revert);
+    } finally {
+      setToggling(null);
+    }
+  }
+
+  if (loading) return <p className="text-sm text-cream-muted">Loading modules…</p>;
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-cream mb-1">Modules</h2>
+        <p className="text-sm text-cream-muted">
+          Toggle features on and off for your organisation. Changes take effect immediately.
+        </p>
+      </div>
+      <div className="space-y-1">
+        {MODULE_LIST.map((mod) => {
+          const isOn = activeModules.has(mod.name);
+          const isToggling = toggling === mod.name;
+          return (
+            <div
+              key={mod.name}
+              className="flex items-center justify-between gap-4 py-3 border-b border-surface-border/50 last:border-0"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-sm text-cream font-medium">{mod.name}</p>
+                  {mod.comingSoon && (
+                    <span className="text-[9px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 rounded-full px-2 py-0.5 uppercase">
+                      Coming soon
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-cream-muted/70 mt-0.5">{mod.desc}</p>
+              </div>
+              <button
+                onClick={() => !mod.comingSoon && handleToggle(mod.name)}
+                disabled={!!mod.comingSoon || isToggling}
+                className={`w-10 h-5 rounded-full relative transition-colors flex-shrink-0 ${
+                  mod.comingSoon
+                    ? "bg-surface-hover border border-surface-border opacity-40 cursor-not-allowed"
+                    : isOn
+                    ? "bg-green"
+                    : "bg-surface-hover border border-surface-border"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                    isOn ? "left-[22px]" : "left-0.5"
+                  }`}
+                />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -815,6 +969,7 @@ export default function SettingsClient({
             )}
             {active === "branding" && <BrandingSection />}
             {active === "payroll" && <PayrollSection />}
+            {active === "modules" && <ModulesSection />}
             {active === "teams" && <TeamsSection />}
             {active === "integrations" && <IntegrationsSection />}
             {active === "notifications" && <NotificationsSection />}

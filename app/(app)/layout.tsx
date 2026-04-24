@@ -31,9 +31,8 @@ export default async function AppLayout({
     .eq("id", orgId)
     .single();
 
-  if (org && org.onboarding_status !== "live") {
-    redirect(`/onboarding/${stepFromStatus(org.onboarding_status)}`);
-  }
+  // Skip onboarding redirect — customers go straight to dashboard after payment.
+  // The getting-started checklist on the dashboard handles setup guidance now.
 
   const activeModules = await getActiveModules(orgId);
 
