@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
+import { Check, ArrowRight } from "lucide-react";
 
 export default function WaitlistClient() {
   const [email, setEmail] = useState("");
@@ -12,285 +13,226 @@ export default function WaitlistClient() {
   const [error, setError] = useState("");
   const [count, setCount] = useState<number | null>(null);
 
+  // Load Calendly widget
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://assets.calendly.com/assets/external/widget.js";
+    script.async = true;
+    document.body.appendChild(script);
+    return () => { document.body.removeChild(script); };
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
     setError("");
-
     try {
       const supabase = createClient();
-      const { error: insertErr } = await supabase.from("leads").insert({
+      await supabase.from("leads").insert({
         email: email.trim().toLowerCase(),
         source: "waitlist",
         funnel_stage: "new",
       });
-
-      if (insertErr && !insertErr.message.includes("duplicate")) {
-        setError("Something went wrong. Try again.");
-        setLoading(false);
-        return;
-      }
-
-      // Notify Jack
       fetch("/api/leads/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
-          company_name: "—",
-          headcount: "—",
-          role: "—",
-          industry: "—",
-          phone: "—",
+          company_name: "—", headcount: "—", role: "—", industry: "—", phone: "—",
           source: "waitlist",
         }),
       }).catch(() => {});
-
       setSubmitted(true);
-
-      // Get rough count for social proof
       const { count: c } = await supabase
         .from("leads")
         .select("id", { count: "exact", head: true });
       if (c) setCount(c);
     } catch {
-      setError("Network error. Try again.");
+      setError("Something went wrong. Try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        backgroundColor: "#F1EDE4",
-        fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-      }}
-    >
+    <div className="min-h-screen bg-background text-cream font-sans">
       {/* ── Nav ───────────────────────────────────────────── */}
-      <nav className="flex items-center justify-between px-6 md:px-12 py-6">
-        <Link href="/" className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ backgroundColor: "#FF4D3D" }}
-          >
-            <span className="text-white font-bold text-base" style={{ fontFamily: "'Playfair Display', serif" }}>
-              P
-            </span>
+      <nav className="flex items-center justify-between px-6 md:px-12 py-5 border-b border-surface-border">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 bg-coral rounded-lg flex items-center justify-center">
+            <svg viewBox="0 0 20 20" fill="white" className="w-4 h-4">
+              <path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" />
+            </svg>
           </div>
-          <span
-            className="text-lg font-bold"
-            style={{ color: "#0A0A0A", fontFamily: "'Playfair Display', serif" }}
-          >
-            Paply
-          </span>
+          <span className="font-display text-base font-bold tracking-tight text-cream">Paply</span>
+          <span className="text-[10px] font-bold text-white bg-coral rounded-full px-[7px] py-[2px] leading-tight" style={{ fontFamily: "'DM Mono', monospace" }}>beta</span>
         </Link>
-        <Link
-          href="/"
-          className="text-sm hover:opacity-70 transition-opacity"
-          style={{ color: "rgba(10,10,10,0.5)" }}
-        >
+        <Link href="/" className="text-xs text-cream-muted hover:text-cream transition-colors">
           ← Back to site
         </Link>
       </nav>
 
-      {/* ── Hero ──────────────────────────────────────────── */}
-      <section
-        className="px-6 md:px-12"
-        style={{ paddingTop: "clamp(80px, 12vw, 160px)", paddingBottom: "clamp(64px, 10vw, 120px)" }}
-      >
-        <div className="max-w-[1100px] mx-auto">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98] }}
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 900,
-              fontStyle: "italic",
-              fontSize: "clamp(48px, 7vw, 88px)",
-              lineHeight: 1.05,
-              color: "#0A0A0A",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            One platform.
-            <br />
-            Every tool.
-            <br />
-            A tenth of the price.
-          </motion.h1>
-
-          {/* Thin rule */}
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            style={{
-              width: 80,
-              height: 1,
-              backgroundColor: "#0A0A0A",
-              margin: "48px 0",
-              transformOrigin: "left",
-            }}
-          />
-
-          {/* Subline 1 */}
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontWeight: 700,
-              fontStyle: "italic",
-              fontSize: "clamp(24px, 3vw, 36px)",
-              lineHeight: 1.15,
-              color: "#0A0A0A",
-              marginBottom: 24,
-            }}
-          >
-            Payroll. Benefits. Benchmarking. AI.
-          </motion.p>
-
-          {/* Subline 2 */}
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.45 }}
-            style={{
-              fontFamily: "'Inter', system-ui, sans-serif",
-              fontWeight: 400,
-              fontSize: 18,
-              lineHeight: 1.55,
-              color: "rgba(10,10,10,0.75)",
-              maxWidth: 560,
-              marginBottom: 48,
-            }}
-          >
-            Built for UK founders tired of paying five companies for
-            software that doesn&apos;t talk.
-          </motion.p>
-
-          {/* CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.55 }}
-          >
-            {submitted ? (
-              <div>
-                <div
-                  className="inline-flex items-center gap-3 rounded px-8 py-4"
-                  style={{ backgroundColor: "#0A0A0A" }}
-                >
-                  <span className="text-xl">✓</span>
-                  <span
-                    className="text-base font-medium"
-                    style={{ color: "#F1EDE4" }}
-                  >
-                    You&apos;re on the list
-                  </span>
-                </div>
-                <p
-                  className="mt-4"
-                  style={{
-                    fontStyle: "italic",
-                    fontSize: 14,
-                    color: "rgba(10,10,10,0.5)",
-                  }}
-                >
-                  We&apos;ll be in touch soon.
-                  {count && count > 1 && (
-                    <span>
-                      {" "}
-                      You&apos;re #{count} to join.
-                    </span>
-                  )}
-                </p>
+      {/* ── Hero + Calendly ───────────────────────────────── */}
+      <section className="px-6 md:px-12 pt-16 md:pt-24 pb-16">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+          {/* Left — copy + form */}
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="inline-flex items-center gap-2 bg-coral-dim border border-coral/30 rounded-full px-4 py-1.5 mb-8">
+                <span className="w-1.5 h-1.5 rounded-full bg-coral animate-pulse" />
+                <span className="text-xs font-semibold text-coral">Founding 100 — 50% off for life</span>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="flex flex-col sm:flex-row gap-3 max-w-md">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    required
-                    className="flex-1 rounded px-4 py-4 text-base outline-none"
-                    style={{
-                      backgroundColor: "rgba(10,10,10,0.06)",
-                      color: "#0A0A0A",
-                      border: "1px solid rgba(10,10,10,0.1)",
-                    }}
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="rounded px-8 py-4 text-base font-medium transition-opacity hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
-                    style={{
-                      backgroundColor: "#0A0A0A",
-                      color: "#F1EDE4",
-                      borderRadius: 4,
-                    }}
-                  >
-                    {loading ? "Joining…" : "Join the waiting list →"}
-                  </button>
-                </div>
-                {error && (
-                  <p className="mt-3 text-sm" style={{ color: "#FF4D3D" }}>
-                    {error}
+
+              <h1
+                className="font-display font-bold leading-[1.05] tracking-tight mb-6"
+                style={{ fontSize: "clamp(36px, 5vw, 64px)" }}
+              >
+                <span className="text-cream">Finally know what</span><br />
+                <span className="text-cream">your people </span>
+                <span className="text-coral">cost.</span>
+              </h1>
+
+              <p className="text-base text-cream-muted leading-relaxed mb-3 max-w-lg">
+                Payroll, benefits, benchmarking, and AI — in one flat-fee platform
+                for UK small businesses. No per-employee charges. No five different logins.
+              </p>
+
+              <div className="bg-surface border border-surface-border rounded-xl p-5 mb-8">
+                <p className="text-sm font-semibold text-cream mb-3">
+                  🚀 First 100 founding companies get:
+                </p>
+                <ul className="space-y-2 mb-4">
+                  {[
+                    "50% off every plan — locked in for life",
+                    "Onboarded right away to help shape the product",
+                    "Cancel anytime before 1st August — no charge",
+                    "Direct line to the founder for feedback",
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-cream-muted">
+                      <Check size={14} className="text-green flex-shrink-0 mt-0.5" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                {count !== null && count < 100 && (
+                  <p className="text-xs text-coral font-semibold">
+                    {100 - count} of 100 spots remaining
                   </p>
                 )}
-                <p
-                  className="mt-3"
-                  style={{
-                    fontStyle: "italic",
-                    fontSize: 14,
-                    color: "rgba(10,10,10,0.5)",
-                  }}
-                >
-                  Early members get founding pricing locked in for life.
+              </div>
+
+              {submitted ? (
+                <div className="bg-green-dim border border-green/20 rounded-xl p-5">
+                  <p className="text-green font-semibold mb-1">You&apos;re on the list ✓</p>
+                  <p className="text-sm text-cream-muted">
+                    We&apos;ll be in touch soon.
+                    {count && <span> You&apos;re #{count} to join.</span>}
+                    {" "}Book a slot on the right to get started immediately.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      required
+                      className="flex-1 bg-surface border border-surface-border rounded-lg px-4 py-3.5 text-sm text-cream outline-none focus:border-coral/40 placeholder:text-cream-muted/50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="bg-coral text-white font-semibold px-6 py-3.5 rounded-lg text-sm hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
+                    >
+                      {loading ? "Joining…" : (
+                        <>Join the waiting list <ArrowRight size={14} /></>
+                      )}
+                    </button>
+                  </div>
+                  {error && (
+                    <p className="text-xs text-red-400">{error}</p>
+                  )}
+                  <p className="text-xs text-cream-muted/60 italic">
+                    No credit card required. We&apos;ll email you when your spot opens up.
+                  </p>
+                </form>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Right — Calendly */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="hidden lg:block"
+          >
+            <div className="bg-surface border border-surface-border rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-surface-border">
+                <p className="text-sm font-semibold text-cream">Book a demo</p>
+                <p className="text-xs text-cream-muted mt-0.5">
+                  15 mins with Jack — see Paply with your real numbers
                 </p>
-              </form>
-            )}
+              </div>
+              <div
+                className="calendly-inline-widget"
+                data-url="https://calendly.com/jack-paply/paply-demo?hide_event_type_details=1&hide_gdpr_banner=1&background_color=111418&text_color=F4F3EF&primary_color=FF4D3D"
+                style={{ minWidth: "320px", height: "600px" }}
+              />
+            </div>
           </motion.div>
+        </div>
+
+        {/* Mobile Calendly link */}
+        <div className="lg:hidden max-w-7xl mx-auto mt-8">
+          <a
+            href="https://calendly.com/jack-paply/paply-demo"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block bg-surface border border-surface-border rounded-xl p-5 text-center hover:border-coral/30 transition-colors"
+          >
+            <p className="text-sm font-semibold text-cream mb-1">📅 Book a 15-min demo</p>
+            <p className="text-xs text-cream-muted">See Paply with your real numbers</p>
+          </a>
         </div>
       </section>
 
-      {/* ── Pricing ──────────────────────────────────────── */}
-      <section className="px-6 md:px-12 pb-16">
-        <div className="max-w-[1100px] mx-auto">
+      {/* ── Pricing ───────────────────────────────────────── */}
+      <section className="px-6 md:px-12 pb-20">
+        <div className="max-w-7xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <p
-              className="mb-2"
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontWeight: 700,
-                fontStyle: "italic",
-                fontSize: "clamp(24px, 3vw, 36px)",
-                color: "#0A0A0A",
-              }}
-            >
-              Simple pricing. No per-employee charges.
-            </p>
-            <p className="mb-10" style={{ fontSize: 16, color: "rgba(10,10,10,0.55)", maxWidth: 480 }}>
-              One flat fee. Everything included. Cancel anytime.
-            </p>
+            <div className="text-center mb-10">
+              <h2
+                className="font-display font-bold text-cream mb-3"
+                style={{ fontSize: "clamp(28px, 4vw, 44px)" }}
+              >
+                Simple pricing. No per-employee charges.
+              </h2>
+              <p className="text-cream-muted text-sm max-w-lg mx-auto">
+                One flat fee. Everything included. Cancel anytime before 1st August — no charge.
+                <br />
+                <span className="text-coral font-semibold">Founding members: 50% off shown prices, locked in for life.</span>
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto">
               {[
                 {
                   name: "Starter",
-                  price: "99",
+                  price: 99,
+                  founding: 49,
                   employees: "Up to 10 employees",
                   features: ["Full payroll", "Employee portal", "Ada AI assistant", "Pension tracking"],
                   href: "https://buy.stripe.com/test_dRmdRa4H503k4E02U89Zm01",
@@ -298,83 +240,63 @@ export default function WaitlistClient() {
                 },
                 {
                   name: "Growth",
-                  price: "199",
+                  price: 199,
+                  founding: 99,
                   employees: "Up to 50 employees",
-                  features: ["Everything in Starter", "Benefits marketplace", "Salary sacrifice", "Benchmarking", "EWA"],
+                  features: ["Everything in Starter", "Benefits marketplace", "Salary sacrifice", "Benchmarking", "Earned wage access"],
                   href: "https://buy.stripe.com/test_8x2dRa2yX8zQ7QcdyM9Zm02",
                   popular: true,
                 },
                 {
                   name: "Scale",
-                  price: "399",
+                  price: 399,
+                  founding: 199,
                   employees: "Up to 250 employees",
-                  features: ["Everything in Growth", "Advanced reporting", "Accountant portal", "Priority support"],
+                  features: ["Everything in Growth", "Advanced reporting", "Accountant portal", "Priority support", "Dedicated onboarding"],
                   href: "https://buy.stripe.com/test_6oUfZiddB17o1rO7ao9Zm03",
                   popular: false,
                 },
               ].map((plan) => (
                 <div
                   key={plan.name}
-                  className="relative rounded-lg p-7 flex flex-col"
-                  style={{
-                    backgroundColor: plan.popular ? "#0A0A0A" : "rgba(10,10,10,0.04)",
-                    border: plan.popular ? "none" : "1px solid rgba(10,10,10,0.08)",
-                  }}
+                  className={`relative rounded-2xl p-7 flex flex-col border transition-all ${
+                    plan.popular
+                      ? "border-coral/30 bg-surface"
+                      : "border-surface-border bg-surface hover:border-white/[0.12]"
+                  }`}
+                  style={plan.popular ? { boxShadow: "0 0 40px rgba(255,77,61,0.08), 0 1px 0 rgba(255,77,61,0.2) inset" } : undefined}
                 >
                   {plan.popular && (
-                    <span
-                      className="absolute -top-3 left-6 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full"
-                      style={{ backgroundColor: "#FF4D3D", color: "#F1EDE4" }}
-                    >
-                      Most popular
-                    </span>
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <span className="bg-coral text-white text-[11px] font-bold px-3 py-1 rounded-full">Most popular</span>
+                    </div>
                   )}
-                  <p
-                    className="mb-1"
-                    style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontWeight: 700,
-                      fontSize: 20,
-                      color: plan.popular ? "#F1EDE4" : "#0A0A0A",
-                    }}
-                  >
-                    {plan.name}
-                  </p>
-                  <p className="mb-1" style={{ fontSize: 12, color: plan.popular ? "rgba(241,237,228,0.5)" : "rgba(10,10,10,0.45)" }}>
-                    {plan.employees}
-                  </p>
-                  <div className="flex items-end gap-1 mb-5">
-                    <span
-                      style={{
-                        fontFamily: "'Playfair Display', serif",
-                        fontWeight: 900,
-                        fontSize: 40,
-                        lineHeight: 1,
-                        color: plan.popular ? "#F1EDE4" : "#0A0A0A",
-                      }}
-                    >
-                      £{plan.price}
-                    </span>
-                    <span style={{ fontSize: 14, color: plan.popular ? "rgba(241,237,228,0.45)" : "rgba(10,10,10,0.4)", marginBottom: 4 }}>
-                      /mo
-                    </span>
+                  <h3 className="font-display font-bold text-cream text-lg mb-1">{plan.name}</h3>
+                  <p className="text-xs text-cream/35 mb-4">{plan.employees}</p>
+                  <div className="flex items-end gap-2 mb-1">
+                    <span className="font-display font-bold text-cream text-4xl">£{plan.founding}</span>
+                    <span className="text-cream/35 text-sm mb-1.5">/mo</span>
                   </div>
-                  <ul className="space-y-2 flex-1 mb-6">
+                  <p className="text-xs text-cream-muted mb-5">
+                    <span className="line-through text-cream-muted/50">£{plan.price}</span>
+                    <span className="text-coral font-semibold ml-2">50% off — founding price</span>
+                  </p>
+                  <ul className="space-y-2.5 flex-1 mb-6">
                     {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-sm" style={{ color: plan.popular ? "rgba(241,237,228,0.7)" : "rgba(10,10,10,0.6)" }}>
-                        <span style={{ color: plan.popular ? "#FF4D3D" : "#FF4D3D", marginTop: 2 }}>✓</span>
+                      <li key={f} className="flex items-start gap-2.5 text-sm text-cream/60">
+                        <Check size={14} className={`flex-shrink-0 mt-0.5 ${plan.popular ? "text-coral" : "text-green"}`} />
                         {f}
                       </li>
                     ))}
                   </ul>
                   <a
                     href={plan.href}
-                    className="block text-center rounded py-3 text-sm font-medium transition-opacity hover:opacity-90"
-                    style={{
-                      backgroundColor: plan.popular ? "#FF4D3D" : "#0A0A0A",
-                      color: "#F1EDE4",
-                      borderRadius: 4,
-                    }}
+                    className={`block w-full text-center font-semibold py-3 rounded-full text-sm transition-opacity hover:opacity-90 ${
+                      plan.popular
+                        ? "bg-coral text-white"
+                        : "border border-white/[0.12] text-cream/70 hover:text-cream hover:border-white/25"
+                    }`}
+                    style={plan.popular ? { boxShadow: "0 4px 16px rgba(255,77,61,0.2)" } : undefined}
                   >
                     Get started →
                   </a>
@@ -382,70 +304,33 @@ export default function WaitlistClient() {
               ))}
             </div>
 
-            <p className="mt-6 text-center" style={{ fontSize: 13, color: "rgba(10,10,10,0.4)" }}>
-              All plans include a 14-day money-back guarantee. No credit card required for the waiting list.
+            <p className="text-center text-xs text-cream/30 mt-6">
+              No credit card required for the waiting list. Cancel anytime before 1st August 2026 — no charge at all.
             </p>
           </motion.div>
         </div>
       </section>
 
       {/* ── What you get ──────────────────────────────────── */}
-      <section className="px-6 md:px-12 pb-24">
-        <div className="max-w-[1100px] mx-auto">
+      <section className="px-6 md:px-12 pb-20">
+        <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px"
-              style={{ backgroundColor: "rgba(10,10,10,0.08)", borderRadius: 8, overflow: "hidden" }}
-            >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                {
-                  title: "Payroll",
-                  desc: "HMRC-compliant UK payroll. RTI, pensions, payslips — processed, not just calculated.",
-                },
-                {
-                  title: "Benefits",
-                  desc: "Health insurance, cycle-to-work, EV schemes, EAP. One marketplace, no broker.",
-                },
-                {
-                  title: "Benchmarking",
-                  desc: "Know if you're overpaying or underpaying. Real salary data by role, region, and industry.",
-                },
-                {
-                  title: "AI assistant",
-                  desc: "Ask Ada anything about UK employment law, NI thresholds, or statutory pay. Instant answers.",
-                },
+                { icon: "💳", title: "Payroll", desc: "HMRC-compliant UK payroll. RTI, pensions, payslips — processed, not just calculated." },
+                { icon: "❤️", title: "Benefits", desc: "Health insurance, cycle-to-work, EV schemes, EAP. One marketplace, no broker." },
+                { icon: "📊", title: "Benchmarking", desc: "Know if you're overpaying or underpaying. Real salary data by role, region, and industry." },
+                { icon: "🤖", title: "AI assistant", desc: "Ask Ada anything about UK employment law, NI thresholds, or statutory pay." },
               ].map((item) => (
-                <div
-                  key={item.title}
-                  className="p-8"
-                  style={{ backgroundColor: "#F1EDE4" }}
-                >
-                  <p
-                    className="mb-3"
-                    style={{
-                      fontFamily: "'Playfair Display', serif",
-                      fontWeight: 700,
-                      fontStyle: "italic",
-                      fontSize: 22,
-                      color: "#0A0A0A",
-                    }}
-                  >
-                    {item.title}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: 14,
-                      lineHeight: 1.6,
-                      color: "rgba(10,10,10,0.6)",
-                    }}
-                  >
-                    {item.desc}
-                  </p>
+                <div key={item.title} className="bg-surface border border-surface-border rounded-xl p-6">
+                  <span className="text-2xl mb-3 block">{item.icon}</span>
+                  <p className="text-sm font-semibold text-cream mb-2">{item.title}</p>
+                  <p className="text-xs text-cream-muted leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -454,29 +339,21 @@ export default function WaitlistClient() {
       </section>
 
       {/* ── Footer ────────────────────────────────────────── */}
-      <footer
-        className="px-6 md:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-4"
-        style={{
-          borderTop: "1px solid rgba(10,10,10,0.08)",
-        }}
-      >
+      <footer className="border-t border-surface-border px-6 md:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <div
-            className="w-6 h-6 rounded-md flex items-center justify-center"
-            style={{ backgroundColor: "#FF4D3D" }}
-          >
-            <span className="text-white font-bold text-[10px]" style={{ fontFamily: "'Playfair Display', serif" }}>
-              P
-            </span>
+          <div className="w-6 h-6 bg-coral rounded-md flex items-center justify-center">
+            <span className="text-white font-bold text-[9px]">P</span>
           </div>
-          <span style={{ fontSize: 12, color: "rgba(10,10,10,0.35)" }}>
-            © 2026 Paply Ltd
-          </span>
+          <span className="text-xs text-cream/25">© 2026 Paply Ltd</span>
         </div>
-        <div className="flex items-center gap-6" style={{ fontSize: 12, color: "rgba(10,10,10,0.35)" }}>
-          <Link href="/privacy" className="hover:opacity-70 transition-opacity">Privacy</Link>
-          <Link href="/terms" className="hover:opacity-70 transition-opacity">Terms</Link>
-          <a href="mailto:hello@paply.io" className="hover:opacity-70 transition-opacity">hello@paply.io</a>
+        <p className="text-xs text-cream/25">
+          Paply is in beta — your feedback shapes what we build next.{" "}
+          <a href="mailto:hello@paply.io" className="text-cream/40 hover:text-cream/60 transition-colors">hello@paply.io</a>
+        </p>
+        <div className="flex items-center gap-6 text-xs text-cream/25">
+          <Link href="/privacy" className="hover:text-cream/50 transition-colors">Privacy</Link>
+          <Link href="/terms" className="hover:text-cream/50 transition-colors">Terms</Link>
+          <Link href="/security" className="hover:text-cream/50 transition-colors">Security</Link>
         </div>
       </footer>
     </div>
