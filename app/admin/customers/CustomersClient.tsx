@@ -810,6 +810,26 @@ function LeadDetail({ lead, onUpdate }: { lead: Lead; onUpdate: (l: Lead) => voi
         </div>
       </div>
 
+      {/* Quick actions */}
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={`https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent((lead.email.split("@")[0].replace(/[._]/g, " ") + " " + (lead.company_name ?? "")).trim())}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs bg-[#0A66C2] text-white px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-1.5"
+        >
+          Find on LinkedIn
+        </a>
+        <a
+          href={`https://paply.io/for/${(lead.company_name ?? "company").toLowerCase().replace(/[^a-z0-9]+/g, "-")}?h=${lead.headcount ?? "20"}&i=${lead.industry ?? "professional+services"}&s=35000&utm_source=admin`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs bg-coral text-white px-3 py-1.5 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+        >
+          Their personalised page
+        </a>
+      </div>
+
       {/* Pipeline stage */}
       <div>
         <p className="text-xs font-semibold text-cream-muted uppercase tracking-widest mb-2">Pipeline stage</p>
