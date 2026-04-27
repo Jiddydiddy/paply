@@ -59,18 +59,31 @@ export default function OgImage() {
           Finally know what your people cost.
         </span>
 
+        {/* Supporting */}
+        <span
+          style={{
+            fontSize: 28,
+            fontWeight: 600,
+            color: "rgba(244,243,239,0.75)",
+            textAlign: "center",
+            lineHeight: 1.4,
+            marginBottom: 8,
+          }}
+        >
+          One platform. Every tool. A tenth of the price.
+        </span>
+
         {/* Sub */}
         <span
           style={{
-            fontSize: 22,
-            color: "rgba(244,243,239,0.55)",
+            fontSize: 20,
+            color: "rgba(244,243,239,0.45)",
             textAlign: "center",
             lineHeight: 1.5,
             maxWidth: 700,
           }}
         >
-          Payroll, salary benchmarking, benefits, and AI — in one flat-fee
-          platform for UK small businesses.
+          Payroll, benefits, benchmarking, and AI for UK small businesses.
         </span>
 
         {/* Footer bar */}

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Paply",
   },
   description:
-    "One platform for UK small businesses to see what their people cost, whether salaries are competitive, and where the savings are — payroll, benefits, benchmarking, and AI in one place.",
+    "One platform. Every tool. A tenth of the price. Payroll, benefits, benchmarking, and AI for UK small businesses — finally know what your people cost.",
   keywords: [
     "UK payroll software",
     "SME HR software",
@@ -45,13 +45,13 @@ export const metadata: Metadata = {
     siteName: "Paply",
     title: "Paply — Finally know what your people cost",
     description:
-      "Paply shows UK founders what their people actually cost — and where the savings are. Payroll, benefits, benchmarking, and AI in one flat-fee platform.",
+      "One platform. Every tool. A tenth of the price. Paply shows UK founders what their people actually cost — payroll, benefits, benchmarking, and AI in one flat-fee platform.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Paply — Finally know what your people cost",
     description:
-      "Paply shows UK founders what their people actually cost — and where the savings are. Payroll, benefits, benchmarking, and AI in one flat-fee platform.",
+      "One platform. Every tool. A tenth of the price. Paply shows UK founders what their people actually cost — payroll, benefits, benchmarking, and AI in one flat-fee platform.",
     creator: "@paplyio",
   },
   alternates: {

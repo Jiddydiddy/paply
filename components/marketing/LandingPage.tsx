@@ -702,9 +702,15 @@ function HeroSection() {
           </motion.h1>
         </div>
 
-        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.2 }}
+        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }}
+          className="font-display font-bold text-center text-cream/80 mb-4"
+          style={{ fontSize: "clamp(20px, 3vw, 32px)", letterSpacing: "-0.01em" }}>
+          One platform. Every tool. A tenth of the price.
+        </motion.p>
+
+        <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.25 }}
           className="text-center mx-auto mb-8 leading-relaxed px-4"
-          style={{ maxWidth: 560, fontSize: 18, color: "rgba(244,243,239,0.7)", lineHeight: 1.65 }}>
+          style={{ maxWidth: 560, fontSize: 17, color: "rgba(244,243,239,0.55)", lineHeight: 1.65 }}>
           Payroll, benefits, benchmarking, and AI — in one flat-fee platform for UK small businesses.
         </motion.p>
 
@@ -1504,7 +1510,7 @@ function FooterSection() {
               <PaplyLogo size={8} />
               <span className="font-display font-bold text-sm text-cream">Paply</span>
             </Link>
-            <p className="text-xs text-cream/30 leading-relaxed mb-5 max-w-[180px]">Finally know what your people cost.</p>
+            <p className="text-xs text-cream/30 leading-relaxed mb-5 max-w-[200px]">One platform. Every tool. A tenth of the price.</p>
             <div className="flex items-center gap-3">
               {[
                 { label: "LinkedIn", path: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" },

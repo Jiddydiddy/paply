@@ -21,7 +21,10 @@ export default function AuthLayout({
             Finally know what<br />
             your people cost.
           </h1>
-          <p className="text-cream-muted text-lg leading-relaxed max-w-md">
+          <p className="text-xl font-semibold text-cream/70 leading-snug max-w-md">
+            One platform. Every tool. A tenth of the price.
+          </p>
+          <p className="text-cream-muted text-base leading-relaxed max-w-md">
             Payroll, benefits, benchmarking, and AI — in one flat-fee
             platform for UK small businesses.
           </p>
