@@ -12,7 +12,7 @@ const COMPETITORS = [
     desc: "Euan Blair's company. ~$1.8bn valuation. Deep NHS & enterprise footprint. Default name in any RFP.",
     win: "Brand recognition, enterprise procurement relationships, breadth of programme catalogue.",
     lose: "Coaching-heavy, breadth over depth. Pass rates and technical depth lag specialist providers. Expensive at scale.",
-    wedge: "AI-native curriculum cadence (weekly Turing College LMS updates) · 96.7% vs 60.5% pass rate · external mentor network from Google, Nasdaq, Moody's.",
+    wedge: "AI-native curriculum cadence (weekly Turing College LMS updates) · materially higher pass rates than the UK national average · external mentor network from Google, Nasdaq, Moody's.",
     displacement: "\"You're not replacing Multiverse — you're carving out the data & AI track where their breadth becomes a weakness. Specialist beats generalist when the curriculum has to update weekly.\"",
     color: "#E8563A",
   },
@@ -34,8 +34,8 @@ const COMPETITORS = [
     desc: "Broad catalogues. Entrenched on approved-provider lists and supplier frameworks. Generalist heritage.",
     win: "Procurement relationships, framework incumbency, catalogue breadth.",
     lose: "Quality gap — pass rates and modern delivery cadence. The 25% co-investment under reform makes their failure rate much more expensive.",
-    wedge: "Specialisation · 96.7% vs 60.5% pass rate (every failed apprentice = 25% co-invest write-off) · modern delivery built for the new units format.",
-    displacement: "\"With co-investment going from 5% to 25%, every failed apprentice now costs you five times as much out of pocket. The pass-rate gap (96.7% vs 60.5%) is no longer a footnote — it's a CFO line item.\"",
+    wedge: "Specialisation · the pass-rate gap between specialist and generalist providers (every failed apprentice = 25% co-invest write-off) · modern delivery built for the new units format.",
+    displacement: "\"With co-investment going from 5% to 25%, every failed apprentice now costs you five times as much out of pocket. The pass-rate gap between specialist and generalist providers is no longer a footnote — it's a CFO line item.\"",
     color: "#4A5568",
   },
 ];
@@ -62,7 +62,7 @@ interface Contact {
 }
 
 const CONTACTS: Contact[] = [
-  { account: "Lloyds Banking Group", name: "Sameer Gupta", role: "Chief Data & AI Officer (incoming June 2026)", status: "verified", persona: "Champion", why: "Joining from DBS Bank. New role = vendor reset window before incumbents lock him in. Will need internal allies fast.", hook: "\"Welcome to Lloyds — when you start in June you'll inherit a public commitment to AI fluency for 12k+ colleagues. We ran the equivalent at Moody's: 96.7% pass rate. Worth a 20-min call before you're inside?\"", channel: "LinkedIn first" },
+  { account: "Lloyds Banking Group", name: "Sameer Gupta", role: "Chief Data & AI Officer (incoming June 2026)", status: "verified", persona: "Champion", why: "Joining from DBS Bank. New role = vendor reset window before incumbents lock him in. Will need internal allies fast.", hook: "\"Welcome to Lloyds — when you start in June you'll inherit a public commitment to AI fluency for 12k+ colleagues. We ran the equivalent at Moody's with pass rates materially above the national average. Worth a 20-min call before you're inside?\"", channel: "LinkedIn first" },
   { account: "Lloyds Banking Group", name: "Ron van Kemenade", role: "Group Chief Operating Officer", status: "verified", persona: "Influencer", why: "Ex-CTO/CIO at ING. Sameer's boss. Technical leader with CEO's ear. Owns the operating-model lens on any vendor decision.", hook: "Don't lead with him — reference his ING transformation experience to build credibility if Sameer engages.", channel: "Via Sameer" },
   { account: "Lloyds Banking Group", name: "Sharon Doherty", role: "Chief People & Places Officer", status: "verified", persona: "Economic Buyer", why: "Recent LinkedIn post (Mar 2026) on 'futureproofing skills' — outreach hook gift-wrapped. Owns the L&D budget that the levy flows through.", hook: "\"Saw your post on futureproofing skills — the Levy reform halves your spend window from 24 to 12 months. We're the data/AI specialist Moody's chose. Worth comparing notes?\"", channel: "Email + LinkedIn" },
   { account: "Lloyds Banking Group", name: "[Verify on LinkedIn]", role: "Director, Group L&D / Head of Data Academy", status: "to-verify", persona: "Decision Maker", why: "Sharon's direct reports own the actual decision. Search 'Lloyds Banking Group' + 'Director Group Learning' or 'Head of Lloyds Data Academy'.", hook: "Lead with the Moody's case study + the 12-month Levy clock.", channel: "LinkedIn first" },
@@ -184,7 +184,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       metric: "Redeployment rate vs redundancy rate in 40k-role restructure",
       eb: "Alison Wilcox — Chief People & Culture Officer",
       dm: "Head of Digital Skills Academy (to verify)",
-      dp: "Moody's 96.7% pass rate vs QA/BPP benchmarks; redeployment unit economics",
+      dp: "Moody's pass-rate advantage vs QA/BPP benchmarks; redeployment unit economics",
       dc: "Every redeployed colleague = avoided redundancy cost; pass-rate gap makes redeployment viable as a line item",
       champion: "Peter Leukert — new CDO, ex-Deutsche Telekom, curriculum modernisation conversation is open",
       impliedPain: "Legacy provider quality makes retraining-over-redundancy a hope, not a plan",
@@ -343,9 +343,9 @@ export default function BoomPrepClient() {
             </div>
             <div className="hidden md:flex items-center gap-4">
               <div className="text-right">
-                <div className="text-xs text-[#8B949E]">Pass rate advantage</div>
-                <div className="text-2xl font-bold text-[#E8563A]">96.7%</div>
-                <div className="text-xs text-[#8B949E]">vs 60.5% national avg</div>
+                <div className="text-xs text-[#8B949E]">Pass rate</div>
+                <div className="text-lg font-bold text-[#E8563A]">Above avg</div>
+                <div className="text-xs text-[#8B949E]">vs UK national benchmark</div>
               </div>
             </div>
           </div>
@@ -762,7 +762,7 @@ export default function BoomPrepClient() {
                       <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Shadow 3+ existing customer calls (Moody&apos;s, Thermo Fisher, Nord Security) to learn the pitch and objection patterns</li>
                       <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Map Boom&apos;s existing pipeline — who&apos;s warm, who&apos;s stalled, where are the gaps</li>
                       <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Learn the Turing College LMS inside out — do the apprentice experience end-to-end</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build the &ldquo;96.7% vs 60.5%&rdquo; slide deck with co-investment cost modelling for enterprise CFOs</li>
+                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build the pass-rate advantage slide deck with co-investment cost modelling for enterprise CFOs — confirm exact published figures before using specific numbers</li>
                     </ul>
                   </div>
                   <div>
