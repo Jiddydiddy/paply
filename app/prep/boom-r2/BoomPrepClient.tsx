@@ -102,6 +102,7 @@ interface AccountDetail {
   displacement: string;
   opener: string;
   meddicc: { metric: string; eb: string; dm: string; dp: string; dc: string; champion: string; impliedPain: string };
+  roi: { estLevyPot: number; estApprentices: number; avgCostPerApprentice: number; nationalPassRate: number; boomPassRate: number };
 }
 
 const ACCOUNT_DETAILS: AccountDetail[] = [
@@ -121,6 +122,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "Sameer Gupta — incoming CDAIO, vendor reset window, needs internal allies",
       impliedPain: "AI fluency commitment at scale, levy underspend risk, incumbent provider quality gap",
     },
+    roi: { estLevyPot: 15000000, estApprentices: 200, avgCostPerApprentice: 18000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Octopus Energy", section: "B", pattern: "Founder-led · AI is the moat", cycle: "4–8 wk",
@@ -138,6 +140,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "Stuart Jackson — rare CFO who owns data science directly",
       impliedPain: "Kraken's competitive edge requires workforce-wide fluency, currently limited to engineering",
     },
+    roi: { estLevyPot: 1000000, estApprentices: 30, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "AstraZeneca", section: "A", pattern: "Pattern match: Thermo Fisher", cycle: "3–5 mo",
@@ -155,6 +158,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "To identify — likely VP Enterprise Learning or Head of R&D Capability",
       impliedPain: "Mid-career cohort in labs/ops needs AI fluency — hidden in plain sight",
     },
+    roi: { estLevyPot: 12000000, estApprentices: 150, avgCostPerApprentice: 18000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Tesco", section: "A", pattern: "Levy whale", cycle: "6+ mo",
@@ -172,6 +176,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "Imran Nawaz — existing relationship from Tate & Lyle engagement",
       impliedPain: "Clubcard data capabilities not matched by store/ops workforce literacy",
     },
+    roi: { estLevyPot: 20000000, estApprentices: 300, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "BT Group", section: "A", pattern: "Levy whale + restructure", cycle: "4–6 mo",
@@ -189,6 +194,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "Peter Leukert — new CDO, ex-Deutsche Telekom, curriculum modernisation conversation is open",
       impliedPain: "Legacy provider quality makes retraining-over-redundancy a hope, not a plan",
     },
+    roi: { estLevyPot: 18000000, estApprentices: 250, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Guy's & St Thomas' NHS", section: "A", pattern: "New sector wedge", cycle: "6–9 mo",
@@ -206,6 +212,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "CCIO (to verify) — clinical AI literacy is their mandate",
       impliedPain: "Clinical and ops staff using AI tools without formal competence framework",
     },
+    roi: { estLevyPot: 8000000, estApprentices: 80, avgCostPerApprentice: 14000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Auto Trader", section: "B", pattern: "AI is the product", cycle: "6–10 wk",
@@ -223,6 +230,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "To identify — likely CTO or Head of Data",
       impliedPain: "Revenue teams selling AI products they can't explain",
     },
+    roi: { estLevyPot: 2000000, estApprentices: 40, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Trainline", section: "B", pattern: "New CEO · personalisation", cycle: "6–10 wk",
@@ -240,6 +248,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "To identify — likely CPO or Head of Data Science",
       impliedPain: "Revenue-critical AI treated as engineering-only capability",
     },
+    roi: { estLevyPot: 2500000, estApprentices: 40, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Wise", section: "B", pattern: "Regulated fintech", cycle: "8–12 wk",
@@ -257,6 +266,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "To identify — Head of Compliance Tech is the wedge",
       impliedPain: "Compliance team trusting model outputs they can't interrogate",
     },
+    roi: { estLevyPot: 5000000, estApprentices: 60, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
   },
   {
     name: "Sage Group", section: "B", pattern: "Off-radar HQ · Copilot", cycle: "8–12 wk",
@@ -274,6 +284,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       champion: "Chief AI Officer — Copilot success is their mandate",
       impliedPain: "80% of workforce can't use the product they're building",
     },
+    roi: { estLevyPot: 6000000, estApprentices: 80, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
   },
 ];
 
@@ -315,6 +326,7 @@ export default function BoomPrepClient() {
   const [contactFilter, setContactFilter] = useState<string>("all");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [accountNotes, setAccountNotes] = useState<Record<string, string>>({});
+  const [roiOverrides, setRoiOverrides] = useState<Record<string, Partial<AccountDetail["roi"]>>>({});
 
   const uniqueAccounts = Array.from(new Set(CONTACTS.map((c) => c.account)));
 
@@ -595,6 +607,134 @@ export default function BoomPrepClient() {
                 ))}
               </div>
             </div>
+
+            {/* ROI Calculator */}
+            {(() => {
+              const defaults = acctDetail.roi;
+              const overrides = roiOverrides[selectedAccount] || {};
+              const levyPot = overrides.estLevyPot ?? defaults.estLevyPot;
+              const apprentices = overrides.estApprentices ?? defaults.estApprentices;
+              const costPer = overrides.avgCostPerApprentice ?? defaults.avgCostPerApprentice;
+              const natRate = overrides.nationalPassRate ?? defaults.nationalPassRate;
+              const boomRate = overrides.boomPassRate ?? defaults.boomPassRate;
+              const coInvest = 0.25;
+
+              const natFailures = Math.round(apprentices * (1 - natRate / 100));
+              const boomFailures = Math.round(apprentices * (1 - boomRate / 100));
+              const savedApprentices = natFailures - boomFailures;
+
+              const totalSpend = apprentices * costPer;
+              const overLevyNat = Math.max(0, totalSpend - levyPot);
+              const overLevyBoom = Math.max(0, totalSpend - levyPot);
+              const natCoInvestCost = overLevyNat * coInvest;
+              const boomCoInvestCost = overLevyBoom * coInvest;
+
+              const natWastedCost = natFailures * costPer * coInvest;
+              const boomWastedCost = boomFailures * costPer * coInvest;
+              const savedWaste = natWastedCost - boomWastedCost;
+
+              const natRedoCost = natFailures * costPer;
+              const boomRedoCost = boomFailures * costPer;
+              const savedRedo = natRedoCost - boomRedoCost;
+
+              const updateField = (field: string, val: number) => {
+                setRoiOverrides({ ...roiOverrides, [selectedAccount]: { ...overrides, [field]: val } });
+              };
+
+              const fmt = (n: number) => n >= 1000000 ? `£${(n / 1000000).toFixed(1)}M` : n >= 1000 ? `£${(n / 1000).toFixed(0)}k` : `£${n}`;
+
+              return (
+                <div>
+                  <h3 className="text-lg font-bold mb-4">ROI Calculator</h3>
+                  <div className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
+                    {/* Inputs */}
+                    <div className="p-5 border-b border-[#2D333B]">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-3">Adjust assumptions</div>
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                        <div>
+                          <label className="text-xs text-[#8B949E] block mb-1">Est. levy pot</label>
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-[#484F58]">£</span>
+                            <input type="number" value={levyPot} onChange={(e) => updateField("estLevyPot", Number(e.target.value))}
+                              className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs text-[#8B949E] block mb-1">Apprentices</label>
+                          <input type="number" value={apprentices} onChange={(e) => updateField("estApprentices", Number(e.target.value))}
+                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                        </div>
+                        <div>
+                          <label className="text-xs text-[#8B949E] block mb-1">Cost / apprentice</label>
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs text-[#484F58]">£</span>
+                            <input type="number" value={costPer} onChange={(e) => updateField("avgCostPerApprentice", Number(e.target.value))}
+                              className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs text-[#8B949E] block mb-1">National pass %</label>
+                          <input type="number" value={natRate} onChange={(e) => updateField("nationalPassRate", Number(e.target.value))}
+                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                        </div>
+                        <div>
+                          <label className="text-xs text-[#8B949E] block mb-1">Boom pass %</label>
+                          <input type="number" value={boomRate} onChange={(e) => updateField("boomPassRate", Number(e.target.value))}
+                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Results */}
+                    <div className="p-5">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-3">Under 25% co-investment (April 2026 reform)</div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                          <div className="text-xs text-[#8B949E] mb-1">National avg failures</div>
+                          <div className="text-2xl font-bold text-red-400">{natFailures}</div>
+                          <div className="text-xs text-[#484F58]">of {apprentices} apprentices</div>
+                        </div>
+                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                          <div className="text-xs text-[#8B949E] mb-1">Boom failures</div>
+                          <div className="text-2xl font-bold text-green-400">{boomFailures}</div>
+                          <div className="text-xs text-[#484F58]">of {apprentices} apprentices</div>
+                        </div>
+                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                          <div className="text-xs text-[#8B949E] mb-1">Apprentices saved</div>
+                          <div className="text-2xl font-bold text-[#E8563A]">{savedApprentices}</div>
+                          <div className="text-xs text-[#484F58]">fewer dropouts</div>
+                        </div>
+                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                          <div className="text-xs text-[#8B949E] mb-1">Pass rate delta</div>
+                          <div className="text-2xl font-bold text-[#E8563A]">+{boomRate - natRate}%</div>
+                          <div className="text-xs text-[#484F58]">vs national</div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-lg p-4">
+                          <div className="text-xs font-semibold text-[#E8563A] mb-1">Wasted co-invest saved</div>
+                          <div className="text-xl font-bold text-[#E8E6E3]">{fmt(savedWaste)}</div>
+                          <div className="text-xs text-[#8B949E] mt-1">25% co-invest on each failed apprentice&apos;s cost, avoided by higher pass rate</div>
+                        </div>
+                        <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-lg p-4">
+                          <div className="text-xs font-semibold text-[#E8563A] mb-1">Re-enrolment cost avoided</div>
+                          <div className="text-xl font-bold text-[#E8E6E3]">{fmt(savedRedo)}</div>
+                          <div className="text-xs text-[#8B949E] mt-1">Full cost of re-enrolling failed apprentices to reach target headcount</div>
+                        </div>
+                        <div className="bg-green-500/5 border border-green-500/20 rounded-lg p-4">
+                          <div className="text-xs font-semibold text-green-400 mb-1">Total financial impact</div>
+                          <div className="text-xl font-bold text-[#E8E6E3]">{fmt(savedWaste + savedRedo)}</div>
+                          <div className="text-xs text-[#8B949E] mt-1">Combined savings from higher pass rates — the CFO line item</div>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-[#484F58] mt-4 italic">Estimates based on assumed levy contribution and cohort size. Adjust inputs above to model different scenarios. Use in outreach: &ldquo;your pass-rate gap is costing you roughly {fmt(savedWaste + savedRedo)} in wasted levy and re-enrolment.&rdquo;</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Notes */}
             <div>
