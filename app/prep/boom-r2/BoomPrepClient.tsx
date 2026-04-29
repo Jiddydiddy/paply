@@ -306,7 +306,7 @@ const QUESTIONS = [
 
 /* ─── tabs ─── */
 
-type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "questions";
+type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "discovery" | "questions";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "landscape", label: "Competitive Landscape" },
@@ -314,6 +314,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "contacts", label: "Decision-Maker Map" },
   { key: "sequence", label: "Sequencing" },
   { key: "plan", label: "30-60-90" },
+  { key: "discovery", label: "How I Find the Why" },
   { key: "questions", label: "Open Questions" },
 ];
 
@@ -1041,6 +1042,102 @@ export default function BoomPrepClient() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── HOW I FIND THE WHY ── */}
+        {tab === "discovery" && (
+          <div className="max-w-3xl mx-auto space-y-12 py-4">
+
+            {/* Intro */}
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-6">How I find the why</h2>
+              <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
+                &ldquo;Discovery isn&apos;t about asking questions. It&apos;s about getting the buyer to say the cost out loud, in their own words, while I sit with it. The &lsquo;why&rsquo; is never the first answer. It sits two or three layers below what someone says to a vendor on a first call.&rdquo;
+              </p>
+            </div>
+
+            {/* The four layers */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">The four layers</h3>
+              <p className="text-sm text-[#8B949E] mb-6">How a Lloyds conversation actually moves.</p>
+              <div className="space-y-0">
+                <div className="bg-[#161B22] border border-[#2D333B] rounded-t-xl p-5 ml-0">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 1</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">Stated</span>
+                  </div>
+                  <p className="text-sm text-[#C9D1D9]">&ldquo;We want better data apprenticeship outcomes.&rdquo;</p>
+                </div>
+                <div className="bg-[#161B22] border-x border-b border-[#2D333B] p-5 ml-4 md:ml-8">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 2</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">Problem</span>
+                  </div>
+                  <p className="text-sm text-[#C9D1D9]">&ldquo;Our current pass rates aren&apos;t where we need them.&rdquo;</p>
+                </div>
+                <div className="bg-[#161B22] border-x border-b border-[#2D333B] p-5 ml-8 md:ml-16">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 3</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#E8563A]/20 text-[#E8563A]">Impact</span>
+                  </div>
+                  <p className="text-sm text-[#C9D1D9]">&ldquo;It&apos;s making the audit committee nervous about our levy spend.&rdquo;</p>
+                </div>
+                <div className="bg-[#0D1117] border-x border-b border-[#E8563A]/30 rounded-b-xl p-5 ml-12 md:ml-24">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#E8563A]">Layer 4</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#E8563A]/20 text-[#E8563A] font-medium">The why</span>
+                  </div>
+                  <p className="text-[#E8E6E3] leading-relaxed">&ldquo;Honestly, my CHRO is going to be asked at the next board meeting why we&apos;ve spent £15m and can&apos;t show what colleagues can do as a result. I don&apos;t have an answer.&rdquo;</p>
+                </div>
+              </div>
+              <p className="text-sm italic text-[#8B949E] mt-6 font-serif">Layer 4 is what closes the deal. Everything before it is description.</p>
+            </div>
+
+            {/* Three discovery moves */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">Three discovery moves</h3>
+              <div className="space-y-4">
+                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                  <p className="text-sm font-bold text-[#E8E6E3] mb-2">The &ldquo;and what does that mean?&rdquo; loop</p>
+                  <p className="text-sm text-[#C9D1D9] leading-relaxed">Every time the buyer answers, ask what that answer means for them, their team, or their boss. Don&apos;t rephrase. Don&apos;t reflect it back. Push deeper. The instinct is to validate — resist it. The third &ldquo;and what does that mean?&rdquo; is where they stop giving you the vendor answer and start giving you the real one.</p>
+                </div>
+                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                  <p className="text-sm font-bold text-[#E8E6E3] mb-2">&ldquo;Who else is watching this number?&rdquo;</p>
+                  <p className="text-sm text-[#C9D1D9] leading-relaxed">The why often lives in the relationships around the buyer, not in the buyer themselves. Get them to describe the scrutiny they&apos;re under. A Head of L&D who says &ldquo;the board&rdquo; is giving you a different why than one who says &ldquo;my CFO asked me directly last week.&rdquo; The second one has urgency. The first one has a slide deck.</p>
+                </div>
+                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                  <p className="text-sm font-bold text-[#E8E6E3] mb-2">The cost-of-perfection question</p>
+                  <p className="text-sm text-[#C9D1D9] leading-relaxed">&ldquo;If this programme were going perfectly, what would your CHRO be saying about it at the next exec meeting?&rdquo; The gap between their answer and reality is the why. They describe the world they want. Then they sit in the silence of knowing they&apos;re not there. That silence is where the deal gets made.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* How I know I've found it */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">How I know I&apos;ve found it</h3>
+              <div className="space-y-3">
+                <div className="flex items-start gap-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">The buyer&apos;s voice changes</span> — &ldquo;honestly,&rdquo; &ldquo;between us,&rdquo; &ldquo;this is going to sound...&rdquo;</p>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">They tell me something they wouldn&apos;t put in writing</span></p>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">They ask me a question</span> — that&apos;s when I stop selling and start helping</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Closing */}
+            <div className="pt-4 pb-8">
+              <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
+                &ldquo;The why is the only thing that survives procurement, churn, internal politics, and budget season. Everything else gets re-evaluated. If a buyer has named their why, they fight for the deal internally. If I&apos;ve only sold them a feature, they let it slip when something else gets in the way.&rdquo;
+              </p>
             </div>
           </div>
         )}
