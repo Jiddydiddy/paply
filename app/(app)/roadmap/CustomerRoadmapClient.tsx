@@ -66,6 +66,7 @@ const ITEMS: RoadmapItem[] = [
   { key: "api-access", title: "Public API", desc: "REST API for integrating Paply data with your own tools and workflows.", status: "planned", category: "Platform" },
   { key: "accountant-portal", title: "Accountant portal", desc: "White-label portal for accountant partners to manage multiple clients.", status: "planned", category: "Platform" },
   { key: "advanced-reports", title: "Advanced analytics", desc: "Custom reports, board packs, and cost forecasting dashboards.", status: "planned", category: "Employer" },
+  { key: "ai-builder", title: "AI workflow builder", desc: "Describe what you need in plain English — Paply builds your HR workflows, onboarding flows, and forms automatically.", status: "planned", category: "AI" },
 ];
 
 interface Props {
