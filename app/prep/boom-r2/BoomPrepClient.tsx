@@ -50,6 +50,23 @@ const REFORMS = [
 
 type ContactStatus = "verified" | "to-verify" | "structural" | "no-outreach";
 
+interface DiscoveryLayer {
+  level: string;
+  label: string;
+  line: string;
+}
+
+interface ContactScore {
+  total: number;
+  verified: number;
+  timing: number;
+  warmPath: number;
+  authority: number;
+  cycleSpeed: number;
+  signals: string[];
+  discovery: DiscoveryLayer[];
+}
+
 interface Contact {
   account: string;
   name: string;
@@ -59,35 +76,201 @@ interface Contact {
   why: string;
   hook: string;
   channel: string;
+  score?: ContactScore;
 }
 
 const CONTACTS: Contact[] = [
-  { account: "Lloyds Banking Group", name: "Sameer Gupta", role: "Chief Data & AI Officer (incoming June 2026)", status: "verified", persona: "Champion", why: "Joining from DBS Bank. New role = vendor reset window before incumbents lock him in. Will need internal allies fast.", hook: "\"Welcome to Lloyds — when you start in June you'll inherit a public commitment to AI fluency for 12k+ colleagues. We ran the equivalent at Moody's with pass rates materially above the national average. Worth a 20-min call before you're inside?\"", channel: "LinkedIn first" },
-  { account: "Lloyds Banking Group", name: "Ron van Kemenade", role: "Group Chief Operating Officer", status: "verified", persona: "Influencer", why: "Ex-CTO/CIO at ING. Sameer's boss. Technical leader with CEO's ear. Owns the operating-model lens on any vendor decision.", hook: "Don't lead with him — reference his ING transformation experience to build credibility if Sameer engages.", channel: "Via Sameer" },
-  { account: "Lloyds Banking Group", name: "Sharon Doherty", role: "Chief People & Places Officer", status: "verified", persona: "Economic Buyer", why: "Recent LinkedIn post (Mar 2026) on 'futureproofing skills' — outreach hook gift-wrapped. Owns the L&D budget that the levy flows through.", hook: "\"Saw your post on futureproofing skills — the Levy reform halves your spend window from 24 to 12 months. We're the data/AI specialist Moody's chose. Worth comparing notes?\"", channel: "Email + LinkedIn" },
-  { account: "Lloyds Banking Group", name: "[Verify on LinkedIn]", role: "Director, Group L&D / Head of Data Academy", status: "to-verify", persona: "Decision Maker", why: "Sharon's direct reports own the actual decision. Search 'Lloyds Banking Group' + 'Director Group Learning' or 'Head of Lloyds Data Academy'.", hook: "Lead with the Moody's case study + the 12-month Levy clock.", channel: "LinkedIn first" },
-  { account: "Lloyds Banking Group", name: "William Chalmers", role: "Group Chief Financial Officer", status: "verified", persona: "EB Ceiling", why: "Only relevant if levy reform makes co-investment a CFO conversation (over the £15M+ threshold).", hook: "Don't outreach. Reference in CHRO conversations: 'with 25% co-investment now in play, this is also moving onto your CFO's radar.'", channel: "Don't outreach" },
-  { account: "Lloyds Banking Group", name: "Charlie Nunn", role: "Group Chief Executive Officer", status: "verified", persona: "Top Cover", why: "Public AI fluency commitment for 12k+ sits on his shoulders. CEO since Aug 2021, ex-HSBC.", hook: "Reference only. 'The Group's commitment to AI fluency for colleagues' is the strategic anchor for any outreach.", channel: "Don't outreach" },
-  { account: "Octopus Energy", name: "Stuart Jackson", role: "CFO & Co-Founder (owns data science)", status: "verified", persona: "Economic Buyer", why: "CFO with explicit responsibility for finance, procurement, market risk AND data science. Unusual and a strong buying signal.", hook: "\"You own both the budget and the data science function — rare combo. We're the data/AI specialist Moody's and Thermo Fisher chose, levy-funded. 20 mins?\"", channel: "Email + LinkedIn" },
-  { account: "Octopus Energy", name: "Margaret Cooney", role: "Chief Operating Officer", status: "verified", persona: "Decision Maker", why: "Without a traditional HR function, workforce capability rolls up to her. Operating-side decision maker.", hook: "\"Octopus's edge is Kraken — but the moat shrinks when only the engineers can use it. Levy spend can fund the rest of the workforce.\"", channel: "LinkedIn first" },
-  { account: "Octopus Energy", name: "James Eddison", role: "CTO & Co-Founder", status: "verified", persona: "Influencer", why: "Original architect of Kraken. If the CTO doesn't trust the curriculum, the deal dies regardless. He's the technical veto.", hook: "\"Most data apprentices ship a SQL query and not much else. Mentors from Google, Nasdaq, Moody's; weekly curriculum updates. Worth showing you graduate portfolios?\"", channel: "Email" },
-  { account: "Octopus Energy", name: "Wren White", role: "Chief of Staff", status: "verified", persona: "Coach", why: "In founder-led orgs without HR, the Chief of Staff often informally owns talent decisions and knows what Greg cares about.", hook: "Short LinkedIn note: 'I imagine you see a lot of these — what's the right way to introduce a data/AI apprenticeship provider at Octopus?'", channel: "LinkedIn" },
-  { account: "Octopus Energy", name: "Greg Jackson", role: "Founder & CEO", status: "verified", persona: "Top Cover", why: "Famously hands-on, founder-influenced culture. CBE. Active on LinkedIn. Publicly stated Octopus has no HR department.", hook: "Don't outreach directly. Reference his 'no HR' position and Kraken's role as the moat.", channel: "Don't outreach" },
-  { account: "AstraZeneca", name: "[Verify on LinkedIn]", role: "VP / SVP Enterprise Learning", status: "to-verify", persona: "Decision Maker", why: "The actual L&D decision-maker sits below the CHRO (who is their General Counsel, Jeff Pott). Search LinkedIn.", hook: "Lead with the Thermo Fisher case study. Angle: lab and ops staff needing AI tooling fluency.", channel: "LinkedIn first" },
-  { account: "AstraZeneca", name: "Jeff Pott", role: "General Counsel + CHRO + Chief Compliance Officer", status: "verified", persona: "EB Ceiling", why: "Triple-hat role. Lawyer by background. CHRO since 2021. Owns the budget but delegates decisions.", hook: "Don't outreach. Reference only when establishing scale.", channel: "Don't outreach" },
-  { account: "AstraZeneca", name: "Mene Pangalos", role: "EVP, Innovative Medicines & Early Development", status: "verified", persona: "Influencer", why: "Senior R&D leader who feels the AI fluency gap on the ground. Possible champion if R&D voice enters the deal.", hook: "Don't lead with him — his name is the credibility marker if champion brings R&D voice.", channel: "Via champion" },
-  { account: "Tesco", name: "Imran Nawaz", role: "Chief Financial Officer", status: "verified", persona: "Economic Buyer", why: "Was CFO at Tate & Lyle while Boom was already engaged there. Existing logo = warm intro path.", hook: "\"You worked with Boom's predecessor at Tate & Lyle. Different scale at Tesco but the same problem at 10x: largest single levy pot in UK retail.\"", channel: "Warm intro via Tate & Lyle" },
-  { account: "Tesco", name: "[Verify on LinkedIn]", role: "Group L&D Director / Director of Colleague Learning", status: "to-verify", persona: "Decision Maker", why: "Roles centred at Welwyn Garden City HQ. Search 'Tesco Colleague Learning' on LinkedIn.", hook: "\"Biggest single levy pot in UK retail, publicly criticised utilisation, board-level productivity question now that 12-month expiry kicks in.\"", channel: "LinkedIn first" },
-  { account: "Tesco", name: "Ashwin Prasad", role: "UK CEO (since 2025)", status: "verified", persona: "Influencer", why: "New UK CEO. Recent appointee = budget mobility window. Don't lead with him directly.", hook: "Reference: 'with you taking the UK CEO seat last year, the levy underspend in your retail estate is now your KPI.'", channel: "Via L&D" },
-  { account: "BT Group", name: "Alison Wilcox", role: "Chief People & Culture Officer", status: "verified", persona: "Economic Buyer", why: "Executive Committee member. 40k-role restructure makes redeployment-vs-redundancy a board narrative. Owns levy-spend directly.", hook: "\"Every colleague redeployed instead of made redundant changes the unit economics of your restructure. Boom's pass rate makes the maths work.\"", channel: "Email + LinkedIn" },
-  { account: "BT Group", name: "Peter Leukert", role: "Chief Digital Officer (since 2025)", status: "verified", persona: "Influencer", why: "Ex-Deutsche Telekom Group CIO. New leader = curriculum modernisation conversation is open.", hook: "\"You ran one of Europe's largest digital transformations at DT. BT's legacy spend is dominated by QA/BPP — worth seeing what an AI-native curriculum looks like?\"", channel: "Email + LinkedIn" },
-  { account: "BT Group", name: "Tom Meakin", role: "Chief Strategy & Change Officer", status: "verified", persona: "Influencer", why: "Ex-McKinsey senior partner. Joined Nov 2024. Owns large transformation projects. McKinsey-trained eye for unit economics.", hook: "Don't lead with him — if BT pushes back on price/scale, his unit economics lens is the redeployment-cost conversation.", channel: "Via Alison Wilcox" },
-  { account: "BT Group", name: "[Verify on LinkedIn]", role: "Head of Digital Skills Academy", status: "to-verify", persona: "Decision Maker", why: "BT publicly markets a Digital Skills Academy. Search 'BT Group Digital Skills Academy' on LinkedIn.", hook: "Lead with framework displacement: 'most BT levy currently goes to QA/BPP — pass-rate gap is significant.'", channel: "LinkedIn first" },
-  { account: "Guy's & St Thomas' NHS", name: "[Verify on LinkedIn]", role: "Director of Workforce Development", status: "to-verify", persona: "Decision Maker", why: "NHS procurement is framework-driven, slow (6-9 months). First trust win = sector case study for all NHS.", hook: "\"NHS levy underspend isn't a procurement problem — it's a curriculum-fit problem. Boom's data/AI specialism gives a defensible answer for the 10-Year Plan workforce mandate.\"", channel: "Email · Slow cycle" },
-  { account: "Auto Trader", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~1,100 employees, FTSE-listed. Pure data business — CPO + CTO joint sponsorship = 6-10 week cycle.", hook: "\"Your product IS AI. Your commercial and ops teams selling it aren't AI-fluent yet. Boom closes that gap on levy you're already paying.\"", channel: "Email + LinkedIn" },
-  { account: "Trainline", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~1,200 employees. Recent CEO change = budget mobility.", hook: "\"With a new CEO mandate, levy spend is one of the easier line items to redirect — personalisation literacy outside engineering is the fastest path to revenue impact.\"", channel: "Email + LinkedIn" },
-  { account: "Wise", name: "[Verify on LinkedIn]", role: "Chief People Officer / Head of People Ops", status: "to-verify", persona: "Economic Buyer", why: "~6k+ employees, FCA regulated, founder-influenced. AML/transaction monitoring on ML is the wedge.", hook: "\"AML and transaction monitoring increasingly run on ML. Your compliance team needs to interrogate model outputs, not just trust them. Levy pays for that.\"", channel: "Email + LinkedIn" },
-  { account: "Sage Group", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~13k global, UK-HQ Newcastle. Public Copilot strategy. Newcastle HQ is off-radar for London-centric providers.", hook: "\"Sage Copilot's success depends on the 80% of your workforce who don't build it. London-centric providers won't deliver in Newcastle — that's our wedge.\"", channel: "Email + LinkedIn" },
+  // ── LLOYDS ──
+  { account: "Lloyds Banking Group", name: "Sameer Gupta", role: "Chief Data & AI Officer (incoming June 2026)", status: "verified", persona: "Champion", why: "Joining from DBS Bank. New role = vendor reset window before incumbents lock him in. Will need internal allies fast.", hook: "\"Welcome to Lloyds — when you start in June you'll inherit a public commitment to AI fluency for 12k+ colleagues. We ran the equivalent at Moody's with pass rates materially above the national average. Worth a 20-min call before you're inside?\"", channel: "LinkedIn first",
+    score: { total: 92, verified: 25, timing: 25, warmPath: 15, authority: 17, cycleSpeed: 10, signals: ["New role starts June 2026 — 5-week vendor reset window", "Public AI fluency commitment for 12k+ colleagues he'll own", "Moody's case study is a direct FS pattern match"], discovery: [
+      { level: "1", label: "Stated", line: "\"We need to upskill our data and AI workforce.\"" },
+      { level: "2", label: "Problem", line: "\"Our current provider pass rates aren't where we need them for the scale of the commitment.\"" },
+      { level: "3", label: "Impact", line: "\"I'm walking into a public promise to 12,000 colleagues with no delivery partner I trust yet.\"" },
+      { level: "4", label: "The why", line: "\"If I don't have a credible plan within my first 90 days, the board will question whether the AI fluency commitment was realistic. I need to show I've found the right partner before the incumbents lock me in.\"" },
+      { level: "5", label: "Close trigger", line: "\"Can you show me how Moody's got from commitment to delivery? I need to present a plan by end of July.\"" },
+    ] } },
+  { account: "Lloyds Banking Group", name: "Ron van Kemenade", role: "Group Chief Operating Officer", status: "verified", persona: "Influencer", why: "Ex-CTO/CIO at ING. Sameer's boss. Technical leader with CEO's ear. Owns the operating-model lens on any vendor decision.", hook: "Don't lead with him — reference his ING transformation experience to build credibility if Sameer engages.", channel: "Via Sameer",
+    score: { total: 45, verified: 25, timing: 10, warmPath: 0, authority: 5, cycleSpeed: 5, signals: ["Technical sign-off required but reached via Sameer, not cold", "ING transformation gives credibility anchor"], discovery: [
+      { level: "1", label: "Stated", line: "\"Sameer tells me you're different from the usual providers.\"" },
+      { level: "2", label: "Problem", line: "\"Our operating model needs the vendor to fit, not the other way around.\"" },
+      { level: "3", label: "Impact", line: "\"I've seen too many transformation programmes stall because L&D couldn't keep pace with the tech roadmap.\"" },
+      { level: "4", label: "The why", line: "\"At ING we lost 18 months to a provider who couldn't update curriculum fast enough. I won't let that happen here.\"" },
+      { level: "5", label: "Close trigger", line: "\"Show me your curriculum update cadence — weekly? That's what I needed to hear.\"" },
+    ] } },
+  { account: "Lloyds Banking Group", name: "Sharon Doherty", role: "Chief People & Places Officer", status: "verified", persona: "Economic Buyer", why: "Recent LinkedIn post (Mar 2026) on 'futureproofing skills' — outreach hook gift-wrapped. Owns the L&D budget that the levy flows through.", hook: "\"Saw your post on futureproofing skills — the Levy reform halves your spend window from 24 to 12 months. We're the data/AI specialist Moody's chose. Worth comparing notes?\"", channel: "Email + LinkedIn",
+    score: { total: 82, verified: 25, timing: 20, warmPath: 10, authority: 20, cycleSpeed: 7, signals: ["LinkedIn post on 'futureproofing skills' = outreach hook gift-wrapped", "Owns the L&D budget the levy flows through", "12-month expiry window creates urgency she can feel"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're reviewing our approach to skills development.\"" },
+      { level: "2", label: "Problem", line: "\"The levy window halving to 12 months means we can't afford the same approval timelines.\"" },
+      { level: "3", label: "Impact", line: "\"If we underspend, the audit committee will ask why we returned money to HMRC when we have a public skills commitment.\"" },
+      { level: "4", label: "The why", line: "\"Honestly, I'm going to be asked at the next board meeting why we've spent £15m and can't show what colleagues can do as a result. I don't have a good answer yet.\"" },
+      { level: "5", label: "Close trigger", line: "\"If Moody's can show measurable outcomes, I need to see the same framework applied here.\"" },
+    ] } },
+  { account: "Lloyds Banking Group", name: "[Verify on LinkedIn]", role: "Director, Group L&D / Head of Data Academy", status: "to-verify", persona: "Decision Maker", why: "Sharon's direct reports own the actual decision. Search 'Lloyds Banking Group' + 'Director Group Learning' or 'Head of Lloyds Data Academy'.", hook: "Lead with the Moody's case study + the 12-month Levy clock.", channel: "LinkedIn first",
+    score: { total: 55, verified: 10, timing: 15, warmPath: 10, authority: 15, cycleSpeed: 5, signals: ["Actual decision-maker but not yet identified", "Pattern match to Moody's is directly relevant"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're looking at data apprenticeship providers.\"" },
+      { level: "2", label: "Problem", line: "\"Our current completion rates are below where leadership expects.\"" },
+      { level: "3", label: "Impact", line: "\"Sharon is asking me why our pass rates lag the specialist providers.\"" },
+      { level: "4", label: "The why", line: "\"If I bring another generalist provider to the table, I'm going to lose credibility with the new CDAIO. He's coming from DBS where they had a real programme.\"" },
+      { level: "5", label: "Close trigger", line: "\"Can you help me build the business case before Sameer arrives in June?\"" },
+    ] } },
+  { account: "Lloyds Banking Group", name: "William Chalmers", role: "Group Chief Financial Officer", status: "verified", persona: "EB Ceiling", why: "Only relevant if levy reform makes co-investment a CFO conversation (over the £15M+ threshold).", hook: "Don't outreach. Reference in CHRO conversations: 'with 25% co-investment now in play, this is also moving onto your CFO's radar.'", channel: "Don't outreach",
+    score: { total: 20, verified: 25, timing: 0, warmPath: 0, authority: 0, cycleSpeed: -5, signals: ["Reference only — never outreach directly", "25% co-invest makes levy a CFO line item at Lloyds' scale"], discovery: [] } },
+  { account: "Lloyds Banking Group", name: "Charlie Nunn", role: "Group Chief Executive Officer", status: "verified", persona: "Top Cover", why: "Public AI fluency commitment for 12k+ sits on his shoulders. CEO since Aug 2021, ex-HSBC.", hook: "Reference only. 'The Group's commitment to AI fluency for colleagues' is the strategic anchor for any outreach.", channel: "Don't outreach",
+    score: { total: 15, verified: 25, timing: 0, warmPath: 0, authority: 0, cycleSpeed: -10, signals: ["Never outreach — reference his public commitment as strategic anchor"], discovery: [] } },
+
+  // ── OCTOPUS ──
+  { account: "Octopus Energy", name: "Stuart Jackson", role: "CFO & Co-Founder (owns data science)", status: "verified", persona: "Economic Buyer", why: "CFO with explicit responsibility for finance, procurement, market risk AND data science. Unusual and a strong buying signal.", hook: "\"You own both the budget and the data science function — rare combo. We're the data/AI specialist Moody's and Thermo Fisher chose, levy-funded. 20 mins?\"", channel: "Email + LinkedIn",
+    score: { total: 88, verified: 25, timing: 15, warmPath: 10, authority: 20, cycleSpeed: 18, signals: ["CFO who owns data science directly — extremely rare buyer profile", "No HR function = shorter decision chain", "Greenfield — no incumbent to displace"], discovery: [
+      { level: "1", label: "Stated", line: "\"We want to upskill beyond the engineering team.\"" },
+      { level: "2", label: "Problem", line: "\"Kraken is our edge but only 200 people can actually use it fluently.\"" },
+      { level: "3", label: "Impact", line: "\"Every customer-facing team is selling something they can't explain technically. Our NPS on complex queries shows it.\"" },
+      { level: "4", label: "The why", line: "\"Greg and I built Kraken to be the moat. If the moat only works when an engineer is in the room, it's not really a moat — it's a dependency.\"" },
+      { level: "5", label: "Close trigger", line: "\"If this is levy-funded and you've done it at Moody's scale, let's look at the numbers. I own both sides of this decision.\"" },
+    ] } },
+  { account: "Octopus Energy", name: "Margaret Cooney", role: "Chief Operating Officer", status: "verified", persona: "Decision Maker", why: "Without a traditional HR function, workforce capability rolls up to her. Operating-side decision maker.", hook: "\"Octopus's edge is Kraken — but the moat shrinks when only the engineers can use it. Levy spend can fund the rest of the workforce.\"", channel: "LinkedIn first",
+    score: { total: 72, verified: 25, timing: 10, warmPath: 5, authority: 15, cycleSpeed: 17, signals: ["Workforce capability rolls to COO in no-HR org", "Operational pain of Kraken dependency is her problem"], discovery: [
+      { level: "1", label: "Stated", line: "\"We need our ops teams to be more data-literate.\"" },
+      { level: "2", label: "Problem", line: "\"Every escalation that requires an engineer costs us velocity.\"" },
+      { level: "3", label: "Impact", line: "\"We're hiring engineers to do what trained ops people should be able to do. That's a £2M misallocation.\"" },
+      { level: "4", label: "The why", line: "\"If I can't show Greg that ops can handle Kraken autonomously by Q4, he'll restructure the team. I need a credible path.\"" },
+      { level: "5", label: "Close trigger", line: "\"Walk me through how Thermo Fisher got their ops teams to this level.\"" },
+    ] } },
+  { account: "Octopus Energy", name: "James Eddison", role: "CTO & Co-Founder", status: "verified", persona: "Influencer", why: "Original architect of Kraken. If the CTO doesn't trust the curriculum, the deal dies regardless. He's the technical veto.", hook: "\"Most data apprentices ship a SQL query and not much else. Mentors from Google, Nasdaq, Moody's; weekly curriculum updates. Worth showing you graduate portfolios?\"", channel: "Email",
+    score: { total: 60, verified: 25, timing: 5, warmPath: 5, authority: 10, cycleSpeed: 15, signals: ["Technical veto — if he doesn't trust curriculum, deal dies", "Kraken architect cares about technical depth"], discovery: [
+      { level: "1", label: "Stated", line: "\"Show me the curriculum isn't another generic data bootcamp.\"" },
+      { level: "2", label: "Problem", line: "\"Every provider I've seen teaches SQL basics and calls it AI. Our stack is more complex.\"" },
+      { level: "3", label: "Impact", line: "\"If I endorse a programme that produces graduates who can't work with our systems, I've wasted Stuart's budget and my credibility.\"" },
+      { level: "4", label: "The why", line: "\"I built Kraken. I need people who can actually work with it, not people who've passed a multiple choice exam about it.\"" },
+      { level: "5", label: "Close trigger", line: "\"Show me graduate portfolios. If they've built something real, I'm in.\"" },
+    ] } },
+  { account: "Octopus Energy", name: "Wren White", role: "Chief of Staff", status: "verified", persona: "Coach", why: "In founder-led orgs without HR, the Chief of Staff often informally owns talent decisions and knows what Greg cares about.", hook: "Short LinkedIn note: 'I imagine you see a lot of these — what's the right way to introduce a data/AI apprenticeship provider at Octopus?'", channel: "LinkedIn",
+    score: { total: 48, verified: 25, timing: 0, warmPath: 5, authority: 5, cycleSpeed: 13, signals: ["Gatekeeper in founder-led org — knows what Greg cares about", "Connector role, not decision-maker"], discovery: [
+      { level: "1", label: "Stated", line: "\"We get a lot of these. What makes you different?\"" },
+      { level: "2", label: "Problem", line: "\"Greg doesn't do vendor meetings. Stuart and Margaret make these calls.\"" },
+      { level: "3", label: "Impact", line: "\"The last training provider Greg heard about was a bad experience. The bar is high now.\"" },
+      { level: "4", label: "The why", line: "\"If I introduce something that wastes Stuart's time, I lose my filtering credibility. So convince me first.\"" },
+      { level: "5", label: "Close trigger", line: "\"OK, I'll set up a 20-minute call with Stuart. He owns this.\"" },
+    ] } },
+  { account: "Octopus Energy", name: "Greg Jackson", role: "Founder & CEO", status: "verified", persona: "Top Cover", why: "Famously hands-on, founder-influenced culture. CBE. Active on LinkedIn. Publicly stated Octopus has no HR department.", hook: "Don't outreach directly. Reference his 'no HR' position and Kraken's role as the moat.", channel: "Don't outreach",
+    score: { total: 15, verified: 25, timing: 0, warmPath: 0, authority: 0, cycleSpeed: -10, signals: ["Never outreach — reference only"], discovery: [] } },
+
+  // ── ASTRAZENECA ──
+  { account: "AstraZeneca", name: "[Verify on LinkedIn]", role: "VP / SVP Enterprise Learning", status: "to-verify", persona: "Decision Maker", why: "The actual L&D decision-maker sits below the CHRO (who is their General Counsel, Jeff Pott). Search LinkedIn.", hook: "Lead with the Thermo Fisher case study. Angle: lab and ops staff needing AI tooling fluency.", channel: "LinkedIn first",
+    score: { total: 58, verified: 10, timing: 15, warmPath: 15, authority: 15, cycleSpeed: 3, signals: ["Direct pattern match to Thermo Fisher (existing logo)", "Actual buyer — CHRO delegates to this level", "To verify = can't open until identified"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're evaluating data apprenticeship options for the R&D workforce.\"" },
+      { level: "2", label: "Problem", line: "\"Our current programmes target grads. There's a mid-career cohort in labs who need AI fluency but have no pathway.\"" },
+      { level: "3", label: "Impact", line: "\"Pascal's R&D strategy depends on AI adoption beyond the data science team. We're the bottleneck.\"" },
+      { level: "4", label: "The why", line: "\"Jeff's office is asking me for levy utilisation numbers and I'm sitting on underspent budget while the CEO is publicly committing to AI-driven R&D. The disconnect is becoming visible.\"" },
+      { level: "5", label: "Close trigger", line: "\"How did Thermo Fisher handle the mid-career cohort? That's exactly our problem.\"" },
+    ] } },
+  { account: "AstraZeneca", name: "Jeff Pott", role: "General Counsel + CHRO + Chief Compliance Officer", status: "verified", persona: "EB Ceiling", why: "Triple-hat role. Lawyer by background. CHRO since 2021. Owns the budget but delegates decisions.", hook: "Don't outreach. Reference only when establishing scale.", channel: "Don't outreach",
+    score: { total: 18, verified: 25, timing: 0, warmPath: 0, authority: 0, cycleSpeed: -7, signals: ["Budget owner but triple-hat means no bandwidth — don't outreach"], discovery: [] } },
+  { account: "AstraZeneca", name: "Mene Pangalos", role: "EVP, Innovative Medicines & Early Development", status: "verified", persona: "Influencer", why: "Senior R&D leader who feels the AI fluency gap on the ground. Possible champion if R&D voice enters the deal.", hook: "Don't lead with him — his name is the credibility marker if champion brings R&D voice.", channel: "Via champion",
+    score: { total: 35, verified: 25, timing: 5, warmPath: 0, authority: 5, cycleSpeed: 0, signals: ["R&D credibility anchor — use his name when positioning with champion", "Don't lead with him directly"], discovery: [
+      { level: "1", label: "Stated", line: "\"Our R&D teams need to work with AI tools, not just the data scientists.\"" },
+      { level: "2", label: "Problem", line: "\"We have world-class researchers who can't use the tools we're building for them.\"" },
+      { level: "3", label: "Impact", line: "\"Every AI tool we build that sits unused is R&D budget wasted.\"" },
+      { level: "4", label: "The why", line: "\"The CEO's AI-driven R&D narrative depends on adoption, not just capability. If our people can't use it, the strategy is a press release, not a reality.\"" },
+      { level: "5", label: "Close trigger", line: "\"If L&D brings this to me with a credible plan, I'll back it at the exec table.\"" },
+    ] } },
+
+  // ── TESCO ──
+  { account: "Tesco", name: "Imran Nawaz", role: "Chief Financial Officer", status: "verified", persona: "Economic Buyer", why: "Was CFO at Tate & Lyle while Boom was already engaged there. Existing logo = warm intro path.", hook: "\"You worked with Boom's predecessor at Tate & Lyle. Different scale at Tesco but the same problem at 10x: largest single levy pot in UK retail.\"", channel: "Warm intro via Tate & Lyle",
+    score: { total: 78, verified: 25, timing: 15, warmPath: 20, authority: 15, cycleSpeed: 3, signals: ["Warm path via Tate & Lyle — was CFO there when Boom was engaged", "Largest single levy pot in UK retail", "12-month expiry makes underspend a board issue"], discovery: [
+      { level: "1", label: "Stated", line: "\"We know we're underspending on levy. It comes up quarterly.\"" },
+      { level: "2", label: "Problem", line: "\"The programmes we have don't match where the business is going — Clubcard, AI, personalisation.\"" },
+      { level: "3", label: "Impact", line: "\"We're publicly criticised for levy utilisation. The 12-month window makes it worse — we're going to return even more money to HMRC.\"" },
+      { level: "4", label: "The why", line: "\"At Tate & Lyle the scale was manageable. Here it's the biggest single levy pot in UK retail and it's my name on the underspend report. I need a partner who can operate at this scale with quality.\"" },
+      { level: "5", label: "Close trigger", line: "\"You worked with us at T&L. Show me how that scales to 10x and I'll get you in front of my L&D Director.\"" },
+    ] } },
+  { account: "Tesco", name: "[Verify on LinkedIn]", role: "Group L&D Director / Director of Colleague Learning", status: "to-verify", persona: "Decision Maker", why: "Roles centred at Welwyn Garden City HQ. Search 'Tesco Colleague Learning' on LinkedIn.", hook: "\"Biggest single levy pot in UK retail, publicly criticised utilisation, board-level productivity question now that 12-month expiry kicks in.\"", channel: "LinkedIn first",
+    score: { total: 50, verified: 10, timing: 15, warmPath: 10, authority: 12, cycleSpeed: 3, signals: ["Actual decision-maker but not yet identified", "Warm path available via Imran Nawaz if he engages"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're looking at how to better utilise our apprenticeship levy.\"" },
+      { level: "2", label: "Problem", line: "\"Our current providers are generalists. We need something specific to data and AI.\"" },
+      { level: "3", label: "Impact", line: "\"The CFO is asking me directly why we returned £X million to HMRC last year.\"" },
+      { level: "4", label: "The why", line: "\"If I bring another BPP-style provider to Imran, he'll lose confidence in my ability to solve this. I need someone who can show measurable quality improvement.\"" },
+      { level: "5", label: "Close trigger", line: "\"The pass rate comparison is compelling. Can we pilot with the Clubcard analytics team?\"" },
+    ] } },
+  { account: "Tesco", name: "Ashwin Prasad", role: "UK CEO (since 2025)", status: "verified", persona: "Influencer", why: "New UK CEO. Recent appointee = budget mobility window. Don't lead with him directly.", hook: "Reference: 'with you taking the UK CEO seat last year, the levy underspend in your retail estate is now your KPI.'", channel: "Via L&D",
+    score: { total: 38, verified: 25, timing: 10, warmPath: 0, authority: 3, cycleSpeed: 0, signals: ["New UK CEO = budget mobility window", "Reference only — don't lead with him"], discovery: [] } },
+
+  // ── BT GROUP ──
+  { account: "BT Group", name: "Alison Wilcox", role: "Chief People & Culture Officer", status: "verified", persona: "Economic Buyer", why: "Executive Committee member. 40k-role restructure makes redeployment-vs-redundancy a board narrative. Owns levy-spend directly.", hook: "\"Every colleague redeployed instead of made redundant changes the unit economics of your restructure. Boom's pass rate makes the maths work.\"", channel: "Email + LinkedIn",
+    score: { total: 80, verified: 25, timing: 22, warmPath: 8, authority: 20, cycleSpeed: 5, signals: ["40k-role restructure = redeployment narrative is live at board level", "Exec Committee member with direct levy-spend authority", "Redeployment-vs-redundancy framing makes provider quality a unit economics question"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're investing in colleague development as part of the restructure.\"" },
+      { level: "2", label: "Problem", line: "\"Our current providers' completion rates don't support redeployment at the scale we need.\"" },
+      { level: "3", label: "Impact", line: "\"Every colleague we can't redeploy becomes a redundancy cost. The board is watching the ratio.\"" },
+      { level: "4", label: "The why", line: "\"If the redeployment programme fails because provider quality isn't there, the restructure narrative shifts from 'investing in people' to 'cutting costs.' That's a different conversation with the unions and the press.\"" },
+      { level: "5", label: "Close trigger", line: "\"If your pass rates make redeployment a viable line item rather than a hopeful one, we need to talk about framework inclusion.\"" },
+    ] } },
+  { account: "BT Group", name: "Peter Leukert", role: "Chief Digital Officer (since 2025)", status: "verified", persona: "Influencer", why: "Ex-Deutsche Telekom Group CIO. New leader = curriculum modernisation conversation is open.", hook: "\"You ran one of Europe's largest digital transformations at DT. BT's legacy spend is dominated by QA/BPP — worth seeing what an AI-native curriculum looks like?\"", channel: "Email + LinkedIn",
+    score: { total: 70, verified: 25, timing: 20, warmPath: 5, authority: 10, cycleSpeed: 10, signals: ["New in role from Deutsche Telekom — curriculum modernisation window open", "Coordinated with Alison Wilcox for two-thread play", "DT transformation experience gives credibility bridge"], discovery: [
+      { level: "1", label: "Stated", line: "\"I'm reviewing our digital skills infrastructure.\"" },
+      { level: "2", label: "Problem", line: "\"BT's current provider framework is dominated by companies whose curriculum is 18 months behind.\"" },
+      { level: "3", label: "Impact", line: "\"At DT we had this problem. It cost us two years of transformation velocity.\"" },
+      { level: "4", label: "The why", line: "\"I was hired to modernise BT Digital. If I can't point to a skills partner who updates weekly, I'm repeating the DT mistake. I know exactly what that costs.\"" },
+      { level: "5", label: "Close trigger", line: "\"Weekly curriculum updates — that was the missing piece at DT. How do we get you on the approved framework?\"" },
+    ] } },
+  { account: "BT Group", name: "Tom Meakin", role: "Chief Strategy & Change Officer", status: "verified", persona: "Influencer", why: "Ex-McKinsey senior partner. Joined Nov 2024. Owns large transformation projects. McKinsey-trained eye for unit economics.", hook: "Don't lead with him — if BT pushes back on price/scale, his unit economics lens is the redeployment-cost conversation.", channel: "Via Alison Wilcox",
+    score: { total: 42, verified: 25, timing: 5, warmPath: 0, authority: 5, cycleSpeed: 7, signals: ["McKinsey-trained unit economics lens useful if deal hits pushback", "Not a first-contact — reach via Alison Wilcox"], discovery: [
+      { level: "1", label: "Stated", line: "\"Show me the unit economics of redeployment vs redundancy.\"" },
+      { level: "2", label: "Problem", line: "\"The board needs numbers, not narratives. What does each redeployed colleague actually cost?\"" },
+      { level: "3", label: "Impact", line: "\"If the per-colleague cost of redeployment exceeds redundancy, the programme loses its political support.\"" },
+      { level: "4", label: "The why", line: "\"I was brought in from McKinsey to make the restructure work financially. If the skills partner's failure rate makes redeployment uneconomic, the whole strategy unravels.\"" },
+      { level: "5", label: "Close trigger", line: "\"Model the pass-rate impact on redeployment unit costs. If the numbers work, I'll back Alison's recommendation.\"" },
+    ] } },
+  { account: "BT Group", name: "[Verify on LinkedIn]", role: "Head of Digital Skills Academy", status: "to-verify", persona: "Decision Maker", why: "BT publicly markets a Digital Skills Academy. Search 'BT Group Digital Skills Academy' on LinkedIn.", hook: "Lead with framework displacement: 'most BT levy currently goes to QA/BPP — pass-rate gap is significant.'", channel: "LinkedIn first",
+    score: { total: 52, verified: 10, timing: 12, warmPath: 8, authority: 15, cycleSpeed: 7, signals: ["Actual decision-maker for skills programme but not yet identified", "Framework displacement angle is specific and actionable"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're always looking at improving our apprenticeship outcomes.\"" },
+      { level: "2", label: "Problem", line: "\"The framework incumbents aren't delivering the quality we need for the AI curriculum.\"" },
+      { level: "3", label: "Impact", line: "\"Alison is asking me why our completion data lags benchmark. The 25% co-invest makes every dropout 5x more expensive.\"" },
+      { level: "4", label: "The why", line: "\"If I can't show a quality improvement path, the Digital Skills Academy risks becoming another cost centre in the restructure.\"" },
+      { level: "5", label: "Close trigger", line: "\"How do we get you on the approved provider list? I need a credible alternative before the next framework review.\"" },
+    ] } },
+
+  // ── NHS ──
+  { account: "Guy's & St Thomas' NHS", name: "[Verify on LinkedIn]", role: "Director of Workforce Development", status: "to-verify", persona: "Decision Maker", why: "NHS procurement is framework-driven, slow (6-9 months). First trust win = sector case study for all NHS.", hook: "\"NHS levy underspend isn't a procurement problem — it's a curriculum-fit problem. Boom's data/AI specialism gives a defensible answer for the 10-Year Plan workforce mandate.\"", channel: "Email · Slow cycle",
+    score: { total: 32, verified: 10, timing: 10, warmPath: 0, authority: 10, cycleSpeed: 2, signals: ["Sector wedge play — first trust = case study for entire NHS", "Slowest cycle (6-9 months), 12-18 month strategic play", "10-Year Health Plan workforce mandate creates long-term urgency"], discovery: [
+      { level: "1", label: "Stated", line: "\"We're exploring options for data skills development.\"" },
+      { level: "2", label: "Problem", line: "\"Our levy underspend is public. The 10-Year Plan mandates digital workforce capability.\"" },
+      { level: "3", label: "Impact", line: "\"Clinical AI tools are being deployed faster than our staff can use them safely.\"" },
+      { level: "4", label: "The why", line: "\"If a patient safety incident is linked to staff using an AI tool they weren't trained on, and we had unspent levy sitting there, the question at the inquiry will be devastating.\"" },
+      { level: "5", label: "Close trigger", line: "\"Can you build a pilot that gives us a defensible answer for the next CQC inspection?\"" },
+    ] } },
+
+  // ── WILDCARDS ──
+  { account: "Auto Trader", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~1,100 employees, FTSE-listed. Pure data business — CPO + CTO joint sponsorship = 6-10 week cycle.", hook: "\"Your product IS AI. Your commercial and ops teams selling it aren't AI-fluent yet. Boom closes that gap on levy you're already paying.\"", channel: "Email + LinkedIn",
+    score: { total: 55, verified: 10, timing: 10, warmPath: 5, authority: 18, cycleSpeed: 12, signals: ["Pure data business — product IS AI but commercial teams aren't fluent", "Small enough for fast decision (6-10 weeks)", "Cambridge Spark comparison is a direct wedge"], discovery: [
+      { level: "1", label: "Stated", line: "\"We want our commercial teams to be more data-literate.\"" },
+      { level: "2", label: "Problem", line: "\"Our product is AI-powered but the people selling it can't explain how it works to dealers.\"" },
+      { level: "3", label: "Impact", line: "\"Dealer trust in our AI pricing recommendations is lower than it should be because our account managers can't articulate the methodology.\"" },
+      { level: "4", label: "The why", line: "\"If our commercial team can't bridge the gap between our AI and the dealer, we're leaving revenue on the table. Cambridge Spark only helps the engineers — we need the rest.\"" },
+      { level: "5", label: "Close trigger", line: "\"If you can upskill commercial teams specifically, not just engineers, let's talk about a cohort.\"" },
+    ] } },
+  { account: "Trainline", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~1,200 employees. Recent CEO change = budget mobility.", hook: "\"With a new CEO mandate, levy spend is one of the easier line items to redirect — personalisation literacy outside engineering is the fastest path to revenue impact.\"", channel: "Email + LinkedIn",
+    score: { total: 52, verified: 10, timing: 18, warmPath: 0, authority: 15, cycleSpeed: 9, signals: ["Recent CEO change = budget mobility window", "Personalisation revenue depends on non-engineering teams understanding AI", "Greenfield — no incumbent"], discovery: [
+      { level: "1", label: "Stated", line: "\"The new CEO wants us to be more data-driven across all functions.\"" },
+      { level: "2", label: "Problem", line: "\"Personalisation drives 30% of our revenue but only 40 engineers understand how it works.\"" },
+      { level: "3", label: "Impact", line: "\"Product, marketing, and customer teams are making decisions about AI features they can't evaluate independently.\"" },
+      { level: "4", label: "The why", line: "\"The new CEO came in asking why revenue-critical AI is a black box to everyone except engineering. He's right. And the levy is sitting there unspent.\"" },
+      { level: "5", label: "Close trigger", line: "\"If you can close the literacy gap between engineering and commercial, and it's levy-funded, this is an easy yes.\"" },
+    ] } },
+  { account: "Wise", name: "[Verify on LinkedIn]", role: "Chief People Officer / Head of People Ops", status: "to-verify", persona: "Economic Buyer", why: "~6k+ employees, FCA regulated, founder-influenced. AML/transaction monitoring on ML is the wedge.", hook: "\"AML and transaction monitoring increasingly run on ML. Your compliance team needs to interrogate model outputs, not just trust them. Levy pays for that.\"", channel: "Email + LinkedIn",
+    score: { total: 50, verified: 10, timing: 12, warmPath: 0, authority: 15, cycleSpeed: 8, signals: ["FCA-regulated — compliance team needs ML literacy for model challenge", "Regulatory angle makes training a defensible mandate, not a discretionary spend", "Founder-influenced culture may speed or block"], discovery: [
+      { level: "1", label: "Stated", line: "\"Our compliance team needs to understand ML better.\"" },
+      { level: "2", label: "Problem", line: "\"AML and transaction monitoring run on models our second-line team can't independently challenge.\"" },
+      { level: "3", label: "Impact", line: "\"The FCA expects us to demonstrate model governance. Right now we're relying on the engineers who built the models to validate them.\"" },
+      { level: "4", label: "The why", line: "\"If the FCA asks how our compliance team challenges the AML model outputs and the answer is 'we trust the engineers,' that's a regulatory finding. The levy already funds the fix — we're just not using it.\"" },
+      { level: "5", label: "Close trigger", line: "\"If you can train compliance to challenge ML model outputs independently, this becomes a regulatory imperative, not a training nice-to-have.\"" },
+    ] } },
+  { account: "Sage Group", name: "[Verify on LinkedIn]", role: "Chief People Officer", status: "to-verify", persona: "Economic Buyer", why: "~13k global, UK-HQ Newcastle. Public Copilot strategy. Newcastle HQ is off-radar for London-centric providers.", hook: "\"Sage Copilot's success depends on the 80% of your workforce who don't build it. London-centric providers won't deliver in Newcastle — that's our wedge.\"", channel: "Email + LinkedIn",
+    score: { total: 48, verified: 10, timing: 12, warmPath: 0, authority: 15, cycleSpeed: 6, signals: ["Copilot rollout depends on non-engineering adoption — measurable attach rate", "Newcastle HQ = geographical wedge vs London-centric providers", "Chief AI Officer exists — potential internal champion"], discovery: [
+      { level: "1", label: "Stated", line: "\"We need to support the Copilot rollout with workforce training.\"" },
+      { level: "2", label: "Problem", line: "\"80% of our workforce will use Copilot but aren't AI-fluent. The attach rate by trained vs untrained reps is measurably different.\"" },
+      { level: "3", label: "Impact", line: "\"If Copilot adoption stalls because people don't know how to use it, the Chief AI Officer's entire strategy is undermined.\"" },
+      { level: "4", label: "The why", line: "\"We're HQ'd in Newcastle. Every London provider says they can deliver nationally but none of them actually do. If you can deliver in Newcastle, that alone differentiates you.\"" },
+      { level: "5", label: "Close trigger", line: "\"Prove you can deliver outside London and I'll introduce you to the Chief AI Officer. He needs a training partner for the Copilot rollout.\"" },
+    ] } },
 ];
 
 interface AccountDetail {
@@ -320,6 +503,14 @@ const TABS: { key: Tab; label: string }[] = [
 
 /* ─── component ─── */
 
+function scoreLabel(s: number): { text: string; color: string } {
+  if (s >= 80) return { text: "High — open this week", color: "#E8563A" };
+  if (s >= 65) return { text: "Strong — coordinated outreach", color: "#E8563A" };
+  if (s >= 50) return { text: "Promising — needs sequencing", color: "#C9D1D9" };
+  if (s >= 35) return { text: "Worth pursuing — secondary", color: "#8B949E" };
+  return { text: "Long game — track only", color: "#484F58" };
+}
+
 export default function BoomPrepClient() {
   const [tab, setTab] = useState<Tab>("landscape");
   const [expandedCompetitor, setExpandedCompetitor] = useState<number | null>(null);
@@ -327,6 +518,7 @@ export default function BoomPrepClient() {
   const [contactFilter, setContactFilter] = useState<string>("all");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [accountNotes, setAccountNotes] = useState<Record<string, string>>({});
+  const [expandedContact, setExpandedContact] = useState<number | null>(null);
   const [roiOverrides, setRoiOverrides] = useState<Record<string, Partial<AccountDetail["roi"]>>>({});
 
   const uniqueAccounts = Array.from(new Set(CONTACTS.map((c) => c.account)));
@@ -565,34 +757,98 @@ export default function BoomPrepClient() {
             {/* Decision makers */}
             <div>
               <h3 className="text-lg font-bold mb-4">Decision Makers</h3>
-              <div className="space-y-3">
-                {acctContacts.map((c, i) => (
-                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
-                    <div className="p-4">
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-2">
-                        <div>
-                          <h4 className="font-bold">{c.name}</h4>
+              <div className="space-y-4">
+                {acctContacts
+                  .slice()
+                  .sort((a, b) => (b.score?.total ?? 0) - (a.score?.total ?? 0))
+                  .map((c, i) => {
+                  const sl = c.score ? scoreLabel(c.score.total) : null;
+                  const isExpanded = expandedContact === i;
+                  return (
+                  <div key={i} className={`bg-[#161B22] border rounded-xl overflow-hidden transition-colors cursor-pointer ${isExpanded ? "border-[#E8563A]/30" : "border-[#2D333B] hover:border-[#484F58]"}`}
+                    onClick={() => setExpandedContact(isExpanded ? null : i)}>
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className={`text-xs px-2 py-0.5 rounded font-medium ${
+                              c.status === "verified" ? "bg-green-500/20 text-green-400"
+                                : c.status === "to-verify" ? "bg-yellow-500/20 text-yellow-400"
+                                : "bg-[#2D333B] text-[#8B949E]"
+                            }`}>
+                              {c.status === "verified" ? "Verified" : c.status === "to-verify" ? "To verify" : c.status}
+                            </span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">{c.persona}</span>
+                            <span className="text-xs text-[#484F58]">{c.channel}</span>
+                          </div>
+                          <h4 className="text-lg font-bold mt-2">{c.name}</h4>
                           <p className="text-sm text-[#8B949E]">{c.role}</p>
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className={`text-xs px-2 py-0.5 rounded font-medium ${
-                            c.status === "verified" ? "bg-green-500/20 text-green-400"
-                              : c.status === "to-verify" ? "bg-yellow-500/20 text-yellow-400"
-                              : "bg-[#2D333B] text-[#8B949E]"
-                          }`}>
-                            {c.status === "verified" ? "Verified" : c.status === "to-verify" ? "To verify" : c.status}
-                          </span>
-                          <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">{c.persona}</span>
-                          <span className="text-xs text-[#484F58]">{c.channel}</span>
-                        </div>
+                        {c.score && (
+                          <div className="text-right flex-shrink-0">
+                            <div className="text-4xl font-bold font-serif" style={{ color: sl?.color, lineHeight: 1 }}>{c.score.total}</div>
+                            <div className="text-[10px] mt-1 max-w-[120px]" style={{ color: sl?.color }}>{sl?.text}</div>
+                          </div>
+                        )}
                       </div>
-                      <p className="text-xs text-[#8B949E] mb-2">{c.why}</p>
-                      <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3">
+
+                      <p className="text-sm text-[#8B949E] mt-3">{c.why}</p>
+
+                      {c.score && c.score.signals.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-3">
+                          {c.score.signals.map((sig, si) => (
+                            <span key={si} className="text-[10px] px-2 py-1 rounded bg-[#0D1117] border border-[#2D333B] text-[#8B949E]">{sig}</span>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3 mt-3">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#E8563A]">Outreach hook</span>
+                        </div>
                         <p className="text-sm italic text-[#C9D1D9]">{c.hook}</p>
                       </div>
+
+                      {c.score && (
+                        <div className="flex items-center gap-4 mt-3">
+                          {[
+                            { label: "Verified", val: c.score.verified, max: 25 },
+                            { label: "Timing", val: c.score.timing, max: 25 },
+                            { label: "Warm path", val: c.score.warmPath, max: 20 },
+                            { label: "Authority", val: c.score.authority, max: 20 },
+                            { label: "Speed", val: c.score.cycleSpeed, max: 10 },
+                          ].map((bar) => (
+                            <div key={bar.label} className="flex-1">
+                              <div className="text-[9px] text-[#484F58] mb-1">{bar.label}</div>
+                              <div className="h-1 bg-[#2D333B] rounded-full overflow-hidden">
+                                <div className="h-full rounded-full" style={{ width: `${Math.max(0, (bar.val / bar.max) * 100)}%`, backgroundColor: bar.val >= bar.max * 0.7 ? "#E8563A" : bar.val >= bar.max * 0.4 ? "#8B949E" : "#2D333B" }} />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
+
+                    {isExpanded && c.score && c.score.discovery.length > 0 && (
+                      <div className="border-t border-[#2D333B] p-5 bg-[#0D1117]">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-4">Discovery flow — how this conversation moves</div>
+                        <div className="space-y-0">
+                          {c.score.discovery.map((layer, li) => (
+                            <div key={li} className={`border-l-2 pl-4 pb-4 ${li === c.score!.discovery.length - 1 ? "border-[#E8563A]" : "border-[#2D333B]"}`}
+                              style={{ marginLeft: li * 8 }}>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className={`text-xs font-semibold uppercase tracking-wider ${li >= 3 ? "text-[#E8563A]" : "text-[#8B949E]"}`}>Layer {layer.level}</span>
+                                <span className={`text-xs px-2 py-0.5 rounded ${li >= 3 ? "bg-[#E8563A]/20 text-[#E8563A]" : "bg-[#2D333B] text-[#8B949E]"}`}>{layer.label}</span>
+                              </div>
+                              <p className={`text-sm leading-relaxed ${li >= 3 ? "text-[#E8E6E3]" : "text-[#C9D1D9]"}`}>{layer.line}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
