@@ -27,6 +27,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api/invite/") ||
     pathname.startsWith("/api/leads/") ||
     pathname.startsWith("/api/stripe/webhooks") ||
+    pathname.startsWith("/api/mcp") ||
     pathname.startsWith("/prep/");
 
   // If Supabase env vars are missing, skip auth check rather than crashing
