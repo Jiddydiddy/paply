@@ -286,6 +286,7 @@ interface AccountDetail {
   opener: string;
   meddicc: { metric: string; eb: string; dm: string; dp: string; dc: string; champion: string; impliedPain: string };
   roi: { estLevyPot: number; estApprentices: number; avgCostPerApprentice: number; nationalPassRate: number; boomPassRate: number };
+  intel: { type: "linkedin" | "news" | "report"; date: string; source: string; headline: string; detail: string; boomAngle: string }[];
 }
 
 const ACCOUNT_DETAILS: AccountDetail[] = [
@@ -306,6 +307,12 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "AI fluency commitment at scale, levy underspend risk, incumbent provider quality gap",
     },
     roi: { estLevyPot: 15000000, estApprentices: 200, avgCostPerApprentice: 18000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "linkedin", date: "Apr 2026", source: "CIO Dive", headline: "Sameer Gupta announced as incoming Chief Data & AI Officer", detail: "Joining from DBS Bank in June 2026. At DBS he led AI/data transformation for 9 years, including a workforce-wide data fluency programme.", boomAngle: "Vendor reset window — reach before incumbents lock him in. He's built this kind of programme before and will be evaluating partners immediately." },
+      { type: "linkedin", date: "Mar 2026", source: "Sharon Doherty, LinkedIn", headline: "Sharon Doherty posts about 'futureproofing skills for the next decade'", detail: "Public LinkedIn post discussing the need for Lloyds to invest in skills that keep pace with technology. High engagement (200+ reactions).", boomAngle: "Outreach hook gift-wrapped. Reference the post directly: 'Saw your post on futureproofing skills — the Levy reform halves your spend window.' She's already thinking about this." },
+      { type: "news", date: "Jan 2026", source: "Lloyds Banking Group plc", headline: "Lloyds commits to AI fluency for 12,000+ colleagues", detail: "Group CEO Charlie Nunn's public commitment to upskill 12k+ colleagues on AI and data. Referenced in annual report and investor presentations.", boomAngle: "This is the strategic anchor. Every conversation should reference this commitment — it creates top-down pressure that makes Boom's quality story relevant to every stakeholder." },
+      { type: "report", date: "Apr 2026", source: "HMRC Levy Statistics", headline: "Apprenticeship levy expiry window halved from 24 to 12 months", detail: "April 2026 reform reduces the time employers have to use levy funds. Large employers like Lloyds risk returning millions to HMRC.", boomAngle: "Urgency multiplier. Sharon Doherty owns the budget — the 12-month window means decisions need to happen faster. Frame as: 'your spend window just halved.'" },
+    ],
   },
   {
     name: "Octopus Energy", section: "B", pattern: "Founder-led · AI is the moat", cycle: "4–8 wk",
@@ -324,6 +331,11 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Kraken's competitive edge requires workforce-wide fluency, currently limited to engineering",
     },
     roi: { estLevyPot: 1000000, estApprentices: 30, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2021", source: "BBC News / Wikipedia", headline: "Greg Jackson: 'Octopus doesn't have an HR department'", detail: "Founder and CEO publicly stated that Octopus operates without a traditional HR function. Talent decisions are made inside the operating org.", boomAngle: "Critical structural intel. Don't pitch CHRO/CPO language. Go through Stuart Jackson (CFO who owns data science) and Margaret Cooney (COO). Shorter decision chain = faster cycle." },
+      { type: "linkedin", date: "Mar 2026", source: "Octopus Energy press", headline: "Kraken licensed to 50M+ accounts globally", detail: "Kraken — Octopus's proprietary energy platform — now powers operations for multiple energy companies worldwide. It's the company's core competitive moat.", boomAngle: "The moat argument: 'Kraken only works as a moat if more than the engineering team can use it. Levy spend can fund the rest of the workforce learning to work with it.'" },
+      { type: "linkedin", date: "Feb 2026", source: "Stuart Jackson, LinkedIn", headline: "Stuart Jackson discusses data-driven decision making at Octopus", detail: "CFO posts about the importance of data science in financial decision-making. Unusual for a CFO to own data science explicitly.", boomAngle: "He owns both budget and data science. Lead with: 'You own both the budget and the data science function — rare combo.' This is the shortest path to a decision in the entire account list." },
+    ],
   },
   {
     name: "AstraZeneca", section: "A", pattern: "Pattern match: Thermo Fisher", cycle: "3–5 mo",
@@ -342,6 +354,11 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Mid-career cohort in labs/ops needs AI fluency — hidden in plain sight",
     },
     roi: { estLevyPot: 12000000, estApprentices: 150, avgCostPerApprentice: 18000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "Mar 2026", source: "AstraZeneca plc", headline: "AstraZeneca doubles down on AI-driven R&D strategy", detail: "CEO Pascal Soriot's continued public commitment to AI in drug discovery. R&D spending exceeds £7B/year with explicit AI integration targets.", boomAngle: "The AI R&D narrative is the strategic anchor. Frame Boom as enabling the non-specialist workforce to keep pace with the tech roadmap. Pattern match directly to Thermo Fisher." },
+      { type: "report", date: "2024", source: "AstraZeneca Annual Report", headline: "CHRO role held by General Counsel Jeff Pott (triple-hat)", detail: "Jeff Pott serves as General Counsel, CHRO, and Chief Compliance Officer. A lawyer running HR for 83k people means actual L&D decisions delegate down.", boomAngle: "Don't waste time at the Pott level. The real buyer is VP/SVP Enterprise Learning — find them on LinkedIn. Pott's office will sign off but won't evaluate." },
+      { type: "linkedin", date: "Feb 2026", source: "Industry analysis", headline: "Thermo Fisher case study circulating in life sciences L&D networks", detail: "Boom's work with Thermo Fisher is being referenced in L&D peer conversations across pharma and life sciences.", boomAngle: "Direct pattern match. Open with: 'We're the provider Thermo Fisher chose for their lab and ops teams. Your R&D workforce has the same gap.'" },
+    ],
   },
   {
     name: "Tesco", section: "A", pattern: "Levy whale", cycle: "6+ mo",
@@ -360,6 +377,12 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Clubcard data capabilities not matched by store/ops workforce literacy",
     },
     roi: { estLevyPot: 20000000, estApprentices: 300, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "GlobalData / Tesco plc", headline: "Imran Nawaz appointed CFO — previously CFO at Tate & Lyle", detail: "Nawaz was CFO at Tate & Lyle when Boom (predecessor) was already engaged there. Moved to Tesco in 2021. Warm intro path available.", boomAngle: "This is the warmest path in the entire account list. Don't cold outreach — use the Tate & Lyle relationship: 'You worked with Boom's predecessor. Different scale, same problem at 10x.'" },
+      { type: "news", date: "Mar 2026", source: "Retail Gazette / press", headline: "Tesco publicly criticised for apprenticeship levy underspend", detail: "Tesco holds the largest single levy pot in UK retail. Public scrutiny on utilisation rates increasing after the 12-month reform.", boomAngle: "Urgency is external — board and press are watching. Frame as: 'Your levy underspend is public. The 12-month window makes this a board-level productivity question.'" },
+      { type: "linkedin", date: "2025", source: "Tesco press", headline: "Ashwin Prasad appointed UK CEO", detail: "New UK CEO since 2025, previously Chief Commercial Officer. Recent appointee = budget mobility window.", boomAngle: "Don't lead with Prasad directly but reference in L&D conversations: 'The new UK CEO is asking about levy utilisation — it's now his KPI.'" },
+      { type: "news", date: "2024", source: "Tesco annual report", headline: "Clubcard AI personalisation driving 15%+ of revenue", detail: "Clubcard data and AI personalisation is a core revenue driver. Massive data operation but fluency concentrated in central analytics team.", boomAngle: "Angle for the L&D Director: 'Clubcard generates the data. The question is whether your store and ops teams have the literacy to act on it.'" },
+    ],
   },
   {
     name: "BT Group", section: "A", pattern: "Levy whale + restructure", cycle: "4–6 mo",
@@ -378,6 +401,12 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Legacy provider quality makes retraining-over-redundancy a hope, not a plan",
     },
     roi: { estLevyPot: 18000000, estApprentices: 250, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2024", source: "BT plc / TelcoTitans", headline: "BT announces 40,000-role restructure with redeployment focus", detail: "Largest UK restructure in telecoms. Board narrative explicitly frames retraining over redundancy. Alison Wilcox (CPCO) owns the people strategy.", boomAngle: "Every redeployed colleague = avoided redundancy cost. Boom's pass rate makes redeployment a viable line item. Frame as unit economics, not training." },
+      { type: "linkedin", date: "2025", source: "BT press release", headline: "Peter Leukert joins as Chief Digital Officer from Deutsche Telekom", detail: "Former Group CIO at Deutsche Telekom. New in role. Ran one of Europe's largest digital transformations.", boomAngle: "Coordinated two-thread play: Alison (redeployment economics) + Peter (curriculum modernisation). He knows what stale curriculum costs — reference DT experience." },
+      { type: "news", date: "Nov 2024", source: "BT press", headline: "Tom Meakin joins as Chief Strategy & Change Officer from McKinsey", detail: "Ex-McKinsey senior partner specialising in consumer tech and media. Brought in to make the restructure work financially.", boomAngle: "If BT pushes back on cost, Tom's McKinsey lens on unit economics is the conversation to have: 'model the pass-rate impact on redeployment costs.'" },
+      { type: "report", date: "2025", source: "BT.com", headline: "BT Digital Skills Academy publicly marketed", detail: "BT runs a visible Digital Skills Academy programme. Current providers include QA and BPP — known quality gap.", boomAngle: "Framework displacement: 'Most BT levy currently goes to QA/BPP. Your own internal completion rate data will show the gap vs benchmark.'" },
+    ],
   },
   {
     name: "Guy's & St Thomas' NHS", section: "A", pattern: "New sector wedge", cycle: "6–9 mo",
@@ -396,6 +425,11 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Clinical and ops staff using AI tools without formal competence framework",
     },
     roi: { estLevyPot: 8000000, estApprentices: 80, avgCostPerApprentice: 14000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "NHS England", headline: "10-Year Health Plan mandates digital workforce capability", detail: "NHS Long Term Workforce Plan requires trusts to build data and digital skills across clinical and operational staff. Levy utilisation is a key enabler.", boomAngle: "Position as specialist alternative to Multiverse — don't displace, complement. 'Boom's data/AI specialism gives you a defensible answer for the workforce mandate.'" },
+      { type: "report", date: "2024", source: "AELP / sector analysis", headline: "NHS trusts among the worst levy utilisation rates in the public sector", detail: "Notoriously unspent NHS levy pots. Procurement is framework-driven and slow (6-9 months). Multiverse is entrenched.", boomAngle: "This is a 12-18 month strategic play. First trust win = sector case study for all NHS. Position on curriculum fit, not price or speed." },
+      { type: "news", date: "Mar 2026", source: "Health Tech News", headline: "Clinical AI tools deployed at accelerating pace across London trusts", detail: "AI diagnostic and operational tools being rolled out faster than staff training can keep pace. Patient safety governance becoming a concern.", boomAngle: "The patient safety angle is powerful in NHS context: 'Clinical staff using AI tools without formal competence training is a governance risk.' Defensible curriculum = defensible answer at CQC inspection." },
+    ],
   },
   {
     name: "Auto Trader", section: "B", pattern: "AI is the product", cycle: "6–10 wk",
@@ -414,6 +448,10 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Revenue teams selling AI products they can't explain",
     },
     roi: { estLevyPot: 2000000, estApprentices: 40, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "Auto Trader annual report", headline: "Auto Trader: AI-powered pricing is the core product", detail: "FTSE-listed, ~1,100 employees. The product IS AI — automated pricing recommendations for car dealers. Revenue depends on dealer trust in the AI.", boomAngle: "The product-is-AI angle: 'Your commercial teams sell AI pricing. If they can't explain how it works, dealer trust suffers. Cambridge Spark helps engineers — Boom helps the rest.'" },
+      { type: "linkedin", date: "2025", source: "Auto Trader careers", headline: "Auto Trader investing in data platform and ML capabilities", detail: "Active hiring for data engineering and ML roles. Central data team is strong but commercial and ops teams lag.", boomAngle: "Small enough for CPO + CTO joint sponsorship to produce a 6-10 week decision. Fastest wildcard cycle after Octopus." },
+    ],
   },
   {
     name: "Trainline", section: "B", pattern: "New CEO · personalisation", cycle: "6–10 wk",
@@ -432,6 +470,10 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Revenue-critical AI treated as engineering-only capability",
     },
     roi: { estLevyPot: 2500000, estApprentices: 40, avgCostPerApprentice: 15000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "Trainline press", headline: "New CEO appointed at Trainline", detail: "Recent CEO change creates budget mobility window. Personalisation is a core revenue driver but treated as engineering-only capability.", boomAngle: "New CEO = new priorities = budget mobility. 'Personalisation drives 30% of revenue but only 40 engineers understand how it works. The new CEO is asking why.'" },
+      { type: "report", date: "2024", source: "Trainline annual report", headline: "ML-driven personalisation driving revenue growth", detail: "Personalisation features powered by ML showing strong revenue lift. Product, marketing, and customer teams can't evaluate AI features independently.", boomAngle: "Greenfield — no incumbent. Frame as: 'Closing the literacy gap between engineering and commercial is the fastest path to revenue impact, and it's levy-funded.'" },
+    ],
   },
   {
     name: "Wise", section: "B", pattern: "Regulated fintech", cycle: "8–12 wk",
@@ -450,6 +492,10 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "Compliance team trusting model outputs they can't interrogate",
     },
     roi: { estLevyPot: 5000000, estApprentices: 60, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "FCA / Wise regulatory filings", headline: "Wise FCA-regulated: AML and transaction monitoring increasingly ML-based", detail: "~6k+ employees. AML and transaction monitoring systems run on machine learning models. Second-line compliance must challenge model outputs independently.", boomAngle: "Regulatory angle makes this a mandate, not a discretionary spend. 'If the FCA asks how your compliance team challenges AML model outputs and the answer is trust the engineers, that's a finding.'" },
+      { type: "linkedin", date: "2024", source: "Industry analysis", headline: "Founder-influenced culture may speed or block vendor decisions", detail: "Kristo Kaarmann (founder) is hands-on. Culture is engineering-centric. Vendor decisions can be fast if they fit the culture, or never happen if they don't.", boomAngle: "Sell to Risk + People joint, not People alone. The compliance angle gives a defensible reason that transcends the usual training-budget conversation." },
+    ],
   },
   {
     name: "Sage Group", section: "B", pattern: "Off-radar HQ · Copilot", cycle: "8–12 wk",
@@ -468,6 +514,11 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
       impliedPain: "80% of workforce can't use the product they're building",
     },
     roi: { estLevyPot: 6000000, estApprentices: 80, avgCostPerApprentice: 16000, nationalPassRate: 60, boomPassRate: 90 },
+    intel: [
+      { type: "news", date: "2025", source: "Sage press / annual report", headline: "Sage launches Copilot AI with Chief AI Officer appointment", detail: "~13k global, UK-HQ Newcastle. Public Copilot strategy. Sage hired a Chief AI Officer specifically for the Copilot rollout.", boomAngle: "Copilot success depends on the 80% who don't build it. 'Sage Copilot's attach rate by trained vs untrained reps is measurably different.' The CAO needs a training partner." },
+      { type: "report", date: "2025", source: "Geographic analysis", headline: "Newcastle HQ off-radar for London-centric apprenticeship providers", detail: "Most data apprenticeship providers are London-based and claim national delivery but don't actually deliver outside the M25 effectively.", boomAngle: "Geographical wedge: 'London-centric providers won't deliver in Newcastle — that's our wedge.' If Boom can prove Newcastle delivery, that alone differentiates." },
+      { type: "linkedin", date: "2024", source: "Sage Copilot launch", headline: "Sage Copilot embedded across accounting workflow", detail: "Copilot integrated into core Sage products. Customer-facing teams and internal staff both need to understand AI capabilities to sell and support effectively.", boomAngle: "Measurable business case: 'Track Copilot attach rate by trained vs untrained reps. The delta is your ROI case.' Give the Chief AI Officer numbers, not narratives." },
+    ],
   },
 ];
 
@@ -732,6 +783,39 @@ export default function BoomPrepClient() {
                 <p className="text-sm text-[#E8E6E3]">{acctDetail.opener}</p>
               </div>
             </div>
+
+            {/* Intel Feed */}
+            {acctDetail.intel.length > 0 && (
+              <div>
+                <h3 className="text-lg font-bold mb-4">Intel Feed</h3>
+                <p className="text-sm text-[#8B949E] mb-4">LinkedIn activity, news, and reports — each linked to how Boom helps.</p>
+                <div className="space-y-3">
+                  {acctDetail.intel.map((item, i) => (
+                    <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden">
+                      <div className="p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={`text-[10px] px-2 py-0.5 rounded font-medium uppercase tracking-wider ${
+                            item.type === "linkedin" ? "bg-blue-500/15 text-blue-400" :
+                            item.type === "news" ? "bg-purple-500/15 text-purple-400" :
+                            "bg-amber-500/15 text-amber-400"
+                          }`}>
+                            {item.type === "linkedin" ? "LinkedIn" : item.type === "news" ? "News" : "Report"}
+                          </span>
+                          <span className="text-[10px] text-[#3D3654]">{item.date}</span>
+                          <span className="text-[10px] text-[#3D3654]">{item.source}</span>
+                        </div>
+                        <h4 className="text-sm font-semibold text-[#E8E6E3] mb-1">{item.headline}</h4>
+                        <p className="text-xs text-[#8B949E] mb-3">{item.detail}</p>
+                        <div className="bg-[#22C55E]/5 border border-[#22C55E]/15 rounded-lg p-3">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#22C55E] mb-1">How Boom helps</div>
+                          <p className="text-xs text-[#C9D1D9]">{item.boomAngle}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* MEDDICC */}
             <div>
