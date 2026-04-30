@@ -2,36 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&display=swap');
-
-html {
-  scroll-behavior: smooth;
-}
-
-/* Display / heading typography */
-.font-display,
-[class*="font-display"] {
-  letter-spacing: -0.03em;
-}
-
-/* Body text default */
-body {
-  font-size: 16px;
-  line-height: 1.7;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=DM+Mono:wght@400;500&display=swap');
 
 :root {
   --background: #080B0F;
   --surface: #111418;
   --cream: #F4F3EF;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --duration-fast: 0.3s;
+  --duration-normal: 0.6s;
+  --duration-slow: 1.2s;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  scroll-behavior: auto;
+}
+
 body {
+  font-size: 16px;
+  line-height: 1.7;
   background-color: var(--background);
   color: var(--cream);
   font-family: 'DM Sans', system-ui, sans-serif;
@@ -39,7 +33,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar */
+.font-display,
+[class*="font-display"] {
+  letter-spacing: -0.03em;
+}
+
+.font-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* ─── Scrollbar ─── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -55,13 +58,83 @@ body {
   background: #3a4050;
 }
 
-/* Focus ring */
+/* ─── Focus ring ─── */
 :focus-visible {
   outline: 2px solid #FF4D3D;
   outline-offset: 2px;
 }
 
-/* Marquee animation */
+/* ─── Scroll-triggered reveal ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity var(--duration-normal) var(--ease-out-expo),
+              transform var(--duration-normal) var(--ease-out-expo);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity var(--duration-normal) var(--ease-out-expo),
+              transform var(--duration-normal) var(--ease-out-expo);
+}
+.reveal-scale.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity var(--duration-normal) var(--ease-out-expo),
+              transform var(--duration-normal) var(--ease-out-expo);
+}
+.reveal-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity var(--duration-normal) var(--ease-out-expo),
+              transform var(--duration-normal) var(--ease-out-expo);
+}
+.reveal-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ─── Smooth link/button transitions ─── */
+a, button {
+  transition: color var(--duration-fast) var(--ease-out-quart),
+              background-color var(--duration-fast) var(--ease-out-quart),
+              border-color var(--duration-fast) var(--ease-out-quart),
+              opacity var(--duration-fast) var(--ease-out-quart),
+              transform var(--duration-fast) var(--ease-out-quart);
+}
+
+/* ─── Editorial image treatment ─── */
+.img-reveal {
+  overflow: hidden;
+}
+.img-reveal img {
+  transform: scale(1.05);
+  transition: transform var(--duration-slow) var(--ease-out-expo);
+}
+.img-reveal:hover img {
+  transform: scale(1);
+}
+
+/* ─── Marquee ─── */
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
@@ -74,7 +147,17 @@ body {
   animation-play-state: paused;
 }
 
-/* Recharts tooltip dark theme */
+/* ─── Separator line animation ─── */
+.line-reveal {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out-expo);
+}
+.line-reveal.is-visible {
+  transform: scaleX(1);
+}
+
+/* ─── Recharts tooltip ─── */
 .recharts-default-tooltip {
   background-color: #111418 !important;
   border: 1px solid #1E2530 !important;
@@ -84,12 +167,7 @@ body {
   color: #9A9891 !important;
 }
 
-/* ─────────────────────────────────────────────
-   Mobile primitives
-   ───────────────────────────────────────────── */
-
-/* Prevent iOS Safari auto-zoom on focus by keeping form inputs at 16px on
-   mobile. Desktop keeps 14px via explicit Tailwind classes where wanted. */
+/* ─── Mobile primitives ─── */
 @media (max-width: 767px) {
   input,
   select,
@@ -97,7 +175,6 @@ body {
     font-size: 16px !important;
   }
 
-  /* Minimum tap target for all interactive elements on mobile */
   button,
   a,
   [role="button"],
@@ -107,32 +184,25 @@ body {
     min-height: 44px;
   }
 
-  /* Opt-out class for dense toolbars / pill rows that should stay compact */
   .tap-auto,
   .tap-auto * {
     min-height: 0 !important;
   }
 
-  /* Prevent horizontal overflow anywhere */
   html,
   body {
     overflow-x: hidden;
   }
 
-  /* Tables default to horizontal scroll on mobile */
   .table-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 }
 
-/* Safe-area helpers for iPhone notch / home indicator */
-.safe-top {
-  padding-top: env(safe-area-inset-top);
-}
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
-}
+/* ─── Safe area ─── */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .safe-x {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
