@@ -531,16 +531,9 @@ const SEQUENCE_STEPS = [
   { day: "Day 21", action: "Pause", detail: "2 weeks. Re-engage on new trigger only" },
 ];
 
-const QUESTIONS = [
-  "Average deal size and sales cycle today?",
-  "Real ICP — enterprise mega-accounts or mid-market (500–5,000 employees)?",
-  "Current pipeline mix and where new reps are expected to source from?",
-  "Quota structure and ramp expectations?",
-];
-
 /* ─── tabs ─── */
 
-type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "discovery" | "qualification" | "questions";
+type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "discovery" | "qualification";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "landscape", label: "Competitive Landscape" },
@@ -550,7 +543,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "plan", label: "30-60-90" },
   { key: "discovery", label: "How I Find the Why" },
   { key: "qualification", label: "Qualification" },
-  { key: "questions", label: "Open Questions" },
 ];
 
 /* ─── component ─── */
@@ -1631,47 +1623,6 @@ export default function BoomPrepClient() {
           </div>
         )}
 
-        {/* ── OPEN QUESTIONS ── */}
-        {tab === "questions" && (
-          <div className="space-y-8">
-            <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Open Questions</h2>
-              <p className="text-2xl font-bold">For the co-founder</p>
-            </div>
-
-            <div className="space-y-4">
-              {QUESTIONS.map((q, i) => (
-                <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5 hover:border-[#22C55E]/40 transition-colors">
-                  <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#22C55E]/20 flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-[#22C55E]">{i + 1}</span>
-                    </div>
-                    <p className="text-[#E8E6E3] pt-1">{q}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8">
-              <h3 className="text-lg font-bold mb-4">Methodology & Caveats</h3>
-              <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl divide-y divide-[#1E1B2E]">
-                {[
-                  { label: "Sources", detail: "Public sources only: company press releases, executive pages, GlobalData, Bloomberg, LinkedIn, news outlets. No paid databases." },
-                  { label: "\"Verified\" means", detail: "Named individual confirmed in current role from at least one public source. Roles can change quickly — re-check before outreach." },
-                  { label: "\"To verify\" means", detail: "Role exists but can't reliably name the current holder from public data. LinkedIn search needed before outreach." },
-                  { label: "Honest limitations", detail: "Below the C-suite, public data is patchy. The actual L&D Director at most large companies isn't on press releases." },
-                  { label: "Pre-meeting check", detail: "Spot-check 3-5 verified names on LinkedIn before Thursday — confirm they're still in role." },
-                  { label: "MEDDICC caveat", detail: "These mappings are pre-discovery hypotheses. Real EB and Champion are confirmed in discovery, not before." },
-                ].map((item, i) => (
-                  <div key={i} className="p-4 flex flex-col sm:flex-row gap-2">
-                    <span className="text-sm font-semibold text-[#22C55E] sm:w-40 flex-shrink-0">{item.label}</span>
-                    <span className="text-sm text-[#C9D1D9]">{item.detail}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </main>
 
       {/* Footer */}
