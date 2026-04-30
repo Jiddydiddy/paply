@@ -14,7 +14,7 @@ const COMPETITORS = [
     lose: "Coaching-heavy, breadth over depth. Pass rates and technical depth lag specialist providers. Expensive at scale.",
     wedge: "AI-native curriculum cadence (weekly Turing College LMS updates) · materially higher pass rates than the UK national average · external mentor network from Google, Nasdaq, Moody's.",
     displacement: "\"You're not replacing Multiverse — you're carving out the data & AI track where their breadth becomes a weakness. Specialist beats generalist when the curriculum has to update weekly.\"",
-    color: "#E8563A",
+    color: "#22C55E",
   },
   {
     tier: "Tier 2",
@@ -292,7 +292,7 @@ const ACCOUNT_DETAILS: AccountDetail[] = [
   {
     name: "Lloyds Banking Group", section: "A", pattern: "Pattern match: Moody's", cycle: "4–6 mo",
     hook: "Sameer Gupta starts as CDAIO in June 2026 — vendor reset window.",
-    verified: "Sameer Gupta · Sharon Doherty · Ron van Kemenade", color: "#E8563A",
+    verified: "Sameer Gupta · Sharon Doherty · Ron van Kemenade", color: "#22C55E",
     structuralNote: "~60k UK staff. Top-tier levy contributor. Public AI colleague-fluency commitment. Regulated industry. Sameer Gupta joining as CDAIO in June 2026 from DBS Bank creates a vendor reset window.",
     displacement: "vs Multiverse incumbent",
     opener: "Lead with Moody's case study + welcome message to Sameer before his June start date.",
@@ -505,11 +505,11 @@ const TABS: { key: Tab; label: string }[] = [
 /* ─── component ─── */
 
 function scoreLabel(s: number): { text: string; color: string } {
-  if (s >= 80) return { text: "High — open this week", color: "#E8563A" };
-  if (s >= 65) return { text: "Strong — coordinated outreach", color: "#E8563A" };
+  if (s >= 80) return { text: "High — open this week", color: "#22C55E" };
+  if (s >= 65) return { text: "Strong — coordinated outreach", color: "#22C55E" };
   if (s >= 50) return { text: "Promising — needs sequencing", color: "#C9D1D9" };
   if (s >= 35) return { text: "Worth pursuing — secondary", color: "#8B949E" };
-  return { text: "Long game — track only", color: "#484F58" };
+  return { text: "Long game — track only", color: "#3D3654" };
 }
 
 export default function BoomPrepClient() {
@@ -533,24 +533,26 @@ export default function BoomPrepClient() {
   const acctContacts = CONTACTS.filter((c) => c.account === selectedAccount);
 
   return (
-    <div className="min-h-screen bg-[#0F1419] text-[#E8E6E3]">
+    <div className="min-h-screen bg-[#0D0D1A] text-[#E8E6E3]">
       {/* Header */}
-      <header className="border-b border-[#2D333B] bg-[#161B22]">
+      <header className="border-b border-[#1E1B2E] bg-[#13111C]">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-2 h-8 bg-[#E8563A] rounded-full" />
-                <h1 className="text-2xl font-bold tracking-tight">Boom Training</h1>
+              <div className="flex items-center gap-4 mb-2">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-2xl font-bold tracking-tight text-[#E8E6E3]">Boom</span>
+                  <span className="text-[10px] font-medium text-[#8B949E] uppercase tracking-wider leading-none">Training<br/>by Turing College</span>
+                </div>
               </div>
-              <p className="text-[#8B949E] text-sm ml-5">
+              <p className="text-[#8B949E] text-sm">
                 Round 2 Prep · Competitor Displacement & Route to DM · Jack Dewhurst · Confidential
               </p>
             </div>
             <div className="hidden md:flex items-center gap-4">
               <div className="text-right">
                 <div className="text-xs text-[#8B949E]">Pass rate</div>
-                <div className="text-lg font-bold text-[#E8563A]">Above avg</div>
+                <div className="text-lg font-bold text-[#22C55E]">Above avg</div>
                 <div className="text-xs text-[#8B949E]">vs UK national benchmark</div>
               </div>
             </div>
@@ -559,7 +561,7 @@ export default function BoomPrepClient() {
       </header>
 
       {/* Tab navigation */}
-      <nav className="border-b border-[#2D333B] bg-[#161B22] sticky top-0 z-10">
+      <nav className="border-b border-[#1E1B2E] bg-[#13111C] sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex gap-1 overflow-x-auto">
             {TABS.map((t) => (
@@ -568,8 +570,8 @@ export default function BoomPrepClient() {
                 onClick={() => { setTab(t.key); if (t.key !== "accounts") setSelectedAccount(null); }}
                 className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                   tab === t.key
-                    ? "border-[#E8563A] text-[#E8563A]"
-                    : "border-transparent text-[#8B949E] hover:text-[#E8E6E3] hover:border-[#484F58]"
+                    ? "border-[#22C55E] text-[#22C55E]"
+                    : "border-transparent text-[#8B949E] hover:text-[#E8E6E3] hover:border-[#3D3654]"
                 }`}
               >
                 {t.label}
@@ -586,7 +588,7 @@ export default function BoomPrepClient() {
         {tab === "landscape" && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">01 · Competitive Landscape</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">01 · Competitive Landscape</h2>
               <p className="text-2xl font-bold">Three risk vectors. Three different plays.</p>
             </div>
 
@@ -594,7 +596,7 @@ export default function BoomPrepClient() {
               {COMPETITORS.map((c, i) => (
                 <div
                   key={i}
-                  className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden hover:border-[#484F58] transition-colors cursor-pointer"
+                  className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden hover:border-[#3D3654] transition-colors cursor-pointer"
                   onClick={() => setExpandedCompetitor(expandedCompetitor === i ? null : i)}
                 >
                   <div className="p-6">
@@ -615,13 +617,13 @@ export default function BoomPrepClient() {
                       </div>
                     </div>
                   </div>
-                  <div className="border-t border-[#2D333B] px-6 py-4 bg-[#0D1117]">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Boom&apos;s wedge</div>
+                  <div className="border-t border-[#1E1B2E] px-6 py-4 bg-[#0A0A14]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Boom&apos;s wedge</div>
                     <p className="text-sm text-[#C9D1D9]">{c.wedge}</p>
                   </div>
                   {expandedCompetitor === i && (
-                    <div className="border-t border-[#E8563A]/30 px-6 py-4 bg-[#E8563A]/5">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Displacement script</div>
+                    <div className="border-t border-[#22C55E]/30 px-6 py-4 bg-[#22C55E]/5">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-2">Displacement script</div>
                       <p className="text-sm italic text-[#E8E6E3]">{c.displacement}</p>
                     </div>
                   )}
@@ -630,18 +632,18 @@ export default function BoomPrepClient() {
             </div>
 
             <div className="mt-12">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">03 · April 2026 Reforms</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">03 · April 2026 Reforms</h2>
               <p className="text-xl font-bold mb-6">Why this matters now</p>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {REFORMS.map((r, i) => (
-                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl p-4 text-center hover:border-[#E8563A]/40 transition-colors">
+                  <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-4 text-center hover:border-[#22C55E]/40 transition-colors">
                     <div className="text-2xl mb-2">{r.icon}</div>
-                    <div className="text-sm font-bold text-[#E8563A] mb-1">{r.label}</div>
+                    <div className="text-sm font-bold text-[#22C55E] mb-1">{r.label}</div>
                     <div className="text-xs text-[#8B949E]">{r.detail}</div>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-[#484F58] mt-4 italic">
+              <p className="text-xs text-[#3D3654] mt-4 italic">
                 These five changes create the most significant selling window in apprenticeship history. Every conversation should reference at least one.
               </p>
             </div>
@@ -652,7 +654,7 @@ export default function BoomPrepClient() {
         {tab === "accounts" && !selectedAccount && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Target Accounts</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Target Accounts</h2>
               <p className="text-2xl font-bold">10 accounts. Two sections.</p>
               <p className="text-sm text-[#8B949E] mt-1">Section A = enterprise targets (long cycle). Section B = wildcards (faster decisions). Click any account to open the CRM view.</p>
             </div>
@@ -660,7 +662,7 @@ export default function BoomPrepClient() {
             {["A", "B"].map((section) => (
               <div key={section}>
                 <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded ${section === "A" ? "bg-[#E8563A]/20 text-[#E8563A]" : "bg-green-500/20 text-green-400"}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded ${section === "A" ? "bg-[#22C55E]/20 text-[#22C55E]" : "bg-green-500/20 text-green-400"}`}>
                     Section {section}
                   </span>
                   {section === "A" ? "Enterprise Targets" : "Wildcards — Faster Decisions"}
@@ -670,19 +672,19 @@ export default function BoomPrepClient() {
                     <button
                       key={i}
                       onClick={() => setSelectedAccount(a.name)}
-                      className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5 hover:border-[#E8563A]/50 transition-colors text-left group"
+                      className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5 hover:border-[#22C55E]/50 transition-colors text-left group"
                     >
                       <div className="flex items-center gap-2 mb-3">
                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: a.color }} />
-                        <h4 className="font-bold group-hover:text-[#E8563A] transition-colors">{a.name}</h4>
-                        <span className="ml-auto text-[#484F58] group-hover:text-[#E8563A] transition-colors">→</span>
+                        <h4 className="font-bold group-hover:text-[#22C55E] transition-colors">{a.name}</h4>
+                        <span className="ml-auto text-[#3D3654] group-hover:text-[#22C55E] transition-colors">→</span>
                       </div>
                       <div className="flex items-center gap-2 mb-3 flex-wrap">
-                        <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{a.pattern}</span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{a.cycle}</span>
+                        <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{a.pattern}</span>
+                        <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{a.cycle}</span>
                       </div>
                       <p className="text-sm text-[#C9D1D9] mb-3">{a.hook}</p>
-                      <div className="text-xs text-[#484F58]">
+                      <div className="text-xs text-[#3D3654]">
                         <span className="text-[#8B949E] font-medium">Verified: </span>{a.verified}
                       </div>
                     </button>
@@ -697,12 +699,12 @@ export default function BoomPrepClient() {
         {tab === "accounts" && selectedAccount && acctDetail && (
           <div className="space-y-8">
             {/* Back button */}
-            <button onClick={() => setSelectedAccount(null)} className="text-sm text-[#8B949E] hover:text-[#E8563A] transition-colors flex items-center gap-1">
+            <button onClick={() => setSelectedAccount(null)} className="text-sm text-[#8B949E] hover:text-[#22C55E] transition-colors flex items-center gap-1">
               ← All accounts
             </button>
 
             {/* Account header */}
-            <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-6">
+            <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-6">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
@@ -710,23 +712,23 @@ export default function BoomPrepClient() {
                     <h2 className="text-2xl font-bold">{acctDetail.name}</h2>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded ${acctDetail.section === "A" ? "bg-[#E8563A]/20 text-[#E8563A]" : "bg-green-500/20 text-green-400"}`}>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded ${acctDetail.section === "A" ? "bg-[#22C55E]/20 text-[#22C55E]" : "bg-green-500/20 text-green-400"}`}>
                       Section {acctDetail.section}
                     </span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{acctDetail.pattern}</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{acctDetail.cycle}</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{acctDetail.displacement}</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{acctDetail.pattern}</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{acctDetail.cycle}</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{acctDetail.displacement}</span>
                   </div>
                 </div>
                 <div className="text-sm text-[#8B949E]">
                   {acctContacts.filter((c) => c.status === "verified").length} verified · {acctContacts.filter((c) => c.status === "to-verify").length} to verify
                 </div>
               </div>
-              <div className="mt-4 bg-[#0D1117] border border-[#2D333B] rounded-lg p-4">
+              <div className="mt-4 bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4">
                 <p className="text-sm text-[#C9D1D9]">{acctDetail.structuralNote}</p>
               </div>
-              <div className="mt-3 bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-lg p-4">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Opening play</div>
+              <div className="mt-3 bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-lg p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Opening play</div>
                 <p className="text-sm text-[#E8E6E3]">{acctDetail.opener}</p>
               </div>
             </div>
@@ -744,9 +746,9 @@ export default function BoomPrepClient() {
                   { key: "C", label: "Champion", value: acctDetail.meddicc.champion },
                   { key: "C", label: "Competition", value: acctDetail.meddicc.dc },
                 ] as const).map((m, i) => (
-                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-lg p-4">
+                  <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="w-6 h-6 rounded bg-[#E8563A]/20 flex items-center justify-center text-xs font-bold text-[#E8563A]">{m.key}</span>
+                      <span className="w-6 h-6 rounded bg-[#22C55E]/20 flex items-center justify-center text-xs font-bold text-[#22C55E]">{m.key}</span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">{m.label}</span>
                     </div>
                     <p className="text-sm text-[#C9D1D9]">{m.value}</p>
@@ -766,7 +768,7 @@ export default function BoomPrepClient() {
                   const sl = c.score ? scoreLabel(c.score.total) : null;
                   const isExpanded = expandedContact === i;
                   return (
-                  <div key={i} className={`bg-[#161B22] border rounded-xl overflow-hidden transition-colors cursor-pointer ${isExpanded ? "border-[#E8563A]/30" : "border-[#2D333B] hover:border-[#484F58]"}`}
+                  <div key={i} className={`bg-[#13111C] border rounded-xl overflow-hidden transition-colors cursor-pointer ${isExpanded ? "border-[#22C55E]/30" : "border-[#1E1B2E] hover:border-[#3D3654]"}`}
                     onClick={() => setExpandedContact(isExpanded ? null : i)}>
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-4">
@@ -775,12 +777,12 @@ export default function BoomPrepClient() {
                             <span className={`text-xs px-2 py-0.5 rounded font-medium ${
                               c.status === "verified" ? "bg-green-500/20 text-green-400"
                                 : c.status === "to-verify" ? "bg-yellow-500/20 text-yellow-400"
-                                : "bg-[#2D333B] text-[#8B949E]"
+                                : "bg-[#1E1B2E] text-[#8B949E]"
                             }`}>
                               {c.status === "verified" ? "Verified" : c.status === "to-verify" ? "To verify" : c.status}
                             </span>
-                            <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">{c.persona}</span>
-                            <span className="text-xs text-[#484F58]">{c.channel}</span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#C9D1D9]">{c.persona}</span>
+                            <span className="text-xs text-[#3D3654]">{c.channel}</span>
                           </div>
                           <h4 className="text-lg font-bold mt-2">{c.name}</h4>
                           <p className="text-sm text-[#8B949E]">{c.role}</p>
@@ -798,14 +800,14 @@ export default function BoomPrepClient() {
                       {c.score && c.score.signals.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mt-3">
                           {c.score.signals.map((sig, si) => (
-                            <span key={si} className="text-[10px] px-2 py-1 rounded bg-[#0D1117] border border-[#2D333B] text-[#8B949E]">{sig}</span>
+                            <span key={si} className="text-[10px] px-2 py-1 rounded bg-[#0A0A14] border border-[#1E1B2E] text-[#8B949E]">{sig}</span>
                           ))}
                         </div>
                       )}
 
-                      <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3 mt-3">
+                      <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-3 mt-3">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-[#E8563A]">Outreach hook</span>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#22C55E]">Outreach hook</span>
                         </div>
                         <p className="text-sm italic text-[#C9D1D9]">{c.hook}</p>
                       </div>
@@ -820,9 +822,9 @@ export default function BoomPrepClient() {
                             { label: "Speed", val: c.score.cycleSpeed, max: 10 },
                           ].map((bar) => (
                             <div key={bar.label} className="flex-1">
-                              <div className="text-[9px] text-[#484F58] mb-1">{bar.label}</div>
-                              <div className="h-1 bg-[#2D333B] rounded-full overflow-hidden">
-                                <div className="h-full rounded-full" style={{ width: `${Math.max(0, (bar.val / bar.max) * 100)}%`, backgroundColor: bar.val >= bar.max * 0.7 ? "#E8563A" : bar.val >= bar.max * 0.4 ? "#8B949E" : "#2D333B" }} />
+                              <div className="text-[9px] text-[#3D3654] mb-1">{bar.label}</div>
+                              <div className="h-1 bg-[#1E1B2E] rounded-full overflow-hidden">
+                                <div className="h-full rounded-full" style={{ width: `${Math.max(0, (bar.val / bar.max) * 100)}%`, backgroundColor: bar.val >= bar.max * 0.7 ? "#22C55E" : bar.val >= bar.max * 0.4 ? "#8B949E" : "#1E1B2E" }} />
                               </div>
                             </div>
                           ))}
@@ -831,15 +833,15 @@ export default function BoomPrepClient() {
                     </div>
 
                     {isExpanded && c.score && c.score.discovery.length > 0 && (
-                      <div className="border-t border-[#2D333B] p-5 bg-[#0D1117]">
-                        <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-4">Discovery flow — how this conversation moves</div>
+                      <div className="border-t border-[#1E1B2E] p-5 bg-[#0A0A14]">
+                        <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-4">Discovery flow — how this conversation moves</div>
                         <div className="space-y-0">
                           {c.score.discovery.map((layer, li) => (
-                            <div key={li} className={`border-l-2 pl-4 pb-4 ${li === c.score!.discovery.length - 1 ? "border-[#E8563A]" : "border-[#2D333B]"}`}
+                            <div key={li} className={`border-l-2 pl-4 pb-4 ${li === c.score!.discovery.length - 1 ? "border-[#22C55E]" : "border-[#1E1B2E]"}`}
                               style={{ marginLeft: li * 8 }}>
                               <div className="flex items-center gap-2 mb-1">
-                                <span className={`text-xs font-semibold uppercase tracking-wider ${li >= 3 ? "text-[#E8563A]" : "text-[#8B949E]"}`}>Layer {layer.level}</span>
-                                <span className={`text-xs px-2 py-0.5 rounded ${li >= 3 ? "bg-[#E8563A]/20 text-[#E8563A]" : "bg-[#2D333B] text-[#8B949E]"}`}>{layer.label}</span>
+                                <span className={`text-xs font-semibold uppercase tracking-wider ${li >= 3 ? "text-[#22C55E]" : "text-[#8B949E]"}`}>Layer {layer.level}</span>
+                                <span className={`text-xs px-2 py-0.5 rounded ${li >= 3 ? "bg-[#22C55E]/20 text-[#22C55E]" : "bg-[#1E1B2E] text-[#8B949E]"}`}>{layer.label}</span>
                               </div>
                               <p className={`text-sm leading-relaxed ${li >= 3 ? "text-[#E8E6E3]" : "text-[#C9D1D9]"}`}>{layer.line}</p>
                             </div>
@@ -858,8 +860,8 @@ export default function BoomPrepClient() {
               <h3 className="text-lg font-bold mb-4">Sequencing</h3>
               <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                 {SEQUENCE_STEPS.map((s, i) => (
-                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-lg p-3 text-center">
-                    <div className="text-xs font-bold text-[#E8563A] mb-1">{s.day}</div>
+                  <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-lg p-3 text-center">
+                    <div className="text-xs font-bold text-[#22C55E] mb-1">{s.day}</div>
                     <div className="text-xs font-medium">{s.action}</div>
                   </div>
                 ))}
@@ -904,41 +906,41 @@ export default function BoomPrepClient() {
               return (
                 <div>
                   <h3 className="text-lg font-bold mb-4">ROI Calculator</h3>
-                  <div className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
+                  <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden">
                     {/* Inputs */}
-                    <div className="p-5 border-b border-[#2D333B]">
+                    <div className="p-5 border-b border-[#1E1B2E]">
                       <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-3">Adjust assumptions</div>
                       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                         <div>
                           <label className="text-xs text-[#8B949E] block mb-1">Est. levy pot</label>
                           <div className="flex items-center gap-1">
-                            <span className="text-xs text-[#484F58]">£</span>
+                            <span className="text-xs text-[#3D3654]">£</span>
                             <input type="number" value={levyPot} onChange={(e) => updateField("estLevyPot", Number(e.target.value))}
-                              className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                              className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]" />
                           </div>
                         </div>
                         <div>
                           <label className="text-xs text-[#8B949E] block mb-1">Apprentices</label>
                           <input type="number" value={apprentices} onChange={(e) => updateField("estApprentices", Number(e.target.value))}
-                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                            className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]" />
                         </div>
                         <div>
                           <label className="text-xs text-[#8B949E] block mb-1">Cost / apprentice</label>
                           <div className="flex items-center gap-1">
-                            <span className="text-xs text-[#484F58]">£</span>
+                            <span className="text-xs text-[#3D3654]">£</span>
                             <input type="number" value={costPer} onChange={(e) => updateField("avgCostPerApprentice", Number(e.target.value))}
-                              className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                              className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]" />
                           </div>
                         </div>
                         <div>
                           <label className="text-xs text-[#8B949E] block mb-1">National pass %</label>
                           <input type="number" value={natRate} onChange={(e) => updateField("nationalPassRate", Number(e.target.value))}
-                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                            className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]" />
                         </div>
                         <div>
                           <label className="text-xs text-[#8B949E] block mb-1">Boom pass %</label>
                           <input type="number" value={boomRate} onChange={(e) => updateField("boomPassRate", Number(e.target.value))}
-                            className="w-full bg-[#0D1117] border border-[#2D333B] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]" />
+                            className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded px-2 py-1.5 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]" />
                         </div>
                       </div>
                     </div>
@@ -947,36 +949,36 @@ export default function BoomPrepClient() {
                     <div className="p-5">
                       <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-3">Under 25% co-investment (April 2026 reform)</div>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                        <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4 text-center">
                           <div className="text-xs text-[#8B949E] mb-1">National avg failures</div>
                           <div className="text-2xl font-bold text-red-400">{natFailures}</div>
-                          <div className="text-xs text-[#484F58]">of {apprentices} apprentices</div>
+                          <div className="text-xs text-[#3D3654]">of {apprentices} apprentices</div>
                         </div>
-                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                        <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4 text-center">
                           <div className="text-xs text-[#8B949E] mb-1">Boom failures</div>
                           <div className="text-2xl font-bold text-green-400">{boomFailures}</div>
-                          <div className="text-xs text-[#484F58]">of {apprentices} apprentices</div>
+                          <div className="text-xs text-[#3D3654]">of {apprentices} apprentices</div>
                         </div>
-                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                        <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4 text-center">
                           <div className="text-xs text-[#8B949E] mb-1">Apprentices saved</div>
-                          <div className="text-2xl font-bold text-[#E8563A]">{savedApprentices}</div>
-                          <div className="text-xs text-[#484F58]">fewer dropouts</div>
+                          <div className="text-2xl font-bold text-[#22C55E]">{savedApprentices}</div>
+                          <div className="text-xs text-[#3D3654]">fewer dropouts</div>
                         </div>
-                        <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4 text-center">
+                        <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4 text-center">
                           <div className="text-xs text-[#8B949E] mb-1">Pass rate delta</div>
-                          <div className="text-2xl font-bold text-[#E8563A]">+{boomRate - natRate}%</div>
-                          <div className="text-xs text-[#484F58]">vs national</div>
+                          <div className="text-2xl font-bold text-[#22C55E]">+{boomRate - natRate}%</div>
+                          <div className="text-xs text-[#3D3654]">vs national</div>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-lg p-4">
-                          <div className="text-xs font-semibold text-[#E8563A] mb-1">Wasted co-invest saved</div>
+                        <div className="bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-lg p-4">
+                          <div className="text-xs font-semibold text-[#22C55E] mb-1">Wasted co-invest saved</div>
                           <div className="text-xl font-bold text-[#E8E6E3]">{fmt(savedWaste)}</div>
                           <div className="text-xs text-[#8B949E] mt-1">25% co-invest on each failed apprentice&apos;s cost, avoided by higher pass rate</div>
                         </div>
-                        <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-lg p-4">
-                          <div className="text-xs font-semibold text-[#E8563A] mb-1">Re-enrolment cost avoided</div>
+                        <div className="bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-lg p-4">
+                          <div className="text-xs font-semibold text-[#22C55E] mb-1">Re-enrolment cost avoided</div>
                           <div className="text-xl font-bold text-[#E8E6E3]">{fmt(savedRedo)}</div>
                           <div className="text-xs text-[#8B949E] mt-1">Full cost of re-enrolling failed apprentices to reach target headcount</div>
                         </div>
@@ -987,7 +989,7 @@ export default function BoomPrepClient() {
                         </div>
                       </div>
 
-                      <p className="text-xs text-[#484F58] mt-4 italic">Estimates based on assumed levy contribution and cohort size. Adjust inputs above to model different scenarios. Use in outreach: &ldquo;your pass-rate gap is costing you roughly {fmt(savedWaste + savedRedo)} in wasted levy and re-enrolment.&rdquo;</p>
+                      <p className="text-xs text-[#3D3654] mt-4 italic">Estimates based on assumed levy contribution and cohort size. Adjust inputs above to model different scenarios. Use in outreach: &ldquo;your pass-rate gap is costing you roughly {fmt(savedWaste + savedRedo)} in wasted levy and re-enrolment.&rdquo;</p>
                     </div>
                   </div>
                 </div>
@@ -1001,7 +1003,7 @@ export default function BoomPrepClient() {
                 value={accountNotes[selectedAccount] || ""}
                 onChange={(e) => setAccountNotes({ ...accountNotes, [selectedAccount]: e.target.value })}
                 placeholder="Add notes about this account..."
-                className="w-full bg-[#0D1117] border border-[#2D333B] rounded-xl p-4 text-sm text-[#C9D1D9] placeholder-[#484F58] focus:outline-none focus:border-[#E8563A] min-h-[120px] resize-y"
+                className="w-full bg-[#0A0A14] border border-[#1E1B2E] rounded-xl p-4 text-sm text-[#C9D1D9] placeholder-[#3D3654] focus:outline-none focus:border-[#22C55E] min-h-[120px] resize-y"
               />
             </div>
           </div>
@@ -1012,13 +1014,13 @@ export default function BoomPrepClient() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">04 · Decision-Maker Map</h2>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">04 · Decision-Maker Map</h2>
                 <p className="text-2xl font-bold">Verified contacts with outreach hooks</p>
               </div>
               <select
                 value={contactFilter}
                 onChange={(e) => setContactFilter(e.target.value)}
-                className="bg-[#161B22] border border-[#2D333B] rounded-lg px-3 py-2 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#E8563A]"
+                className="bg-[#13111C] border border-[#1E1B2E] rounded-lg px-3 py-2 text-sm text-[#C9D1D9] focus:outline-none focus:border-[#22C55E]"
               >
                 <option value="all">All accounts</option>
                 {uniqueAccounts.map((a) => (
@@ -1029,11 +1031,11 @@ export default function BoomPrepClient() {
 
             <div className="space-y-4">
               {CONTACTS.filter((c) => contactFilter === "all" || c.account === contactFilter).map((c, i) => (
-                <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden hover:border-[#484F58] transition-colors">
+                <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden hover:border-[#3D3654] transition-colors">
                   <div className="p-5">
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
                       <div>
-                        <button onClick={() => openAccount(c.account)} className="text-xs text-[#8B949E] hover:text-[#E8563A] mb-1 transition-colors">{c.account} →</button>
+                        <button onClick={() => openAccount(c.account)} className="text-xs text-[#8B949E] hover:text-[#22C55E] mb-1 transition-colors">{c.account} →</button>
                         <h3 className="text-lg font-bold">{c.name}</h3>
                         <p className="text-sm text-[#8B949E]">{c.role}</p>
                       </div>
@@ -1041,18 +1043,18 @@ export default function BoomPrepClient() {
                         <span className={`text-xs px-2 py-0.5 rounded font-medium ${
                           c.status === "verified" ? "bg-green-500/20 text-green-400"
                             : c.status === "to-verify" ? "bg-yellow-500/20 text-yellow-400"
-                            : "bg-[#2D333B] text-[#8B949E]"
+                            : "bg-[#1E1B2E] text-[#8B949E]"
                         }`}>
                           {c.status === "verified" ? "Verified" : c.status === "to-verify" ? "To verify" : c.status}
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">{c.persona}</span>
+                        <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#C9D1D9]">{c.persona}</span>
                       </div>
                     </div>
                     <p className="text-sm text-[#C9D1D9] mb-3">{c.why}</p>
-                    <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-4">
+                    <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[#E8563A]">Outreach hook</span>
-                        <span className="text-xs text-[#484F58]">{c.channel}</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[#22C55E]">Outreach hook</span>
+                        <span className="text-xs text-[#3D3654]">{c.channel}</span>
                       </div>
                       <p className="text-sm text-[#E8E6E3] italic">{c.hook}</p>
                     </div>
@@ -1067,20 +1069,20 @@ export default function BoomPrepClient() {
         {tab === "sequence" && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">05 · Sequencing Rule</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">05 · Sequencing Rule</h2>
               <p className="text-2xl font-bold">Every account, no exceptions</p>
             </div>
 
             <div className="relative">
-              <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-[#2D333B]" />
+              <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-[#1E1B2E]" />
               <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
                 {SEQUENCE_STEPS.map((s, i) => (
                   <div key={i} className="relative">
-                    <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-4 hover:border-[#E8563A]/40 transition-colors">
-                      <div className="hidden md:flex w-4 h-4 rounded-full bg-[#E8563A] absolute -top-2 left-1/2 -translate-x-1/2 items-center justify-center">
-                        <div className="w-2 h-2 rounded-full bg-[#0F1419]" />
+                    <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-4 hover:border-[#22C55E]/40 transition-colors">
+                      <div className="hidden md:flex w-4 h-4 rounded-full bg-[#22C55E] absolute -top-2 left-1/2 -translate-x-1/2 items-center justify-center">
+                        <div className="w-2 h-2 rounded-full bg-[#0D0D1A]" />
                       </div>
-                      <div className="text-xs font-bold text-[#E8563A] mb-1">{s.day}</div>
+                      <div className="text-xs font-bold text-[#22C55E] mb-1">{s.day}</div>
                       <div className="text-sm font-bold mb-1">{s.action}</div>
                       <div className="text-xs text-[#8B949E]">{s.detail}</div>
                     </div>
@@ -1089,8 +1091,8 @@ export default function BoomPrepClient() {
               </div>
             </div>
 
-            <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-xl p-5">
-              <p className="text-sm text-[#E8563A] font-semibold mb-1">Cardinal rule</p>
+            <div className="bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-xl p-5">
+              <p className="text-sm text-[#22C55E] font-semibold mb-1">Cardinal rule</p>
               <p className="text-sm text-[#C9D1D9]">
                 Never multi-thread the same account on the same day. They talk. Carpet-bombing kills credibility — especially in regulated firms (Lloyds, NHS).
               </p>
@@ -1101,7 +1103,7 @@ export default function BoomPrepClient() {
               <select
                 value={accountFilter}
                 onChange={(e) => setAccountFilter(e.target.value)}
-                className="bg-[#161B22] border border-[#2D333B] rounded-lg px-3 py-2 text-sm text-[#C9D1D9] mb-4 focus:outline-none focus:border-[#E8563A]"
+                className="bg-[#13111C] border border-[#1E1B2E] rounded-lg px-3 py-2 text-sm text-[#C9D1D9] mb-4 focus:outline-none focus:border-[#22C55E]"
               >
                 <option value="all">All accounts</option>
                 {ACCOUNT_DETAILS.map((a) => (
@@ -1113,11 +1115,11 @@ export default function BoomPrepClient() {
                 {ACCOUNT_DETAILS
                   .filter((a) => accountFilter === "all" || a.name === accountFilter)
                   .map((a, i) => (
-                    <button key={i} onClick={() => openAccount(a.name)} className="w-full bg-[#161B22] border border-[#2D333B] rounded-xl p-5 text-left hover:border-[#E8563A]/50 transition-colors">
+                    <button key={i} onClick={() => openAccount(a.name)} className="w-full bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5 text-left hover:border-[#22C55E]/50 transition-colors">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
                         <span className="font-bold">{a.name}</span>
-                        <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">{a.displacement}</span>
-                        <span className="ml-auto text-[#484F58] hover:text-[#E8563A]">→</span>
+                        <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">{a.displacement}</span>
+                        <span className="ml-auto text-[#3D3654] hover:text-[#22C55E]">→</span>
                       </div>
                       <p className="text-sm italic text-[#C9D1D9]">{a.opener}</p>
                     </button>
@@ -1131,13 +1133,13 @@ export default function BoomPrepClient() {
         {tab === "plan" && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">06 · 30-60-90 Day Plan</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">06 · 30-60-90 Day Plan</h2>
               <p className="text-2xl font-bold">First quarter at Boom</p>
             </div>
 
             {/* Operating principle */}
-            <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-6">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-3">Operating Principle</div>
+            <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-3">Operating Principle</div>
               <p className="text-[#C9D1D9] leading-relaxed">
                 The first 90 days aren&apos;t about closing — they&apos;re about validating ICP, finding warm paths, and building enough early conviction in 2–3 accounts that Q2 has compounding momentum. Every commitment below references a real account and a real person. No generic milestones.
               </p>
@@ -1147,9 +1149,9 @@ export default function BoomPrepClient() {
             <div className="grid gap-6 lg:grid-cols-3">
 
               {/* Days 1-30 */}
-              <div className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
-                <div className="bg-[#E8563A]/10 border-b border-[#E8563A]/20 px-6 py-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Days 1–30</div>
+              <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden">
+                <div className="bg-[#22C55E]/10 border-b border-[#22C55E]/20 px-6 py-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Days 1–30</div>
                   <p className="text-lg font-bold">Listen & Open</p>
                   <p className="text-sm italic text-[#8B949E] mt-1 font-serif">&ldquo;Listen, validate, get into five active conversations&rdquo;</p>
                 </div>
@@ -1157,32 +1159,32 @@ export default function BoomPrepClient() {
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Internal</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Shadow 3+ existing customer calls (Moody&apos;s, Thermo Fisher, Nord Security) to learn the pitch and objection patterns</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Map Boom&apos;s existing pipeline — who&apos;s warm, who&apos;s stalled, where are the gaps</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Learn the Turing College LMS inside out — do the apprentice experience end-to-end</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build the pass-rate advantage slide deck with co-investment cost modelling for enterprise CFOs — confirm exact published figures before using specific numbers</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Shadow 3+ existing customer calls (Moody&apos;s, Thermo Fisher, Nord Security) to learn the pitch and objection patterns</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Map Boom&apos;s existing pipeline — who&apos;s warm, who&apos;s stalled, where are the gaps</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Learn the Turing College LMS inside out — do the apprentice experience end-to-end</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Build the pass-rate advantage slide deck with co-investment cost modelling for enterprise CFOs — confirm exact published figures before using specific numbers</li>
                     </ul>
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Account Work</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>LinkedIn-verify <strong>Sameer Gupta</strong> (Lloyds) and send the welcome message before his June start date — this window closes fast</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Test the <strong>Imran Nawaz / Tate & Lyle</strong> warm path into Tesco — use existing relationship to get a conversation, not a pitch</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Open <strong>Octopus Energy</strong> via <strong>Stuart Jackson</strong> (CFO who owns data science) — shortest path to a decision in the entire list</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Open <strong>BT Group</strong> via <strong>Alison Wilcox + Peter Leukert</strong> as a coordinated two-thread — redeployment economics + curriculum modernisation</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Verify all &ldquo;to verify&rdquo; contacts on LinkedIn across all 10 accounts — complete the decision-maker map</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>LinkedIn-verify <strong>Sameer Gupta</strong> (Lloyds) and send the welcome message before his June start date — this window closes fast</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Test the <strong>Imran Nawaz / Tate & Lyle</strong> warm path into Tesco — use existing relationship to get a conversation, not a pitch</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Open <strong>Octopus Energy</strong> via <strong>Stuart Jackson</strong> (CFO who owns data science) — shortest path to a decision in the entire list</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Open <strong>BT Group</strong> via <strong>Alison Wilcox + Peter Leukert</strong> as a coordinated two-thread — redeployment economics + curriculum modernisation</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Verify all &ldquo;to verify&rdquo; contacts on LinkedIn across all 10 accounts — complete the decision-maker map</li>
                     </ul>
                   </div>
                 </div>
-                <div className="border-t border-[#2D333B] px-6 py-4 bg-[#0D1117]">
+                <div className="border-t border-[#1E1B2E] px-6 py-4 bg-[#0A0A14]">
                   <p className="text-sm italic text-[#8B949E] font-serif">&ldquo;Day 30 target: 5 active conversations with named decision makers across 4+ accounts. Internal knowledge sufficient to run a demo without support.&rdquo;</p>
                 </div>
               </div>
 
               {/* Days 31-60 */}
-              <div className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
-                <div className="bg-[#E8563A]/10 border-b border-[#E8563A]/20 px-6 py-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Days 31–60</div>
+              <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden">
+                <div className="bg-[#22C55E]/10 border-b border-[#22C55E]/20 px-6 py-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Days 31–60</div>
                   <p className="text-lg font-bold">Discover & Qualify</p>
                   <p className="text-sm italic text-[#8B949E] mt-1 font-serif">&ldquo;Turn conversations into qualified pipeline with MEDDICC rigour&rdquo;</p>
                 </div>
@@ -1190,31 +1192,31 @@ export default function BoomPrepClient() {
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Discovery</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Full MEDDICC discovery on the 5 active accounts — map Economic Buyer, Decision Process, and Champion for each</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Push <strong>Octopus Energy</strong> and <strong>Lloyds</strong> to demo / stakeholder mapping — these are the two fastest paths to revenue</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build commercial proposals for the 2 most advanced accounts — co-investment modelling, cohort sizing, ROI framework</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>If <strong>Sharon Doherty</strong> (Lloyds) responds to the &ldquo;futureproofing skills&rdquo; hook, coordinate with <strong>Sameer Gupta</strong> for a joint meeting</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Full MEDDICC discovery on the 5 active accounts — map Economic Buyer, Decision Process, and Champion for each</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Push <strong>Octopus Energy</strong> and <strong>Lloyds</strong> to demo / stakeholder mapping — these are the two fastest paths to revenue</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Build commercial proposals for the 2 most advanced accounts — co-investment modelling, cohort sizing, ROI framework</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>If <strong>Sharon Doherty</strong> (Lloyds) responds to the &ldquo;futureproofing skills&rdquo; hook, coordinate with <strong>Sameer Gupta</strong> for a joint meeting</li>
                     </ul>
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Pipeline Build</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Open Section B wildcards: <strong>Auto Trader</strong> (CPO + CTO joint), <strong>Trainline</strong> (new CEO window), <strong>Wise</strong> (compliance angle)</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Begin the slow-cycle NHS play — initial outreach to <strong>Guy&apos;s & St Thomas&apos;</strong> Workforce Development</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Target 10 active pipeline conversations across enterprise + wildcard accounts</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Test the <strong>Sage Group</strong> Newcastle geographical wedge — if London-centric providers genuinely can&apos;t deliver there, this account accelerates</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Open Section B wildcards: <strong>Auto Trader</strong> (CPO + CTO joint), <strong>Trainline</strong> (new CEO window), <strong>Wise</strong> (compliance angle)</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Begin the slow-cycle NHS play — initial outreach to <strong>Guy&apos;s & St Thomas&apos;</strong> Workforce Development</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Target 10 active pipeline conversations across enterprise + wildcard accounts</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Test the <strong>Sage Group</strong> Newcastle geographical wedge — if London-centric providers genuinely can&apos;t deliver there, this account accelerates</li>
                     </ul>
                   </div>
                 </div>
-                <div className="border-t border-[#2D333B] px-6 py-4 bg-[#0D1117]">
+                <div className="border-t border-[#1E1B2E] px-6 py-4 bg-[#0A0A14]">
                   <p className="text-sm italic text-[#8B949E] font-serif">&ldquo;Day 60 target: 10 active pipeline, 2 in late-stage discovery with commercial proposals built. Clear view of which accounts are real and which need to be replaced.&rdquo;</p>
                 </div>
               </div>
 
               {/* Days 61-90 */}
-              <div className="bg-[#161B22] border border-[#2D333B] rounded-xl overflow-hidden">
-                <div className="bg-[#E8563A]/10 border-b border-[#E8563A]/20 px-6 py-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Days 61–90</div>
+              <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl overflow-hidden">
+                <div className="bg-[#22C55E]/10 border-b border-[#22C55E]/20 px-6 py-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Days 61–90</div>
                   <p className="text-lg font-bold">Close & Refine</p>
                   <p className="text-sm italic text-[#8B949E] mt-1 font-serif">&ldquo;First revenue conviction, ICP validation, and account list rebalancing&rdquo;</p>
                 </div>
@@ -1222,23 +1224,23 @@ export default function BoomPrepClient() {
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Closing Motion</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>1 deal in commercial terms — most likely <strong>Octopus Energy</strong> (shortest cycle, greenfield, founder-led decision-making)</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>1 deal in pilot scoping — most likely <strong>Lloyds</strong> or <strong>BT</strong> (enterprise pace but strong multi-thread engagement)</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build the &ldquo;first 90 days&rdquo; case study from the fastest-moving account — this becomes the Q2 sales weapon</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Establish reference-ability from Moody&apos;s / Thermo Fisher for enterprise prospects who need social proof</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>1 deal in commercial terms — most likely <strong>Octopus Energy</strong> (shortest cycle, greenfield, founder-led decision-making)</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>1 deal in pilot scoping — most likely <strong>Lloyds</strong> or <strong>BT</strong> (enterprise pace but strong multi-thread engagement)</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Build the &ldquo;first 90 days&rdquo; case study from the fastest-moving account — this becomes the Q2 sales weapon</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Establish reference-ability from Moody&apos;s / Thermo Fisher for enterprise prospects who need social proof</li>
                     </ul>
                   </div>
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] mb-2">Strategic Positioning</div>
                     <ul className="space-y-2 text-sm text-[#C9D1D9]">
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Submit ICP refinement doc — which industries, company sizes, and buying personas actually convert vs the hypothesis</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Rebalance account list if wildcards (Section B) land faster than enterprise — double down on what works, not what looks impressive</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Map the April 2026 reform impact on competitor positioning — which incumbents are losing deals and why</li>
-                      <li className="flex gap-2"><span className="text-[#E8563A] mt-0.5">•</span>Build Q2 territory plan with account prioritisation informed by 90 days of real data, not pre-discovery hypotheses</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Submit ICP refinement doc — which industries, company sizes, and buying personas actually convert vs the hypothesis</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Rebalance account list if wildcards (Section B) land faster than enterprise — double down on what works, not what looks impressive</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Map the April 2026 reform impact on competitor positioning — which incumbents are losing deals and why</li>
+                      <li className="flex gap-2"><span className="text-[#22C55E] mt-0.5">•</span>Build Q2 territory plan with account prioritisation informed by 90 days of real data, not pre-discovery hypotheses</li>
                     </ul>
                   </div>
                 </div>
-                <div className="border-t border-[#2D333B] px-6 py-4 bg-[#0D1117]">
+                <div className="border-t border-[#1E1B2E] px-6 py-4 bg-[#0A0A14]">
                   <p className="text-sm italic text-[#8B949E] font-serif">&ldquo;Day 90 target: 1 in commercial terms, 1 in pilot scoping, ICP validated with real data, Q2 plan built on evidence not assumptions.&rdquo;</p>
                 </div>
               </div>
@@ -1255,9 +1257,9 @@ export default function BoomPrepClient() {
                   { day: "Day 90", metric: "1", label: "in commercial terms" },
                   { day: "Day 90", metric: "1", label: "in pilot scoping" },
                 ].map((k, i) => (
-                  <div key={i} className="bg-[#0D1117] border border-[#2D333B] rounded-xl p-4 text-center">
+                  <div key={i} className="bg-[#0A0A14] border border-[#1E1B2E] rounded-xl p-4 text-center">
                     <div className="text-xs text-[#8B949E] mb-1">{k.day}</div>
-                    <div className="text-3xl font-bold text-[#E8563A]">{k.metric}</div>
+                    <div className="text-3xl font-bold text-[#22C55E]">{k.metric}</div>
                     <div className="text-xs text-[#8B949E] mt-1">{k.label}</div>
                   </div>
                 ))}
@@ -1268,33 +1270,33 @@ export default function BoomPrepClient() {
             <div>
               <h3 className="text-sm font-semibold uppercase tracking-wider text-[#8B949E] mb-4">What forces a re-plan</h3>
               <div className="grid gap-4 md:grid-cols-3">
-                <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5">
+                <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5">
                   <div className="text-sm font-bold text-[#E8E6E3] mb-2">&ldquo;If 80% of pipeline is inbound&rdquo;</div>
                   <p className="text-sm text-[#C9D1D9] mb-3">
                     The target account list assumes outbound is the primary motion. If inbound dominates, the named accounts above are de-prioritised and the job becomes qualifying and routing inbound demand, not hunting.
                   </p>
-                  <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3">
-                    <div className="text-xs font-semibold text-[#E8563A] mb-1">Adjustment</div>
+                  <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-3">
+                    <div className="text-xs font-semibold text-[#22C55E] mb-1">Adjustment</div>
                     <p className="text-xs text-[#8B949E]">Reweight toward warm-intro orchestration over cold targeting. Account list becomes a prioritisation filter for inbound, not a hunting map.</p>
                   </div>
                 </div>
-                <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5">
+                <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5">
                   <div className="text-sm font-bold text-[#E8E6E3] mb-2">&ldquo;If average deal is &lt;£100k&rdquo;</div>
                   <p className="text-sm text-[#C9D1D9] mb-3">
                     Enterprise mega-accounts (Lloyds, BT, Tesco) assume £200k+ deal sizes that justify 4-6 month sales cycles. If real ACV is under £100k, the unit economics flip — wildcard mid-market accounts with faster cycles become the centre of gravity.
                   </p>
-                  <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3">
-                    <div className="text-xs font-semibold text-[#E8563A] mb-1">Adjustment</div>
+                  <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-3">
+                    <div className="text-xs font-semibold text-[#22C55E] mb-1">Adjustment</div>
                     <p className="text-xs text-[#8B949E]">Section B wildcards (Octopus, Auto Trader, Trainline) move to primary. Section A becomes long-term strategic, not quarterly pipeline.</p>
                   </div>
                 </div>
-                <div className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5">
+                <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5">
                   <div className="text-sm font-bold text-[#E8E6E3] mb-2">&ldquo;If sales cycle is &gt;6 months&rdquo;</div>
                   <p className="text-sm text-[#C9D1D9] mb-3">
                     The Day 90 commercial-terms target assumes at least one account can move through discovery to proposal in a quarter. If real enterprise cycles are 6+ months, that target is unrealistic and setting it creates false expectations.
                   </p>
-                  <div className="bg-[#0D1117] border border-[#2D333B] rounded-lg p-3">
-                    <div className="text-xs font-semibold text-[#E8563A] mb-1">Adjustment</div>
+                  <div className="bg-[#0A0A14] border border-[#1E1B2E] rounded-lg p-3">
+                    <div className="text-xs font-semibold text-[#22C55E] mb-1">Adjustment</div>
                     <p className="text-xs text-[#8B949E]">Reset Day 90 to &ldquo;1 at proposal stage, 2 at qualified opportunity&rdquo; and communicate the adjusted timeline early — before it looks like a miss.</p>
                   </div>
                 </div>
@@ -1309,7 +1311,7 @@ export default function BoomPrepClient() {
 
             {/* Intro */}
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-6">How I find the why</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-6">How I find the why</h2>
               <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
                 &ldquo;Discovery isn&apos;t about asking questions. It&apos;s about getting the buyer to say the cost out loud, in their own words, while I sit with it. The &lsquo;why&rsquo; is never the first answer. It sits two or three layers below what someone says to a vendor on a first call.&rdquo;
               </p>
@@ -1320,31 +1322,31 @@ export default function BoomPrepClient() {
               <h3 className="text-lg font-bold mb-6">The four layers</h3>
               <p className="text-sm text-[#8B949E] mb-6">How a Lloyds conversation actually moves.</p>
               <div className="space-y-0">
-                <div className="bg-[#161B22] border border-[#2D333B] rounded-t-xl p-5 ml-0">
+                <div className="bg-[#13111C] border border-[#1E1B2E] rounded-t-xl p-5 ml-0">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 1</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#8B949E]">Stated</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#8B949E]">Stated</span>
                   </div>
                   <p className="text-sm text-[#C9D1D9]">&ldquo;We want better data apprenticeship outcomes.&rdquo;</p>
                 </div>
-                <div className="bg-[#161B22] border-x border-b border-[#2D333B] p-5 ml-4 md:ml-8">
+                <div className="bg-[#13111C] border-x border-b border-[#1E1B2E] p-5 ml-4 md:ml-8">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 2</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#2D333B] text-[#C9D1D9]">Problem</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#1E1B2E] text-[#C9D1D9]">Problem</span>
                   </div>
                   <p className="text-sm text-[#C9D1D9]">&ldquo;Our current pass rates aren&apos;t where we need them.&rdquo;</p>
                 </div>
-                <div className="bg-[#161B22] border-x border-b border-[#2D333B] p-5 ml-8 md:ml-16">
+                <div className="bg-[#13111C] border-x border-b border-[#1E1B2E] p-5 ml-8 md:ml-16">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#8B949E]">Layer 3</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#E8563A]/20 text-[#E8563A]">Impact</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#22C55E]/20 text-[#22C55E]">Impact</span>
                   </div>
                   <p className="text-sm text-[#C9D1D9]">&ldquo;It&apos;s making the audit committee nervous about our levy spend.&rdquo;</p>
                 </div>
-                <div className="bg-[#0D1117] border-x border-b border-[#E8563A]/30 rounded-b-xl p-5 ml-12 md:ml-24">
+                <div className="bg-[#0A0A14] border-x border-b border-[#22C55E]/30 rounded-b-xl p-5 ml-12 md:ml-24">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#E8563A]">Layer 4</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#E8563A]/20 text-[#E8563A] font-medium">The why</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#22C55E]">Layer 4</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#22C55E]/20 text-[#22C55E] font-medium">The why</span>
                   </div>
                   <p className="text-[#E8E6E3] leading-relaxed">&ldquo;Honestly, my CHRO is going to be asked at the next board meeting why we&apos;ve spent £15m and can&apos;t show what colleagues can do as a result. I don&apos;t have an answer.&rdquo;</p>
                 </div>
@@ -1356,15 +1358,15 @@ export default function BoomPrepClient() {
             <div>
               <h3 className="text-lg font-bold mb-6">Three discovery moves</h3>
               <div className="space-y-4">
-                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                <div className="border-l-2 border-[#22C55E]/40 pl-5">
                   <p className="text-sm font-bold text-[#E8E6E3] mb-2">The &ldquo;and what does that mean?&rdquo; loop</p>
                   <p className="text-sm text-[#C9D1D9] leading-relaxed">Every time the buyer answers, ask what that answer means for them, their team, or their boss. Don&apos;t rephrase. Don&apos;t reflect it back. Push deeper. The instinct is to validate — resist it. The third &ldquo;and what does that mean?&rdquo; is where they stop giving you the vendor answer and start giving you the real one.</p>
                 </div>
-                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                <div className="border-l-2 border-[#22C55E]/40 pl-5">
                   <p className="text-sm font-bold text-[#E8E6E3] mb-2">&ldquo;Who else is watching this number?&rdquo;</p>
                   <p className="text-sm text-[#C9D1D9] leading-relaxed">The why often lives in the relationships around the buyer, not in the buyer themselves. Get them to describe the scrutiny they&apos;re under. A Head of L&D who says &ldquo;the board&rdquo; is giving you a different why than one who says &ldquo;my CFO asked me directly last week.&rdquo; The second one has urgency. The first one has a slide deck.</p>
                 </div>
-                <div className="border-l-2 border-[#E8563A]/40 pl-5">
+                <div className="border-l-2 border-[#22C55E]/40 pl-5">
                   <p className="text-sm font-bold text-[#E8E6E3] mb-2">The cost-of-perfection question</p>
                   <p className="text-sm text-[#C9D1D9] leading-relaxed">&ldquo;If this programme were going perfectly, what would your CHRO be saying about it at the next exec meeting?&rdquo; The gap between their answer and reality is the why. They describe the world they want. Then they sit in the silence of knowing they&apos;re not there. That silence is where the deal gets made.</p>
                 </div>
@@ -1376,15 +1378,15 @@ export default function BoomPrepClient() {
               <h3 className="text-lg font-bold mb-6">How I know I&apos;ve found it</h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-4">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#22C55E] mt-2 flex-shrink-0" />
                   <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">The buyer&apos;s voice changes</span> — &ldquo;honestly,&rdquo; &ldquo;between us,&rdquo; &ldquo;this is going to sound...&rdquo;</p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#22C55E] mt-2 flex-shrink-0" />
                   <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">They tell me something they wouldn&apos;t put in writing</span></p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#E8563A] mt-2 flex-shrink-0" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#22C55E] mt-2 flex-shrink-0" />
                   <p className="text-sm text-[#C9D1D9]"><span className="text-[#E8E6E3]">They ask me a question</span> — that&apos;s when I stop selling and start helping</p>
                 </div>
               </div>
@@ -1404,7 +1406,7 @@ export default function BoomPrepClient() {
           <div className="max-w-4xl mx-auto space-y-12 py-4">
 
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-6">Qualification</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-6">Qualification</h2>
               <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
                 &ldquo;Qualification is brutal honesty in question form. The point isn&apos;t to keep deals alive — it&apos;s to figure out fast whether a deal is real, so I don&apos;t waste a quarter on something that was never going to close. Discovery is about understanding the buyer. Qualification is about being honest with myself.&rdquo;
               </p>
@@ -1419,7 +1421,7 @@ export default function BoomPrepClient() {
                   { title: "Is there a decision being made?", body: "Or are you talking to someone intellectually curious without a buying event coming up. Curiosity isn't a deal. Real decisions have triggers and dates." },
                   { title: "Are you the right fit?", body: "Sometimes the answer is no. Disqualifying early is the most valuable thing a rep does — it's how the quarter gets protected." },
                 ].map((card, i) => (
-                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5">
+                  <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5">
                     <h4 className="text-sm font-bold text-[#E8E6E3] mb-3">{card.title}</h4>
                     <p className="text-sm text-[#8B949E] leading-relaxed">{card.body}</p>
                   </div>
@@ -1434,64 +1436,64 @@ export default function BoomPrepClient() {
 
                 {/* Column 1: Money */}
                 <div className="space-y-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Is there money?</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-2">Is there money?</div>
                   {[
                     { q: "What's your levy spend looking like for this fiscal year, and how much is already committed to existing providers?", note: "Surfaces a fact, not a yes/no. If they don't know, the spend isn't real yet." },
                     { q: "Apprenticeship programmes at your scale typically cost £X to £Y per cohort — does that sit comfortably within what's allocated, or would this require a budget conversation?", note: "Surfaces who has to approve, and whether this is fast or slow." },
                     { q: "Where in your fiscal year are we — and is there a window where commitments need to be made for this year's levy to count?", note: "Surfaces real urgency. Buyers who can't tell you when their window closes don't have a plan." },
                     { q: "If we agreed terms today, what would the path to a signed contract actually look like?", note: "Surfaces the real decision process. Hedges or pauses mean researcher, not buyer." },
                   ].map((item, i) => (
-                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                    <div key={i} className="border-l-2 border-[#1E1B2E] pl-4">
                       <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
-                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                      <p className="text-xs text-[#3D3654]">{item.note}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Column 2: Decision */}
                 <div className="space-y-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Is there a decision being made?</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-2">Is there a decision being made?</div>
                   {[
                     { q: "What's prompting this conversation now — what changed for you in the last 90 days?", note: "Surfaces a specific trigger (good) or a vague answer (no real driver)." },
                     { q: "If you do nothing this year, what happens?", note: "Surfaces real consequences (urgency exists) or 'nothing really' (deal isn't real)." },
                     { q: "What other initiatives are competing for your attention this quarter — where does this rank?", note: "Surfaces real prioritisation. 'It's important' without specifics means it's not." },
                     { q: "By when would you ideally have a new programme running — and what's driving that timeline?", note: "Surfaces aspiration vs anchor. Dates with no driver are wishes." },
                   ].map((item, i) => (
-                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                    <div key={i} className="border-l-2 border-[#1E1B2E] pl-4">
                       <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
-                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                      <p className="text-xs text-[#3D3654]">{item.note}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Column 3: Fit */}
                 <div className="space-y-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Are you the right fit?</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-2">Are you the right fit?</div>
                   {[
                     { q: "What does an ideal provider look like for you — and what would disqualify a provider?", note: "Surfaces whether you're in or out. Disqualifiers matter more than ideals." },
                     { q: "Who else are you talking to?", note: "Surfaces your real competition. 'Just you' usually means polite, not committed." },
                     { q: "What would have to be true for this to be a clear yes in 60 days?", note: "Surfaces the close-path. Or the fact that there isn't one." },
                     { q: "What would have to be true for this to be a clear no?", note: "Surfaces objections you'd otherwise find three months later." },
                   ].map((item, i) => (
-                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                    <div key={i} className="border-l-2 border-[#1E1B2E] pl-4">
                       <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
-                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                      <p className="text-xs text-[#3D3654]">{item.note}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Column 4: MEDDICC */}
                 <div className="space-y-4">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">MEDDICC checks</div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-2">MEDDICC checks</div>
                   {[
                     { q: "Apart from yourself, who else needs to be involved — and have they signed off on this kind of spend before?", note: "Surfaces Decision Process + whether your champion has authority." },
                     { q: "If your CFO walked in tomorrow and asked you to justify this, what would you say?", note: "Surfaces whether the buyer has built the internal case yet." },
                     { q: "What metrics would you want to see this programme reported against six months in?", note: "Surfaces their decision criteria — what they actually care about, not what they claim." },
                     { q: "What's been the deciding factor in the last three provider decisions you've been involved in?", note: "Surfaces the real pattern of how this org makes decisions." },
                   ].map((item, i) => (
-                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                    <div key={i} className="border-l-2 border-[#1E1B2E] pl-4">
                       <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
-                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                      <p className="text-xs text-[#3D3654]">{item.note}</p>
                     </div>
                   ))}
                 </div>
@@ -1499,8 +1501,8 @@ export default function BoomPrepClient() {
             </div>
 
             {/* Single best question — visual anchor */}
-            <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-xl p-8">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-4">The single best qualification question</div>
+            <div className="bg-[#22C55E]/5 border border-[#22C55E]/20 rounded-xl p-8">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#22C55E] mb-4">The single best qualification question</div>
               <p className="text-xl leading-relaxed text-[#E8E6E3] italic font-serif mb-4">
                 &ldquo;What happens if this conversation goes nowhere — what&apos;s the alternative path you&apos;d take?&rdquo;
               </p>
@@ -1521,8 +1523,8 @@ export default function BoomPrepClient() {
                   { q: "Would I bet £100 of my own money on this closing in 90 days?", note: "The internal reaction tells me the truth. If it's no, downgrade the pipeline." },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-lg bg-[#161B22] border border-[#2D333B] flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-[#E8563A]">{i + 1}</span>
+                    <div className="w-8 h-8 rounded-lg bg-[#13111C] border border-[#1E1B2E] flex items-center justify-center flex-shrink-0">
+                      <span className="text-sm font-bold text-[#22C55E]">{i + 1}</span>
                     </div>
                     <div>
                       <p className="text-sm font-bold text-[#E8E6E3] mb-1">{item.q}</p>
@@ -1549,16 +1551,16 @@ export default function BoomPrepClient() {
         {tab === "questions" && (
           <div className="space-y-8">
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-1">Open Questions</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#22C55E] mb-1">Open Questions</h2>
               <p className="text-2xl font-bold">For the co-founder</p>
             </div>
 
             <div className="space-y-4">
               {QUESTIONS.map((q, i) => (
-                <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5 hover:border-[#E8563A]/40 transition-colors">
+                <div key={i} className="bg-[#13111C] border border-[#1E1B2E] rounded-xl p-5 hover:border-[#22C55E]/40 transition-colors">
                   <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-[#E8563A]/20 flex items-center justify-center flex-shrink-0">
-                      <span className="text-sm font-bold text-[#E8563A]">{i + 1}</span>
+                    <div className="w-8 h-8 rounded-full bg-[#22C55E]/20 flex items-center justify-center flex-shrink-0">
+                      <span className="text-sm font-bold text-[#22C55E]">{i + 1}</span>
                     </div>
                     <p className="text-[#E8E6E3] pt-1">{q}</p>
                   </div>
@@ -1568,7 +1570,7 @@ export default function BoomPrepClient() {
 
             <div className="mt-8">
               <h3 className="text-lg font-bold mb-4">Methodology & Caveats</h3>
-              <div className="bg-[#161B22] border border-[#2D333B] rounded-xl divide-y divide-[#2D333B]">
+              <div className="bg-[#13111C] border border-[#1E1B2E] rounded-xl divide-y divide-[#1E1B2E]">
                 {[
                   { label: "Sources", detail: "Public sources only: company press releases, executive pages, GlobalData, Bloomberg, LinkedIn, news outlets. No paid databases." },
                   { label: "\"Verified\" means", detail: "Named individual confirmed in current role from at least one public source. Roles can change quickly — re-check before outreach." },
@@ -1578,7 +1580,7 @@ export default function BoomPrepClient() {
                   { label: "MEDDICC caveat", detail: "These mappings are pre-discovery hypotheses. Real EB and Champion are confirmed in discovery, not before." },
                 ].map((item, i) => (
                   <div key={i} className="p-4 flex flex-col sm:flex-row gap-2">
-                    <span className="text-sm font-semibold text-[#E8563A] sm:w-40 flex-shrink-0">{item.label}</span>
+                    <span className="text-sm font-semibold text-[#22C55E] sm:w-40 flex-shrink-0">{item.label}</span>
                     <span className="text-sm text-[#C9D1D9]">{item.detail}</span>
                   </div>
                 ))}
@@ -1589,8 +1591,8 @@ export default function BoomPrepClient() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#2D333B] py-6 mt-12">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between text-xs text-[#484F58]">
+      <footer className="border-t border-[#1E1B2E] py-6 mt-12">
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between text-xs text-[#3D3654]">
           <span>Boom Training · Round 2 Prep · Jack Dewhurst</span>
           <span>Confidential</span>
         </div>
