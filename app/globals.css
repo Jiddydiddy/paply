@@ -147,6 +147,54 @@ a, button {
   animation-play-state: paused;
 }
 
+/* ─── Gradient text ─── */
+.gradient-text {
+  background: linear-gradient(135deg, #F4F3EF 0%, #FF4D3D 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-green {
+  background: linear-gradient(135deg, #F4F3EF 0%, #00E27A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Glowing CTA ─── */
+.glow-coral {
+  box-shadow: 0 0 20px rgba(255, 77, 61, 0.3), 0 0 60px rgba(255, 77, 61, 0.1);
+  transition: box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+.glow-coral:hover {
+  box-shadow: 0 0 30px rgba(255, 77, 61, 0.5), 0 0 80px rgba(255, 77, 61, 0.2);
+}
+
+.glow-green {
+  box-shadow: 0 0 20px rgba(0, 226, 122, 0.2), 0 0 60px rgba(0, 226, 122, 0.08);
+  transition: box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+.glow-green:hover {
+  box-shadow: 0 0 30px rgba(0, 226, 122, 0.35), 0 0 80px rgba(0, 226, 122, 0.15);
+}
+
+/* ─── Mouse-follow tilt (applied via JS) ─── */
+.tilt-card {
+  transition: transform var(--duration-fast) var(--ease-out-quart);
+}
+
+/* ─── Feature card hover lift ─── */
+.feature-card {
+  transition: transform var(--duration-normal) var(--ease-out-expo),
+              border-color var(--duration-normal) var(--ease-out-expo),
+              box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
 /* ─── Separator line animation ─── */
 .line-reveal {
   transform: scaleX(0);

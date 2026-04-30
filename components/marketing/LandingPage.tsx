@@ -440,7 +440,10 @@ function HeroDashboard() {
 function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
   return (
     <section className="relative min-h-screen flex flex-col justify-end pb-16 md:pb-24 px-6 lg:px-8 overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,77,61,0.06) 0%, transparent 60%)" }} />
+      {/* Fog/glow background layers */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 80% 50% at 50% -5%, rgba(255,77,61,0.08) 0%, transparent 60%)" }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 40% at 20% 80%, rgba(255,77,61,0.04) 0%, transparent 50%)" }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 50% 50% at 80% 60%, rgba(0,226,122,0.03) 0%, transparent 50%)" }} />
 
       <div className="relative z-10 max-w-7xl mx-auto w-full pt-32 md:pt-40">
         <div className="reveal mb-4">
@@ -450,20 +453,23 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
           </span>
         </div>
 
-        <h1 className="reveal reveal-delay-1 text-display-xl font-display font-bold text-cream mb-6">
-          Finally know what<br />your people <span className="text-coral">cost.</span>
+        <h1 className="reveal reveal-delay-1 text-display-xl font-display font-bold mb-6">
+          <span className="text-cream">Finally know what</span><br />
+          <span className="gradient-text">your people cost.</span>
         </h1>
 
         <div className="reveal reveal-delay-2 max-w-xl mb-10">
-          <p className="text-body-lg text-cream/50 leading-relaxed">
+          <p className="text-body-lg font-serif italic text-cream/55 leading-relaxed">
+            One platform. Every tool. A tenth of the price.
+          </p>
+          <p className="text-body-md text-cream/40 mt-3 leading-relaxed">
             Payroll, benefits, benchmarking, and AI — in one flat-fee platform for UK small businesses.
           </p>
         </div>
 
         <div className="reveal reveal-delay-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-8 max-w-md sm:max-w-none">
           <button onClick={onCtaClick}
-            className="inline-flex items-center justify-center gap-2 font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:bg-coral-hover group"
-            style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.3)" }}>
+            className="glow-coral inline-flex items-center justify-center gap-2 font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:bg-coral-hover group">
             Get early access
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
           </button>
@@ -472,13 +478,13 @@ function HeroSection({ onCtaClick }: { onCtaClick: () => void }) {
           </Link>
         </div>
 
-        <div className="reveal reveal-delay-4 flex items-center gap-6 text-sm text-cream/40 mb-16">
+        <div className="reveal reveal-delay-4 flex flex-wrap items-center gap-4 sm:gap-6 text-sm text-cream/40 mb-16">
           {["HMRC compliant", "Flat fee", "Cancel anytime"].map((badge) => (
             <span key={badge} className="flex items-center gap-1.5"><Check size={13} className="text-green" />{badge}</span>
           ))}
         </div>
 
-        <div className="reveal-scale hidden md:block">
+        <div className="reveal-scale hidden md:block tilt-card">
           <div style={{ transform: "perspective(1200px) rotateX(4deg)", transformOrigin: "top" }}>
             <HeroDashboard />
           </div>
@@ -529,9 +535,9 @@ function ProblemSection() {
     <section className="py-section px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
         <p className="reveal text-label uppercase font-semibold text-coral tracking-widest mb-6">The problem</p>
-        <h2 className="reveal reveal-delay-1 text-display-md font-display font-bold text-cream mb-12">
-          You run a business with people.<br />
-          <span className="text-cream/40">You have no idea what they cost.</span>
+        <h2 className="reveal reveal-delay-1 text-display-md font-display font-bold mb-12">
+          <span className="text-cream">You run a business with people.</span><br />
+          <span className="text-cream/30">You have no idea what they cost.</span>
         </h2>
 
         <div className="grid md:grid-cols-3 gap-6">
@@ -573,10 +579,28 @@ function FeaturesSection({ onCtaClick }: { onCtaClick: () => void }) {
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {FEATURES.map((f, i) => (
-            <div key={i} className={`reveal reveal-delay-${(i % 3) + 1} group rounded-2xl border border-white/[0.06] p-6 hover:border-white/[0.12] transition-colors duration-600 ease-out-expo`} style={{ backgroundColor: "rgba(255,255,255,0.02)" }}>
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: `${f.color}15` }}>
+        {/* Top two features: split layout */}
+        <div className="grid md:grid-cols-2 gap-6 mb-6">
+          {FEATURES.slice(0, 2).map((f, i) => (
+            <div key={i} className={`reveal reveal-delay-${i + 1} feature-card group rounded-2xl border border-white/[0.06] p-8 hover:border-white/[0.15]`} style={{ backgroundColor: "rgba(255,255,255,0.02)" }}>
+              <div className="flex items-start gap-5">
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${f.color}12` }}>
+                  <f.icon size={24} style={{ color: f.color }} />
+                </div>
+                <div>
+                  <h3 className="text-xl font-display font-bold text-cream mb-2">{f.title}</h3>
+                  <p className="text-body-sm text-cream/45 leading-relaxed">{f.desc}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Remaining features: grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {FEATURES.slice(2).map((f, i) => (
+            <div key={i} className={`reveal reveal-delay-${(i % 4) + 1} feature-card group rounded-2xl border border-white/[0.06] p-6 hover:border-white/[0.15]`} style={{ backgroundColor: "rgba(255,255,255,0.02)" }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: `${f.color}12` }}>
                 <f.icon size={20} style={{ color: f.color }} />
               </div>
               <h3 className="text-lg font-semibold text-cream mb-2">{f.title}</h3>
@@ -616,10 +640,10 @@ function TheNumberSection({ onCtaClick }: { onCtaClick: () => void }) {
           ].map((s, i) => (
             <div key={i} className={`reveal reveal-delay-${i + 1}`}>
               <div className="flex items-baseline gap-1 mb-3">
-                <span className="text-display-lg font-display font-bold text-cream">{s.value}</span>
-                <span className="text-display-sm font-display font-bold text-coral">{s.suffix}</span>
+                <span className="font-display font-bold text-cream" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)", lineHeight: 1 }}>{s.value}</span>
+                <span className="font-display font-bold text-coral" style={{ fontSize: "clamp(1.5rem, 3vw, 2.5rem)" }}>{s.suffix}</span>
               </div>
-              <div className="h-px bg-white/[0.08] mb-4 line-reveal" />
+              <div className="h-px bg-gradient-to-r from-coral/40 to-transparent mb-4 line-reveal" />
               <p className="text-body-sm text-cream/45 leading-relaxed">{s.label}</p>
             </div>
           ))}
@@ -649,7 +673,7 @@ function PricingSection({ onCtaClick }: { onCtaClick: () => void }) {
 
         <div className="grid md:grid-cols-3 gap-6">
           {plans.map((plan, i) => (
-            <div key={i} className={`reveal reveal-delay-${i + 1} rounded-2xl border p-6 flex flex-col ${plan.popular ? "border-coral/30 bg-coral/[0.03]" : "border-white/[0.06] bg-white/[0.01]"}`}>
+            <div key={i} className={`reveal reveal-delay-${i + 1} rounded-2xl border p-6 flex flex-col feature-card ${plan.popular ? "border-coral/30 bg-coral/[0.03]" : "border-white/[0.06] bg-white/[0.01]"}`} style={plan.popular ? { boxShadow: "0 0 40px rgba(255,77,61,0.08), 0 0 80px rgba(255,77,61,0.04)" } : {}}>
               {plan.popular && <span className="text-label uppercase font-semibold text-coral tracking-widest mb-4">Most popular</span>}
               <h3 className="text-xl font-display font-bold text-cream mb-1">{plan.name}</h3>
               <p className="text-body-sm text-cream/40 mb-4">{plan.employees}</p>
@@ -666,7 +690,7 @@ function PricingSection({ onCtaClick }: { onCtaClick: () => void }) {
                 ))}
               </ul>
               <button onClick={onCtaClick}
-                className={`w-full py-3 rounded-xl text-sm font-semibold ${plan.popular ? "bg-coral text-white hover:bg-coral-hover" : "border border-white/[0.10] text-cream/70 hover:border-white/20 hover:text-cream"}`}>
+                className={`w-full py-3 rounded-xl text-sm font-semibold ${plan.popular ? "bg-coral text-white hover:bg-coral-hover glow-coral" : "border border-white/[0.10] text-cream/70 hover:border-white/20 hover:text-cream"}`}>
                 Get started free
               </button>
             </div>
@@ -759,7 +783,7 @@ function CalcSection({ onCtaClick }: { onCtaClick: (prefill: CalcPrefill) => voi
             ))}
             <button
               onClick={() => onCtaClick({ industryLabel: INDUSTRIES[industryIdx]?.label, industryValue: INDUSTRIES[industryIdx]?.value, region: REGIONS[regionIdx]?.value, headcountNum: Number(headcount), avgSalary: Number(avgSalary), calcResult: result })}
-              className="w-full mt-4 bg-coral text-white font-semibold py-3.5 rounded-xl text-sm hover:bg-coral-hover" style={{ boxShadow: "0 6px 24px rgba(255,77,61,0.22)" }}>
+              className="w-full mt-4 bg-coral text-white font-semibold py-3.5 rounded-xl text-sm hover:bg-coral-hover glow-coral">
               Get your full report
             </button>
           </div>
@@ -794,18 +818,18 @@ function AccountantsSection({ onCtaClick }: { onCtaClick: () => void }) {
 
 function FinalCTASection({ onCtaClick }: { onCtaClick: () => void }) {
   return (
-    <section className="py-section px-6 lg:px-8 border-t border-white/[0.06]" style={{ backgroundColor: "#0D1117" }}>
-      <div className="max-w-3xl mx-auto text-center">
-        <h2 className="reveal text-display-md font-display font-bold text-cream mb-4">
-          Ready to see what your<br />people <span className="text-coral">actually</span> cost?
+    <section className="relative py-section px-6 lg:px-8 border-t border-white/[0.06] overflow-hidden" style={{ backgroundColor: "#0D1117" }}>
+      <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,77,61,0.06) 0%, transparent 70%)" }} />
+      <div className="max-w-3xl mx-auto text-center relative z-10">
+        <h2 className="reveal text-display-md font-display font-bold mb-4">
+          <span className="text-cream">Ready to see what your</span><br /><span className="gradient-text">people actually cost?</span>
         </h2>
-        <p className="reveal reveal-delay-1 text-body-lg text-cream/45 mb-8">
+        <p className="reveal reveal-delay-1 text-body-lg font-serif italic text-cream/50 mb-8">
           Free until August. 40% off locked forever. First 100 founders only.
         </p>
         <div className="reveal reveal-delay-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button onClick={onCtaClick}
-            className="inline-flex items-center gap-2 font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:bg-coral-hover group"
-            style={{ boxShadow: "0 8px 32px rgba(255,77,61,0.3)" }}>
+            className="glow-coral inline-flex items-center gap-2 font-semibold bg-coral text-white px-8 py-4 rounded-full text-base hover:bg-coral-hover group">
             Get early access <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform duration-300" />
           </button>
           <Link href="#book-demo" className="inline-flex items-center justify-center border border-white/[0.12] text-cream/70 px-8 py-4 rounded-full text-base hover:border-white/25 hover:text-cream">

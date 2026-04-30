@@ -17,11 +17,11 @@ export default function AuthLayout({
         </div>
 
         <div className="space-y-6">
-          <h1 className="text-4xl font-bold text-cream leading-tight">
-            Finally know what<br />
-            your people cost.
+          <h1 className="text-4xl font-bold leading-tight">
+            <span className="text-cream">Finally know what</span><br />
+            <span className="gradient-text">your people cost.</span>
           </h1>
-          <p className="text-xl font-semibold text-cream/70 leading-snug max-w-md">
+          <p className="text-xl font-serif italic text-cream/60 leading-snug max-w-md">
             One platform. Every tool. A tenth of the price.
           </p>
           <p className="text-cream-muted text-base leading-relaxed max-w-md">
