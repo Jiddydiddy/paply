@@ -489,7 +489,7 @@ const QUESTIONS = [
 
 /* ─── tabs ─── */
 
-type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "discovery" | "questions";
+type Tab = "landscape" | "accounts" | "contacts" | "sequence" | "plan" | "discovery" | "qualification" | "questions";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "landscape", label: "Competitive Landscape" },
@@ -498,6 +498,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "sequence", label: "Sequencing" },
   { key: "plan", label: "30-60-90" },
   { key: "discovery", label: "How I Find the Why" },
+  { key: "qualification", label: "Qualification" },
   { key: "questions", label: "Open Questions" },
 ];
 
@@ -1393,6 +1394,152 @@ export default function BoomPrepClient() {
             <div className="pt-4 pb-8">
               <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
                 &ldquo;The why is the only thing that survives procurement, churn, internal politics, and budget season. Everything else gets re-evaluated. If a buyer has named their why, they fight for the deal internally. If I&apos;ve only sold them a feature, they let it slip when something else gets in the way.&rdquo;
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* ── QUALIFICATION ── */}
+        {tab === "qualification" && (
+          <div className="max-w-4xl mx-auto space-y-12 py-4">
+
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8563A] mb-6">Qualification</h2>
+              <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
+                &ldquo;Qualification is brutal honesty in question form. The point isn&apos;t to keep deals alive — it&apos;s to figure out fast whether a deal is real, so I don&apos;t waste a quarter on something that was never going to close. Discovery is about understanding the buyer. Qualification is about being honest with myself.&rdquo;
+              </p>
+            </div>
+
+            {/* Three things qualification proves */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">The three things qualification proves</h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                {[
+                  { title: "Is there money?", body: "Not vague budget — actual ring-fenced spend, in this fiscal year, owned by someone you can name. Buyers who don't know the number aren't qualified yet." },
+                  { title: "Is there a decision being made?", body: "Or are you talking to someone intellectually curious without a buying event coming up. Curiosity isn't a deal. Real decisions have triggers and dates." },
+                  { title: "Are you the right fit?", body: "Sometimes the answer is no. Disqualifying early is the most valuable thing a rep does — it's how the quarter gets protected." },
+                ].map((card, i) => (
+                  <div key={i} className="bg-[#161B22] border border-[#2D333B] rounded-xl p-5">
+                    <h4 className="text-sm font-bold text-[#E8E6E3] mb-3">{card.title}</h4>
+                    <p className="text-sm text-[#8B949E] leading-relaxed">{card.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Qualification questions grid */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">Qualification questions by category</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+
+                {/* Column 1: Money */}
+                <div className="space-y-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Is there money?</div>
+                  {[
+                    { q: "What's your levy spend looking like for this fiscal year, and how much is already committed to existing providers?", note: "Surfaces a fact, not a yes/no. If they don't know, the spend isn't real yet." },
+                    { q: "Apprenticeship programmes at your scale typically cost £X to £Y per cohort — does that sit comfortably within what's allocated, or would this require a budget conversation?", note: "Surfaces who has to approve, and whether this is fast or slow." },
+                    { q: "Where in your fiscal year are we — and is there a window where commitments need to be made for this year's levy to count?", note: "Surfaces real urgency. Buyers who can't tell you when their window closes don't have a plan." },
+                    { q: "If we agreed terms today, what would the path to a signed contract actually look like?", note: "Surfaces the real decision process. Hedges or pauses mean researcher, not buyer." },
+                  ].map((item, i) => (
+                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                      <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
+                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Column 2: Decision */}
+                <div className="space-y-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Is there a decision being made?</div>
+                  {[
+                    { q: "What's prompting this conversation now — what changed for you in the last 90 days?", note: "Surfaces a specific trigger (good) or a vague answer (no real driver)." },
+                    { q: "If you do nothing this year, what happens?", note: "Surfaces real consequences (urgency exists) or 'nothing really' (deal isn't real)." },
+                    { q: "What other initiatives are competing for your attention this quarter — where does this rank?", note: "Surfaces real prioritisation. 'It's important' without specifics means it's not." },
+                    { q: "By when would you ideally have a new programme running — and what's driving that timeline?", note: "Surfaces aspiration vs anchor. Dates with no driver are wishes." },
+                  ].map((item, i) => (
+                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                      <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
+                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Column 3: Fit */}
+                <div className="space-y-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">Are you the right fit?</div>
+                  {[
+                    { q: "What does an ideal provider look like for you — and what would disqualify a provider?", note: "Surfaces whether you're in or out. Disqualifiers matter more than ideals." },
+                    { q: "Who else are you talking to?", note: "Surfaces your real competition. 'Just you' usually means polite, not committed." },
+                    { q: "What would have to be true for this to be a clear yes in 60 days?", note: "Surfaces the close-path. Or the fact that there isn't one." },
+                    { q: "What would have to be true for this to be a clear no?", note: "Surfaces objections you'd otherwise find three months later." },
+                  ].map((item, i) => (
+                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                      <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
+                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Column 4: MEDDICC */}
+                <div className="space-y-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-2">MEDDICC checks</div>
+                  {[
+                    { q: "Apart from yourself, who else needs to be involved — and have they signed off on this kind of spend before?", note: "Surfaces Decision Process + whether your champion has authority." },
+                    { q: "If your CFO walked in tomorrow and asked you to justify this, what would you say?", note: "Surfaces whether the buyer has built the internal case yet." },
+                    { q: "What metrics would you want to see this programme reported against six months in?", note: "Surfaces their decision criteria — what they actually care about, not what they claim." },
+                    { q: "What's been the deciding factor in the last three provider decisions you've been involved in?", note: "Surfaces the real pattern of how this org makes decisions." },
+                  ].map((item, i) => (
+                    <div key={i} className="border-l-2 border-[#2D333B] pl-4">
+                      <p className="text-sm italic text-[#C9D1D9] font-serif mb-1">&ldquo;{item.q}&rdquo;</p>
+                      <p className="text-xs text-[#484F58]">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Single best question — visual anchor */}
+            <div className="bg-[#E8563A]/5 border border-[#E8563A]/20 rounded-xl p-8">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#E8563A] mb-4">The single best qualification question</div>
+              <p className="text-xl leading-relaxed text-[#E8E6E3] italic font-serif mb-4">
+                &ldquo;What happens if this conversation goes nowhere — what&apos;s the alternative path you&apos;d take?&rdquo;
+              </p>
+              <p className="text-sm text-[#8B949E] leading-relaxed">
+                If they have a clear alternative, I have a competitor. If they don&apos;t have an alternative, there&apos;s no decision being made. Either way, I&apos;ve learned more from this question than from forty minutes of feature-pitching.
+              </p>
+            </div>
+
+            {/* Four-question gut check */}
+            <div>
+              <h3 className="text-lg font-bold mb-6">The four-question gut check</h3>
+              <p className="text-sm text-[#8B949E] mb-6">After every call. Quick. No notes for an hour — just answer these:</p>
+              <div className="space-y-4">
+                {[
+                  { q: "Did I hear urgency I didn't manufacture?", note: "Real urgency comes from them. If I pushed for it, the deal is weak." },
+                  { q: "Can I name the Economic Buyer, and has my contact mentioned them unprompted?", note: "If not, I'm not in a deal yet — I'm in a conversation." },
+                  { q: "Is there a specific event in their calendar that this needs to be ready for?", note: "No event = no deadline = no deal." },
+                  { q: "Would I bet £100 of my own money on this closing in 90 days?", note: "The internal reaction tells me the truth. If it's no, downgrade the pipeline." },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-start gap-4">
+                    <div className="w-8 h-8 rounded-lg bg-[#161B22] border border-[#2D333B] flex items-center justify-center flex-shrink-0">
+                      <span className="text-sm font-bold text-[#E8563A]">{i + 1}</span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#E8E6E3] mb-1">{item.q}</p>
+                      <p className="text-sm text-[#8B949E]">{item.note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-sm italic text-[#8B949E] mt-6 font-serif">
+                &ldquo;If two or more answers are no, the deal gets downgraded immediately. Hope is not a strategy.&rdquo;
+              </p>
+            </div>
+
+            {/* Closing */}
+            <div className="pt-4 pb-8">
+              <p className="text-lg leading-relaxed text-[#C9D1D9] italic font-serif">
+                &ldquo;Discovery is about understanding the buyer. Qualification is about protecting the quarter. The reps who build a real book do both — and the discipline is asking the qualification questions on call two, not call eight, even when the conversation feels good.&rdquo;
               </p>
             </div>
           </div>
