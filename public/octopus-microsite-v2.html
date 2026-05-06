@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A custom AI & Data upskilling programme for Octopus Energy, built by Boom Training by Turing College.">
+  <meta property="og:title" content="Boom Training × Octopus Energy — Make Kraken everyone's edge">
+  <meta property="og:description" content="A custom 18-month AI & Data programme tailored for Octopus Energy. Levy-funded. Built around Kraken.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og-image.png">
+  <title>Boom Training × Octopus Energy</title>
+
+  <!-- TODO: If Boom has the Noi Grotesk webfont licence, add the @font-face rule here.
+       Inter Display is the closest free fallback. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Display:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #FFFEF5;
+      --bg-alt: #F5F0D6;
+      --text: #25212C;
+      --text-muted: rgba(37, 33, 44, 0.6);
+      --accent: #673AFF;
+      --accent-soft: rgba(103, 58, 255, 0.08);
+      --accent-on-dark: #808CF4;
+      --mint: #DEEDE7;
+      --dark: #25212C;
+      --deep-plum: #493354;
+      --orange: #E9513C;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-full: 999px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noi Grotesk', 'Inter Display', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    .container-wide { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ─── Typography ─── */
+    h1, h2, h3, h4 { line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; }
+    h1 { font-size: clamp(2.8rem, 7vw, 4.5rem); }
+    h2 { font-size: clamp(2rem, 4.5vw, 3rem); }
+    h3 { font-size: clamp(1.3rem, 2.5vw, 1.6rem); }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .eyebrow-accent { color: var(--accent); }
+
+    /* ─── Nav ─── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid rgba(37, 33, 44, 0.06);
+      padding: 16px 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo-boom {
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .logo-boom span { display: block; }
+    .logo-dash {
+      width: 20px;
+      height: 2px;
+      background: var(--text);
+      margin: 0 2px;
+    }
+    .logo-turing {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+    }
+    .logo-client {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-left: 16px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(37, 33, 44, 0.12);
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(37, 33, 44, 0.12);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-white {
+      background: #fff;
+      color: var(--accent);
+    }
+    .btn-white:hover { transform: translateY(-1px); }
+
+    /* ─── Sections ─── */
+    section { padding: 100px 0; }
+
+    .section-dark {
+      background: var(--deep-plum);
+      color: #fff;
+    }
+    .section-dark .eyebrow { color: var(--accent-on-dark); }
+    .section-dark .text-muted { color: rgba(255, 255, 255, 0.6); }
+    .section-dark .accent-text { color: var(--accent-on-dark); }
+
+    .section-mint { background: var(--mint); }
+
+    .section-cta {
+      background: var(--accent);
+      color: #fff;
+      text-align: center;
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      padding: 120px 0 80px;
+      text-align: center;
+    }
+    .hero h1 { margin-bottom: 24px; }
+    .hero h1 .accent-text { color: var(--accent); }
+    .hero .subhead {
+      font-size: 19px;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+    .hero .scroll-link {
+      display: inline-block;
+      margin-top: 48px;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(37, 33, 44, 0.15);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .hero .scroll-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    <!-- VERIFY: $1B→$5B Anthropic one-marketer claim sourced from VCCP reference site, requires fact-check before publish -->
+
+    /* ─── Proof ─── */
+    .proof {
+      border-top: 1px solid rgba(37, 33, 44, 0.08);
+      border-bottom: 1px solid rgba(37, 33, 44, 0.08);
+      padding: 80px 0;
+      text-align: center;
+    }
+    .proof .anthropic-mark {
+      margin-bottom: 16px;
+    }
+    .proof .proof-headline {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      margin-bottom: 40px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+    }
+    .stat-card .stat-num {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stat-card .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* ─── Why section ─── */
+    .why-text {
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.4;
+      max-width: 740px;
+    }
+    .why-text strong { font-weight: 800; }
+
+    /* ─── Modules ─── */
+    .module-card {
+      border: 1px solid rgba(37, 33, 44, 0.08);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .module-card:hover { border-color: var(--accent); }
+    .module-card .module-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .module-card .module-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .module-card .module-timeline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .module-card h3 { margin-top: 8px; }
+    .module-card .module-body {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(37, 33, 44, 0.06);
+    }
+    .module-card .module-body p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+    .module-card .module-body .customised {
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .module-card.open .module-body { display: block; }
+    .module-card .toggle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(37, 33, 44, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .module-card.open .toggle { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ─── Workshops ─── */
+    .workshop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .workshop-card {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .workshop-card .ws-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-on-dark);
+      line-height: 1;
+    }
+    .workshop-card .ws-month {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .workshop-card h4 {
+      font-size: 1.1rem;
+      margin-top: 12px;
+      font-weight: 700;
+    }
+    .workshop-card p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 8px;
+    }
+
+    /* ─── Bonus ─── */
+    .bonus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--orange);
+      color: var(--orange);
+      border-radius: var(--radius-full);
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* ─── Practise ─── */
+    .practise-embed {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 24px;
+    }
+
+    /* ─── Partnership ─── */
+    .partner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .partner-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .partner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+    .partner-item h4 { font-size: 1rem; font-weight: 700; }
+    .partner-item p { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── Tools ─── */
+    .tool-card {
+      border: 1px solid rgba(37, 33, 44, 0.08);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      text-align: center;
+    }
+    .tool-card .tool-logo { height: 32px; margin-bottom: 24px; opacity: 0.8; }
+    .tool-card p { font-size: 14px; color: var(--text-muted); }
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ─── Graduates ─── */
+    .grad-list { display: flex; flex-direction: column; gap: 20px; }
+    .grad-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(37, 33, 44, 0.06);
+    }
+    .grad-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .grad-item p { font-size: 16px; }
+
+    /* ─── Logos ─── */
+    .mentor-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+      opacity: 0.7;
+    }
+    .mentor-logos svg { height: 20px; }
+
+    /* ─── Regulatory ─── */
+    .reg-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .reg-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border: 1px solid rgba(37, 33, 44, 0.1);
+      border-radius: var(--radius-full);
+      color: var(--text-muted);
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid rgba(37, 33, 44, 0.06);
+      padding: 40px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 900px) {
+      section { padding: 72px 0; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .tools-grid { grid-template-columns: 1fr; }
+      .workshop-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      section { padding: 56px 0; }
+      .hero { padding: 80px 0 56px; }
+      .stats-row { grid-template-columns: 1fr; max-width: 280px; }
+      .module-card { padding: 24px; }
+      .logo-client { display: none; }
+      .btn { padding: 12px 24px; font-size: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header role="banner">
+    <div class="container-wide nav-inner">
+      <div style="display:flex;align-items:center;">
+        <a href="#" class="logo-lockup" aria-label="Boom Training by Turing College">
+          <div class="logo-boom"><span>Boom</span><span>Training</span></div>
+          <div class="logo-dash" aria-hidden="true"></div>
+          <div class="logo-turing">by<br>Turing<br>College</div>
+        </a>
+        <span class="logo-client">× Octopus Energy</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ─── HERO ─── -->
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:24px;">A CUSTOM PROGRAMME FOR OCTOPUS ENERGY × TURING COLLEGE</p>
+        <h1>Make Kraken<br><span class="accent-text">everyone's edge.</span></h1>
+        <p class="subhead">
+          We aren't interested in 2× your team's performance. Our goal is 100×.
+          Achieved via an 18-month AI &amp; Data programme tailored for the energy industry.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="#outcomes" class="btn btn-primary">See the outcomes</a>
+        </div>
+        <a href="#outcomes" class="scroll-link">See the outcomes ↓</a>
+      </div>
+    </section>
+
+    <!-- VERIFY: $1B→$5B Anthropic one-marketer claim sourced from VCCP reference site, requires fact-check before publish -->
+    <!-- ─── PROOF ─── -->
+    <section class="proof" id="outcomes">
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:24px;">WHAT 100× ACTUALLY LOOKS LIKE</p>
+        <div class="anthropic-mark" aria-label="Anthropic logo">
+          <svg width="140" height="28" viewBox="0 0 140 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 2L2 26h6.4L14 14.4 19.6 26H26L14 2z" fill="#D4A27F"/>
+            <text x="36" y="21" fill="#25212C" font-family="'Inter Display','Inter',sans-serif" font-size="16" font-weight="600" letter-spacing="-0.02em">Anthropic</text>
+          </svg>
+        </div>
+        <p class="proof-headline">
+          Anthropic scaled revenue <strong>$1B → $5B</strong> with a one-person growth marketing team.
+        </p>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num">5×</div>
+            <div class="stat-label">Revenue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">1</div>
+            <div class="stat-label">Marketer</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">∞</div>
+            <div class="stat-label">Leverage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── WHY THIS, WHY NOW ─── -->
+    <section>
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:24px;">WHY THIS, WHY NOW</p>
+        <p class="why-text">
+          100× is the new bar now, and it's what every serious energy company will be measured against. The work ahead is making the whole organisation AI-native, so they're <strong>not just using AI but building the systems that run on it.</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── KRAKEN CONTEXT ─── -->
+    <section style="padding-top:0;">
+      <div class="container">
+        <p class="eyebrow eyebrow-accent" style="margin-bottom:24px;">THE OCTOPUS OPPORTUNITY</p>
+        <p class="why-text" style="font-size:clamp(1.2rem, 2.5vw, 1.5rem);">
+          Kraken powers 50M+ accounts globally. It's Octopus's competitive moat. But right now, only the engineering team can use it fluently. The rest of the workforce — ops, commercial, customer — are selling and supporting something they can't fully explain. That's a gap Boom closes.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── MODULES ─── -->
+    <section>
+      <div class="container">
+        <p class="eyebrow eyebrow-accent" style="margin-bottom:12px;">THE 18-MONTH OUTCOME TIMELINE</p>
+        <h2 style="margin-bottom:12px;">Six modules, tailored for energy.</h2>
+        <p style="color:var(--text-muted);max-width:600px;margin-bottom:48px;font-size:15px;">
+          Built on Turing College's L4 AI curriculum, then rewritten sprint by sprint for Octopus — every module includes energy-specific use cases, examples and benchmarks. Click any module to expand.
+        </p>
+
+        <div class="module-card open" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">01</div>
+              <div class="module-timeline">Months 1–3</div>
+              <h3>AI Literacy</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>Three sprints: Introduction to AI, Prompting for Best Outcomes, and Responsible AI Adoption. Foundations of how LLMs work, security and compliance, and a mindful approach to AI at work.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Kraken-specific use cases — how AI is embedded in the energy platform, customer communication workflows, and demand forecasting. Stakeholder sprints reframed around the question: what should the default productivity expectation be for a Kraken user, and how do you set that benchmark across teams?
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">02</div>
+              <div class="module-timeline">Months 4–7</div>
+              <h3>No-Code AI Applications</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>Build functional AI tools without writing code. Workflow automation, internal chatbots, document processing pipelines.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Build around Octopus's internal tools and customer-facing systems. Automate common escalation patterns, build smart routing for customer queries using Kraken data, prototype internal knowledge bases.
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">03</div>
+              <div class="module-timeline">Months 8–10</div>
+              <h3>AI for Operations &amp; Customer</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>AI applied to operational workflows — scheduling, demand prediction, customer service optimisation, and smart meter data interpretation.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Real Kraken data sets (anonymised). Demand forecasting for energy balancing, smart meter anomaly detection, customer churn prediction from usage patterns. Graduates ship real analysis, not toy projects.
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">04</div>
+              <div class="module-timeline">Months 11–13</div>
+              <h3>AI for Data Analytics</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>From dashboards to decisions. Statistical analysis, data visualisation, SQL, and building the narratives that drive action from data.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Kraken reporting infrastructure. Build the dashboards the commercial team actually needs — not generic BI exercises. Focus on energy-specific metrics: cost-to-serve, unit economics per customer, tariff modelling.
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">05</div>
+              <div class="module-timeline">Months 14–16</div>
+              <h3>AI for Compliance &amp; Risk</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>ML model governance, regulatory compliance, audit trails for AI decisions. Building trust in AI outputs through independent validation.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Ofgem compliance requirements for algorithmic decision-making. Smart meter data governance. Training non-technical teams to challenge AI model outputs — the second-line capability regulators increasingly expect.
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card" onclick="this.classList.toggle('open')">
+          <div class="module-header">
+            <div>
+              <div class="module-num">06</div>
+              <div class="module-timeline">Months 17–18</div>
+              <h3>Demo &amp; Graduation</h3>
+            </div>
+            <div class="toggle">+</div>
+          </div>
+          <div class="module-body">
+            <p>Nine workshops. Six modules. One stage. Internal Cannes for the work you've built.</p>
+            <div class="customised">
+              <strong>Customised for Octopus:</strong> Graduates present to Stuart Jackson and the leadership team. Real projects, real impact metrics. The demo day becomes an internal showcase of what AI-fluent teams can deliver.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── BONUS ─── -->
+    <section class="section-mint">
+      <div class="container">
+        <div class="bonus-pill">Bonus · If you choose us</div>
+        <h2 style="margin-bottom:16px;">+60h</h2>
+        <h3 style="margin-bottom:16px;">Energy AI crash course, built with Kraken in mind.</h3>
+        <p style="color:var(--text-muted);max-width:560px;font-size:15px;">
+          One of the first end-to-end programmes covering AI for energy operations — demand forecasting, smart grid optimisation, and customer intelligence. Included free if Boom is your training partner.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── WORKSHOPS ─── -->
+    <section class="section-dark">
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:12px;">THE WORKSHOPS</p>
+        <h2 style="margin-bottom:12px;">Exclusive to Octopus: nine in-person sessions, built around your systems.</h2>
+        <p class="text-muted" style="max-width:560px;margin-bottom:48px;font-size:15px;">
+          Not generic AI training. Each workshop is built around Octopus's real tools, real data, and real challenges.
+        </p>
+
+        <div class="workshop-grid">
+          <div class="workshop-card">
+            <div class="ws-num">01</div>
+            <div class="ws-month">Month 2</div>
+            <h4>Prompt Craft for Energy Ops</h4>
+            <p>Walk in with a support ticket. Walk out with a prompt library your whole team uses.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">02</div>
+            <div class="ws-month">Month 4</div>
+            <h4>AI-Powered Customer Research</h4>
+            <p>Usage analysis, churn prediction, segment discovery. In hours, not weeks.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">03</div>
+            <div class="ws-month">Month 6</div>
+            <h4>Build an Internal Tool</h4>
+            <p>Non-developers ship a working internal dashboard. By 5pm. No exceptions.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">04</div>
+            <div class="ws-month">Month 8</div>
+            <h4>The Automation Factory</h4>
+            <p>Escalation routing, report generation, feedback sorting. Build the automations that buy back your week.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">05</div>
+            <div class="ws-month">Month 10</div>
+            <h4>AI for Forecasting</h4>
+            <p>Demand prediction, cost modelling, tariff optimisation. The deck wins or loses on the day.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">06</div>
+            <div class="ws-month">Month 12</div>
+            <h4>Data Storytelling for Non-Analysts</h4>
+            <p>Real Kraken data in. Client-ready narrative out. No data scientist required.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">07</div>
+            <div class="ws-month">Month 14</div>
+            <h4>Compliance &amp; Model Governance</h4>
+            <p>Ofgem-ready AI governance frameworks. Second-line model challenge capability.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">08</div>
+            <div class="ws-month">Month 16</div>
+            <h4>Build an Internal AI Tool</h4>
+            <p>Full-stack internal tool. Customer insight engine or ops dashboard. Ships to production.</p>
+          </div>
+          <div class="workshop-card">
+            <div class="ws-num">09</div>
+            <div class="ws-month">Month 18</div>
+            <h4>Demo Day</h4>
+            <p>Nine workshops. Six modules. One stage. Internal showcase for the work you've built.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PRACTISE ─── -->
+    <section class="section-dark" style="padding-top:0;">
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:24px;">05 — WE PRACTISE WHAT WE TEACH</p>
+        <h2 style="margin-bottom:16px;">We aren't like any other provider.<br><span class="accent-text">We're AI-native ourselves.</span></h2>
+        <p class="text-muted" style="max-width:600px;margin-bottom:32px;font-size:15px;">
+          Most training providers teach AI from a deck. We ship it. Below is our CEO walking through his latest internal AI automation project — the same kind of work your teams will be building by Module 2.
+        </p>
+        <div class="practise-embed">
+          <p style="color:rgba(255,255,255,0.4);font-size:14px;text-align:center;padding:40px 0;">
+            [Video embed: CEO AI automation walkthrough]
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PARTNERSHIP ─── -->
+    <section>
+      <div class="container">
+        <p class="eyebrow eyebrow-accent" style="margin-bottom:12px;">06 — YOUR AI TRANSFORMATION PARTNER</p>
+        <h2 style="margin-bottom:16px;">We become your<br><span style="color:var(--accent);">AI transformation partner.</span></h2>
+        <p style="color:var(--text-muted);max-width:600px;margin-bottom:48px;font-size:15px;">
+          AI change management only starts with online training — it doesn't end there. Boom Training's owner, Turing College, is a Y Combinator-backed startup with a direct line to the bleeding edge from San Francisco. That's what shapes our curriculum and the learning experience at the heart of Boom.
+        </p>
+
+        <div class="partner-list">
+          <div class="partner-item">
+            <div class="partner-icon" aria-label="Online training icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h4>Online training</h4>
+              <p>Foundations · Month 1</p>
+            </div>
+          </div>
+          <div class="partner-item">
+            <div class="partner-icon" aria-label="Workshops icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h4>Embedded projects</h4>
+              <p>On real Octopus briefs · Month 6+</p>
+            </div>
+          </div>
+          <div class="partner-item">
+            <div class="partner-icon" aria-label="Partnership icon">
+              <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h4>Ongoing partnership</h4>
+              <p>Frontier updates from SF · Continuous</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mentor-logos" aria-label="Our mentors bring first-hand experience from">
+          <p style="font-size:13px;color:var(--text-muted);width:100%;text-align:center;margin-bottom:8px;">Our team brings first-hand experience from</p>
+          <svg viewBox="0 0 80 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Cambridge</text></svg>
+          <svg viewBox="0 0 55 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Google</text></svg>
+          <svg viewBox="0 0 65 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Amazon</text></svg>
+          <svg viewBox="0 0 45 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Meta</text></svg>
+          <svg viewBox="0 0 55 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Spotify</text></svg>
+          <svg viewBox="0 0 50 20" fill="none" height="16"><text x="0" y="16" fill="var(--text)" font-family="'Inter Display',sans-serif" font-size="14" font-weight="600" opacity="0.7">Vinted</text></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── TOOLS ─── -->
+    <section style="padding-top:0;">
+      <div class="container">
+        <p class="eyebrow" style="margin-bottom:12px;">BUILT AROUND YOUR STACK</p>
+        <h2 style="margin-bottom:12px;">We meet you where you work.</h2>
+        <p style="color:var(--text-muted);max-width:500px;margin-bottom:48px;font-size:15px;">
+          Everything you build, you build where you already work.
+        </p>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <p style="font-size:20px;font-weight:700;margin-bottom:8px;">Google Workspace</p>
+            <p>Docs, Sheets, Slides. Everything you build, you build where you already work.</p>
+          </div>
+          <div class="tool-card">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 22h5.2L12 10.8 16.8 22H22L12 2z" fill="#D4A27F"/></svg>
+              <span style="font-size:20px;font-weight:700;">Claude</span>
+            </div>
+            <p>Your new AI rollout becomes the default AI partner across the programme.</p>
+          </div>
+        </div>
+        <div class="tool-card" style="margin-top:16px;">
+          <p style="font-size:20px;font-weight:700;margin-bottom:8px;">Your existing tools</p>
+          <p>Kraken, internal dashboards, Slack, the tools Octopus already runs on. We meet you where you are.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── GRADUATES ─── -->
+    <section>
+      <div class="container">
+        <p class="eyebrow eyebrow-accent" style="margin-bottom:12px;">WHAT EACH PERSON WALKS AWAY WITH</p>
+        <h2 style="margin-bottom:48px;">What every graduate walks away with.</h2>
+        <div class="grad-list">
+          <div class="grad-item">
+            <div class="grad-icon" aria-label="Qualification">
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><rect x="2" y="1" width="10" height="12" rx="2" stroke="#673AFF" stroke-width="1.5"/><path d="M5 5h4M5 8h2" stroke="#673AFF" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <p>Level 4 government-recognised qualification in AI &amp; Automations</p>
+          </div>
+          <div class="grad-item">
+            <div class="grad-icon" aria-label="Portfolio">
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><rect x="1" y="3" width="12" height="8" rx="2" stroke="#673AFF" stroke-width="1.5"/><path d="M4 3V2a1 1 0 011-1h4a1 1 0 011 1v1" stroke="#673AFF" stroke-width="1.5"/></svg>
+            </div>
+            <p>A real portfolio of projects shipped during the programme — built on Octopus data</p>
+          </div>
+          <div class="grad-item">
+            <div class="grad-icon" aria-label="Workshops">
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><circle cx="7" cy="5" r="3" stroke="#673AFF" stroke-width="1.5"/><path d="M2 13c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="#673AFF" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <p>Nine in-person workshops at Octopus, designed around live briefs</p>
+          </div>
+          <div class="grad-item" style="border-bottom:none;">
+            <div class="grad-icon" aria-label="Alumni">
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 1l6 4-6 4-6-4 6-4z" stroke="#673AFF" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 8v3l5 2 5-2V8" stroke="#673AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p>Access to the Turing College alumni network</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CLOSING ─── -->
+    <section style="text-align:center;">
+      <div class="container">
+        <p style="font-size:18px;color:var(--text);max-width:640px;margin:0 auto 8px;">
+          <strong>Octopus already builds world-class energy technology.</strong>
+        </p>
+        <p style="font-size:18px;color:var(--text);max-width:640px;margin:0 auto 8px;">
+          Turing College delivers world-class education.
+        </p>
+        <p style="font-size:18px;font-weight:700;color:var(--text);max-width:640px;margin:0 auto 32px;">
+          It looks like a perfect match.
+        </p>
+        <p style="font-size:14px;color:var(--text-muted);font-style:italic;max-width:500px;margin:0 auto 40px;">
+          The teams that adopt AI first don't just save time. They win the market.
+        </p>
+        <div class="reg-badges">
+          <span class="reg-badge">UK Government</span>
+          <span class="reg-badge">Ofqual</span>
+          <span class="reg-badge">IfATE</span>
+          <span class="reg-badge">ESFA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CTA ─── -->
+    <section class="section-cta">
+      <div class="container">
+        <h2 style="font-size:clamp(2.5rem,6vw,4rem);margin-bottom:16px;">Let's build Octopus's<br>AI future.</h2>
+        <p style="color:rgba(255,255,255,0.6);margin-bottom:40px;font-size:18px;">Programme starts when you're ready.</p>
+        <a href="mailto:benas@turingcollege.com" class="btn btn-white">Get in touch</a>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>&copy; 2026 Turing College × Boom Training</p>
+      <p style="margin-top:8px;">benas@turingcollege.com</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+</body>
+</html>
