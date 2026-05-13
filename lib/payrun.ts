@@ -4,14 +4,18 @@
  */
 
 const BASE_URL = process.env.PAYRUN_API_BASE_URL ?? "https://api.payrun.io";
-const API_KEY = process.env.PAYRUN_API_KEY;
 
-async function payrunjFetch(path: string, options?: RequestInit) {
+async function payrunFetch(path: string, options?: RequestInit) {
+  const apiKey = process.env.PAYRUN_API_KEY;
+  if (!apiKey) {
+    throw new Error("PAYRUN_API_KEY is not configured.");
+  }
+
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
       ...options?.headers,
     },
   });
@@ -33,7 +37,7 @@ export interface PayrunEmployerPayload {
 }
 
 export async function createPayrunEmployer(payload: PayrunEmployerPayload) {
-  return payrunjFetch("/employers", {
+  return payrunFetch("/employers", {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -51,7 +55,7 @@ export interface PayrunEmployeePayload {
 }
 
 export async function createPayrunEmployee(payload: PayrunEmployeePayload) {
-  return payrunjFetch(`/employers/${payload.employer_id}/employees`, {
+  return payrunFetch(`/employers/${payload.employer_id}/employees`, {
     method: "POST",
     body: JSON.stringify(payload),
   });
@@ -70,7 +74,7 @@ export interface PayrunPayPeriodPayload {
 
 export async function createAndSubmitPayRun(payload: PayrunPayPeriodPayload) {
   // Step 1: Create pay run
-  const payrun = await payrunjFetch(
+  const payrun = await payrunFetch(
     `/employers/${payload.employer_id}/payruns`,
     {
       method: "POST",
@@ -82,7 +86,7 @@ export async function createAndSubmitPayRun(payload: PayrunPayPeriodPayload) {
   );
 
   // Step 2: Submit RTI (Full Payment Submission) to HMRC
-  await payrunjFetch(
+  await payrunFetch(
     `/employers/${payload.employer_id}/payruns/${payrun.id}/submit`,
     {
       method: "POST",
@@ -93,5 +97,5 @@ export async function createAndSubmitPayRun(payload: PayrunPayPeriodPayload) {
 }
 
 export async function getNextPayDate(employerId: string) {
-  return payrunjFetch(`/employers/${employerId}/next-pay-date`);
+  return payrunFetch(`/employers/${employerId}/next-pay-date`);
 }
