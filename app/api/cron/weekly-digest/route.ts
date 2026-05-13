@@ -3,12 +3,16 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/resend";
 
 // GET /api/cron/weekly-digest
-// Called every Monday morning via Vercel Cron or external scheduler.
+// Called every Monday morning via Vercel Cron.
 // Sends each employee with an auth account a personalised weekly digest.
-// Protected by CRON_SECRET env var to prevent public access.
+// Protected by CRON_SECRET — Vercel Cron sends it as `Authorization: Bearer <secret>`.
 export async function GET(request: NextRequest) {
-  const secret = request.nextUrl.searchParams.get("secret");
-  if (secret !== (process.env.CRON_SECRET ?? "paply_cron_2026")) {
+  const expected = process.env.CRON_SECRET;
+  if (!expected) {
+    return NextResponse.json({ error: "CRON_SECRET not configured." }, { status: 500 });
+  }
+  const auth = request.headers.get("authorization");
+  if (auth !== `Bearer ${expected}`) {
     return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
   }
 
