@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const SMARTLEAD_KEY = "9025fe53-9565-4efa-bbac-a6a5c7c9f2a7_bn712y9";
+import { requireSuperAdmin } from "@/lib/auth/requireSuperAdmin";
 
 // POST /api/admin/outreach/upload
 // Body: { leads: [{email, first_name, last_name, company_name, headcount, industry, avg_salary}], campaign_id? }
 // Adds leads to Supabase + Smartlead campaign
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
+
+    const smartleadKey = process.env.SMARTLEAD_API_KEY;
+    if (!smartleadKey) {
+      return NextResponse.json({ error: "SMARTLEAD_API_KEY not configured." }, { status: 500 });
+    }
+
     const body = await request.json().catch(() => ({}));
     const leads = body.leads as Array<{
       email: string;
@@ -62,7 +69,7 @@ export async function POST(request: NextRequest) {
       // 2. Add to Smartlead campaign
       try {
         const res = await fetch(
-          `https://server.smartlead.ai/api/v1/campaigns/${campaignId}/leads?api_key=${SMARTLEAD_KEY}`,
+          `https://server.smartlead.ai/api/v1/campaigns/${campaignId}/leads?api_key=${smartleadKey}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
