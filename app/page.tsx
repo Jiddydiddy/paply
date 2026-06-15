@@ -1,11 +1,11 @@
-import LandingPage from "@/components/marketing/LandingPage";
+import AILandingPage from "@/components/marketing/AILandingPage";
 
 export const metadata = {
-  title: "Paply — Finally know what your people cost",
+  title: "Paply — The AI-native HR platform for UK SMBs",
   description:
-    "One platform. Every tool. A tenth of the price. Paply shows UK founders what their people actually cost — payroll, benefits, benchmarking, and AI in one flat-fee platform.",
+    "Type a request. Paply runs it across payroll, benefits, and people-cost. The only UK HR platform your AI agents can drive.",
 };
 
 export default function HomePage() {
-  return <LandingPage />;
+  return <AILandingPage />;
 }
