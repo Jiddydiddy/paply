@@ -2,17 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=DM+Mono:wght@400;500&display=swap');
-
 :root {
-  --background: #080B0F;
-  --surface: #111418;
+  --background: #06070A;
+  --background-alt: #0B0D12;
+  --surface: #0F1218;
+  --surface-elevated: #161A22;
+  --surface-border: #1F2530;
   --cream: #F4F3EF;
+  --cream-muted: #9A9891;
+  --coral: #FF4D3D;
+  --violet: #8B7CFF;
+
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --duration-fast: 0.3s;
-  --duration-normal: 0.6s;
-  --duration-slow: 1.2s;
+  --duration-fast: 0.2s;
+  --duration-normal: 0.5s;
+  --duration-slow: 1s;
 }
 
 * {
@@ -21,25 +26,23 @@
 
 html {
   scroll-behavior: auto;
+  background-color: var(--background);
 }
 
 body {
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.6;
   background-color: var(--background);
   color: var(--cream);
-  font-family: 'DM Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
 }
 
-.font-display,
-[class*="font-display"] {
-  letter-spacing: -0.03em;
-}
-
-.font-serif {
-  font-family: 'Playfair Display', Georgia, serif;
+/* ─── Selection ─── */
+::selection {
+  background: rgba(255, 77, 61, 0.25);
+  color: var(--cream);
 }
 
 /* ─── Scrollbar ─── */
@@ -51,20 +54,20 @@ body {
   background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a3040;
+  background: #2A3140;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4050;
+  background: #3A4150;
 }
 
 /* ─── Focus ring ─── */
 :focus-visible {
-  outline: 2px solid #FF4D3D;
+  outline: 2px solid var(--coral);
   outline-offset: 2px;
 }
 
-/* ─── Scroll-triggered reveal ─── */
+/* ─── Reveals (kept from legacy) ─── */
 .reveal {
   opacity: 0;
   transform: translateY(40px);
@@ -91,28 +94,6 @@ body {
   transform: scale(1);
 }
 
-.reveal-left {
-  opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity var(--duration-normal) var(--ease-out-expo),
-              transform var(--duration-normal) var(--ease-out-expo);
-}
-.reveal-left.is-visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.reveal-right {
-  opacity: 0;
-  transform: translateX(40px);
-  transition: opacity var(--duration-normal) var(--ease-out-expo),
-              transform var(--duration-normal) var(--ease-out-expo);
-}
-.reveal-right.is-visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
 /* ─── Smooth link/button transitions ─── */
 a, button {
   transition: color var(--duration-fast) var(--ease-out-quart),
@@ -120,18 +101,6 @@ a, button {
               border-color var(--duration-fast) var(--ease-out-quart),
               opacity var(--duration-fast) var(--ease-out-quart),
               transform var(--duration-fast) var(--ease-out-quart);
-}
-
-/* ─── Editorial image treatment ─── */
-.img-reveal {
-  overflow: hidden;
-}
-.img-reveal img {
-  transform: scale(1.05);
-  transition: transform var(--duration-slow) var(--ease-out-expo);
-}
-.img-reveal:hover img {
-  transform: scale(1);
 }
 
 /* ─── Marquee ─── */
@@ -154,65 +123,98 @@ a, button {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
-.gradient-text-green {
-  background: linear-gradient(135deg, #F4F3EF 0%, #00E27A 100%);
+.gradient-text-ai {
+  background: linear-gradient(135deg, #F4F3EF 0%, #8B7CFF 45%, #FF4D3D 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* ─── Glowing CTA ─── */
+/* ─── Conic AI border (the "thinking" glow around prompt input) ─── */
+.ai-border {
+  position: relative;
+  isolation: isolate;
+}
+.ai-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from 0deg,
+    #FF4D3D,
+    #8B7CFF,
+    #FF4D3D,
+    #8B7CFF,
+    #FF4D3D
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: -1;
+}
+.ai-border-spin::before {
+  animation: ai-border-spin 6s linear infinite;
+}
+@keyframes ai-border-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Glow utilities ─── */
 .glow-coral {
-  box-shadow: 0 0 20px rgba(255, 77, 61, 0.3), 0 0 60px rgba(255, 77, 61, 0.1);
-  transition: box-shadow var(--duration-normal) var(--ease-out-expo);
+  box-shadow: 0 0 30px rgba(255, 77, 61, 0.20), 0 0 80px rgba(255, 77, 61, 0.08);
 }
-.glow-coral:hover {
-  box-shadow: 0 0 30px rgba(255, 77, 61, 0.5), 0 0 80px rgba(255, 77, 61, 0.2);
-}
-
-.glow-green {
-  box-shadow: 0 0 20px rgba(0, 226, 122, 0.2), 0 0 60px rgba(0, 226, 122, 0.08);
-  transition: box-shadow var(--duration-normal) var(--ease-out-expo);
-}
-.glow-green:hover {
-  box-shadow: 0 0 30px rgba(0, 226, 122, 0.35), 0 0 80px rgba(0, 226, 122, 0.15);
+.glow-ai {
+  box-shadow:
+    0 0 0 1px rgba(139, 124, 255, 0.15),
+    0 20px 60px -20px rgba(255, 77, 61, 0.25),
+    0 40px 120px -40px rgba(139, 124, 255, 0.30);
 }
 
-/* ─── Mouse-follow tilt (applied via JS) ─── */
-.tilt-card {
-  transition: transform var(--duration-fast) var(--ease-out-quart);
+/* ─── Grid backdrop (subtle, behind the hero) ─── */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 35%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 35%, #000 30%, transparent 75%);
 }
 
-/* ─── Feature card hover lift ─── */
-.feature-card {
-  transition: transform var(--duration-normal) var(--ease-out-expo),
-              border-color var(--duration-normal) var(--ease-out-expo),
-              box-shadow var(--duration-normal) var(--ease-out-expo);
-}
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+/* ─── Radial AI halo ─── */
+.bg-ai-halo {
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 30%, rgba(255, 77, 61, 0.10), transparent 60%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(139, 124, 255, 0.08), transparent 60%);
 }
 
-/* ─── Separator line animation ─── */
-.line-reveal {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-slow) var(--ease-out-expo);
+/* ─── Caret blink for prompt typing ─── */
+.caret::after {
+  content: "▍";
+  display: inline-block;
+  color: var(--coral);
+  animation: caret-blink 1.1s steps(1) infinite;
+  margin-left: 1px;
+  font-weight: 400;
 }
-.line-reveal.is-visible {
-  transform: scaleX(1);
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 /* ─── Recharts tooltip ─── */
 .recharts-default-tooltip {
-  background-color: #111418 !important;
-  border: 1px solid #1E2530 !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--surface-border) !important;
   border-radius: 8px !important;
 }
 .recharts-tooltip-label {
-  color: #9A9891 !important;
+  color: var(--cream-muted) !important;
 }
 
 /* ─── Mobile primitives ─── */
