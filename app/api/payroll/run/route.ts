@@ -30,7 +30,12 @@ export async function POST(request: NextRequest) {
       .eq("id", orgId)
       .single();
 
-    // Submit to Payrun.io (non-fatal if not configured)
+    // Submit to Payrun.io (RTI to HMRC). Failure is captured and surfaced
+    // in the response so the caller can prompt for refile — we still record
+    // the cost snapshot and notify employees so the UI stays in sync.
+    let rti: { ok: true } | { ok: false; error: string } | { ok: false; error: "not_configured" } =
+      { ok: false, error: "not_configured" };
+
     if (org?.payrun_employer_id) {
       try {
         await createAndSubmitPayRun({
@@ -49,9 +54,11 @@ export async function POST(request: NextRequest) {
             deductions: l.deductions,
           })),
         });
+        rti = { ok: true };
       } catch (err) {
-        console.error("Payrun.io submission failed:", err);
-        // Continue — store snapshot and send emails regardless
+        const message = err instanceof Error ? err.message : "RTI submission failed.";
+        console.error("Payrun.io RTI submission failed:", err);
+        rti = { ok: false, error: message };
       }
     }
 
@@ -93,7 +100,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, rti });
   } catch (err) {
     console.error("Payroll run error:", err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });

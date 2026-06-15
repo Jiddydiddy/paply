@@ -1,7 +1,22 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
+import {
+  adaToolsForAnthropic,
+  runAdaTool,
+  type AdaContext,
+} from "@/lib/ai/adaTools";
 
-const ADA_SYSTEM_PROMPT = `You are Ada, a concise HR and payroll assistant for UK small businesses using Paply. You answer questions about HMRC rules, payroll, employment law, NI, salary sacrifice, statutory pay, and people costs. Be direct and practical. UK context only. Never give regulated financial or legal advice — always recommend speaking to a professional for complex matters. Keep answers short.`;
+const ADA_SYSTEM_PROMPT = `You are Ada, the HR and payroll assistant for UK small businesses using Paply.
+
+You have tools that read and act on the caller's organisation: list/search/get employees, list pending approvals, get people-cost and financial-health, list payroll changes, list benefits, get organisation details, request pay rises, and send recognition.
+
+Rules:
+- Always confirm a write action (request_pay_rise, give_recognition) with the user before calling the tool. Show the exact change you're about to make.
+- Use tools whenever the user asks about their data. Don't guess numbers.
+- UK context only. Never give regulated financial or legal advice — recommend a professional for complex matters.
+- Keep answers short and direct.`;
+
+const MAX_TOOL_TURNS = 8;
 
 export async function POST(request: Request) {
   try {
@@ -9,6 +24,14 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       return new Response("Unauthorised.", { status: 401, headers: { "Content-Type": "text/plain" } });
+    }
+
+    const organisationId: string | undefined = user.app_metadata?.organisation_id;
+    if (!organisationId) {
+      return new Response("No organisation found for this user.", {
+        status: 400,
+        headers: { "Content-Type": "text/plain" },
+      });
     }
 
     const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -19,31 +42,70 @@ export async function POST(request: Request) {
       });
     }
 
-    const { messages } = (await request.json()) as {
+    const { messages: chatMessages } = (await request.json()) as {
       messages: Array<{ role: "user" | "assistant"; content: string }>;
     };
 
+    const ctx: AdaContext = { organisationId, userId: user.id };
     const client = new Anthropic({ apiKey });
+    const tools = adaToolsForAnthropic();
 
-    const stream = client.messages.stream({
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 100,
-      system: ADA_SYSTEM_PROMPT,
-      messages,
-    });
+    const conversation: Anthropic.Messages.MessageParam[] = chatMessages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    const encoder = new TextEncoder();
 
     const readable = new ReadableStream({
       async start(controller) {
-        const encoder = new TextEncoder();
         try {
-          for await (const event of stream) {
-            if (
-              event.type === "content_block_delta" &&
-              event.delta.type === "text_delta"
-            ) {
-              controller.enqueue(encoder.encode(event.delta.text));
+          for (let turn = 0; turn < MAX_TOOL_TURNS; turn++) {
+            const response = await client.messages.create({
+              model: "claude-sonnet-4-6",
+              max_tokens: 2048,
+              system: ADA_SYSTEM_PROMPT,
+              tools,
+              messages: conversation,
+            });
+
+            const toolUses = response.content.filter(
+              (b): b is Anthropic.Messages.ToolUseBlock => b.type === "tool_use"
+            );
+
+            if (toolUses.length === 0) {
+              for (const block of response.content) {
+                if (block.type === "text") {
+                  controller.enqueue(encoder.encode(block.text));
+                }
+              }
+              break;
             }
+
+            conversation.push({ role: "assistant", content: response.content });
+
+            const toolResults: Anthropic.Messages.ToolResultBlockParam[] = await Promise.all(
+              toolUses.map(async (use) => {
+                const result = await runAdaTool(
+                  use.name,
+                  (use.input as Record<string, unknown>) ?? {},
+                  ctx
+                );
+                return {
+                  type: "tool_result",
+                  tool_use_id: use.id,
+                  content: result,
+                };
+              })
+            );
+
+            conversation.push({ role: "user", content: toolResults });
           }
+        } catch (err) {
+          console.error("[ada] error:", err);
+          controller.enqueue(
+            encoder.encode("\n\nSomething went wrong on my end. Please try again.")
+          );
         } finally {
           controller.close();
         }
@@ -57,7 +119,8 @@ export async function POST(request: Request) {
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch {
+  } catch (err) {
+    console.error("[ada] outer error:", err);
     return new Response("Something went wrong. Please try again.", {
       status: 500,
       headers: { "Content-Type": "text/plain" },

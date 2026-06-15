@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { requireSuperAdmin } from "@/lib/auth/requireSuperAdmin";
 
 export async function PATCH(request: NextRequest) {
   try {
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
+
     const body = await request.json().catch(() => ({}));
     const id = body.id as string | undefined;
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });

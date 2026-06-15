@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/weekly-digest?secret=paply_cron_2026",
+      "path": "/api/cron/weekly-digest",
       "schedule": "0 7 * * 1"
     }
   ]

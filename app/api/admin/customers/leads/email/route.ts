@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resend } from "@/lib/resend";
+import { requireSuperAdmin } from "@/lib/auth/requireSuperAdmin";
 import crypto from "crypto";
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireSuperAdmin();
+    if (!auth.ok) return auth.response;
+
     const body = await request.json().catch(() => ({}));
     const leadId = body.lead_id as string | undefined;
     const to = body.to as string | undefined;
